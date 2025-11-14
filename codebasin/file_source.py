@@ -399,12 +399,13 @@ class line_info:
     """
 
     def __init__(self):
+        """Initialize a new line_info object to track logical line information"""
         self.current_logical_line = one_space_line()
         self.current_physical_start = 1
-        self.current_physical_end = None
+        self.current_physical_end = 1
         self.lines = []
         self.local_sloc = 0
-        self.category = None
+        self.category = "BLANK"
         self.flushed_line = None
 
     def join(self, other_line):
