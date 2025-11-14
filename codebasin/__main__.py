@@ -35,23 +35,12 @@ def _help_string(*lines: str, is_long=False, is_last=False):
     -------
         An argparse help string formatted as a paragraph.
     """
-    result = ""
-
-    # A long option like --exclude will force a newline.
-    if not is_long:
-        result = "\n"
-
-    # argparse.HelpFormatter indents by 24 characters.
-    # We cannot override this directly, but can delete them with backspaces.
-    lines = ["\b" * 20 + x for x in lines]
-
-    # The additional space is required for argparse to respect newlines.
-    result += "\n".join(lines)
-
+    text = " ".join(lines)
+    if is_long:
+        text = "\n" + text
     if not is_last:
-        result += "\n "
-
-    return result
+        text += "\n"
+    return text
 
 
 def _main():
@@ -168,7 +157,7 @@ def _main():
     log_path = os.path.abspath("cbi.log")
     print(f"Log file created at {log_path}")
 
-    log_level = max(1, logging.ERROR - 10 * (args.verbose - args.quiet))
+    log_level = max(1, logging.ERROR - (args.verbose - args.quiet))
     stdout_handler = logging.StreamHandler(sys.stdout)
     stdout_handler.setLevel(log_level)
     stdout_handler.setFormatter(Formatter(colors=sys.stdout.isatty()))
