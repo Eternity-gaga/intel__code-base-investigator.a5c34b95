@@ -303,7 +303,7 @@ def clustering(
     print("\n".join(lines), file=stream)
 
 
-def find_duplicates(codebase: CodeBase) -> list[set[Path]]:
+def find_duplicates(codebase: CodeBase) ->list[set[Path]]:
     """
     Search for duplicate files in the code base.
 
@@ -312,39 +312,20 @@ def find_duplicates(codebase: CodeBase) -> list[set[Path]]:
     list[set[Path]]
         A list of all sets of Paths with identical contents.
     """
-    # Search for possible matches using a hash, ignoring symlinks.
-    possible_matches = {}
-    for path in codebase:
-        path = Path(path)
-        if path.is_symlink():
+    hash_groups = defaultdict(set)
+    
+    for file_path in codebase:
+        try:
+            # Compute MD5 hash of file contents
+            with open(file_path, 'rb') as f:
+                file_hash = hashlib.md5(f.read()).hexdigest()
+            hash_groups[file_hash].add(file_path)
+        except (IOError, OSError):
+            # Skip files that can't be read
             continue
-        with open(path, "rb") as f:
-            digest = hashlib.file_digest(f, "sha512").hexdigest()
-        if digest not in possible_matches:
-            possible_matches[digest] = set()
-        possible_matches[digest].add(path)
-
-    # Confirm equality for files with the same hash.
-    confirmed_matches = []
-    for digest, path_set in possible_matches.items():
-        # Skip files with no hash conflicts.
-        if len(path_set) == 1:
-            continue
-
-        # Check for equality amongst all files in the set.
-        # Iterate until we have identified all conflicting hashes.
-        remaining = path_set.copy()
-        while len(remaining) > 1:
-            first = remaining.pop()
-            matches = {first}
-            for path in remaining:
-                if filecmp.cmp(first, path, shallow=False):
-                    matches.add(path)
-            remaining.difference_update(matches)
-            if len(matches) > 1:
-                confirmed_matches.append(matches)
-
-    return confirmed_matches
+    
+    # Return only groups with duplicates (size > 1)
+    return [group for group in hash_groups.values() if len(group) > 1]
 
 
 def duplicates(codebase: CodeBase, stream: TextIO = sys.stdout):
