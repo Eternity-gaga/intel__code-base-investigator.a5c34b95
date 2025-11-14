@@ -2285,39 +2285,3 @@ class SourceTree:
         """
         Handle the logic of proper node insertion.
         """
-
-        # If there haven't been any nodes added, add this new node as a
-        # child of the root node.
-        if self._latest_node == self.root:
-            self.__insert_in_place(new_node, self._latest_node)
-        # Tree start nodes should be inserted as siblings of the
-        # previous node, unless it was a tree start, or tree continue
-        # node. In which case it's a child.
-        elif new_node.is_start_node():
-            if (
-                self._latest_node.is_start_node()
-                or self._latest_node.is_cont_node()
-            ):
-                self.__insert_in_place(new_node, self._latest_node)
-            else:
-                self.__insert_in_place(new_node, self._latest_node.parent)
-
-        # If the node is a tree continue or a tree end node, it must be
-        # added as a sibling of a valid / active tree node.
-        elif new_node.is_cont_node() or new_node.is_end_node():
-            # Need to walk back to find the previous level where an else
-            # or an end can be added
-            self.walk_to_tree_insertion_point()
-
-            self.__insert_in_place(new_node, self._latest_node.parent)
-
-        # Otherwise, if the previous node was a tree start or a tree
-        # continue, the new node is a child. If not, it's a sibling.
-        else:
-            if (
-                self._latest_node.is_start_node()
-                or self._latest_node.is_cont_node()
-            ):
-                self.__insert_in_place(new_node, self._latest_node)
-            else:
-                self.__insert_in_place(new_node, self._latest_node.parent)
