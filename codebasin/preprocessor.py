@@ -1631,9 +1631,7 @@ class ExpanderHelper:
         """
         Return at the current token without advancing.
         """
-
-        t = self.tokens[self.pos]
-        return t
+        return self.tokens[self.pos]
 
     def consume_tok(self):
         """
