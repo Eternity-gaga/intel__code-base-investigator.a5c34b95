@@ -88,10 +88,6 @@ def coverage(
     total = 0
     for subset, sloc in setmap.items():
         total += sloc
-        if subset == frozenset():
-            continue
-        elif any([p in platforms for p in subset]):
-            used += sloc
 
     if total == 0:
         return float("nan")
