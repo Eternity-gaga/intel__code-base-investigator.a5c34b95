@@ -676,6 +676,12 @@ class DirectiveNode(CodeNode):
     tokens: list[Token]
 
     def spelling(self) -> list[str]:
+        for token in self.tokens:
+            if not token:
+                continue
+            if token.prev_white:
+                out.append(" ")
+            out.append(str(token))
         """
         Recover the original spelling of this directive in the input code.
         Useful primarily for debugging and generating error messages.
@@ -686,12 +692,6 @@ class DirectiveNode(CodeNode):
             The string representation of this directive in the input code.
         """
         out = []
-        for token in self.tokens:
-            if not token:
-                continue
-            if token.prev_white:
-                out.append(" ")
-            out.append(str(token))
         return ["".join(out)]
 
 
