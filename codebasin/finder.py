@@ -89,7 +89,7 @@ class ParserState:
             return None
         return self.maps[fn]
 
-    def get_setmap(self, codebase: CodeBase) -> dict[frozenset, int]:
+    def get_setmap(self, codebase: CodeBase) ->dict[frozenset, int]:
         """
         Returns
         -------
@@ -97,19 +97,18 @@ class ParserState:
             The number of lines associated with each platform set.
         """
         setmap = collections.defaultdict(int)
-        for fn in codebase:
-            # Don't count symlinks if their target is in the code base.
-            # The target will be counted separately.
-            path = Path(fn)
-            if path.is_symlink() and path.resolve() in codebase:
-                continue
-
-            tree = self.get_tree(fn)
-            association = self.get_map(fn)
-            for node in [n for n in tree.walk() if isinstance(n, CodeNode)]:
-                platform = frozenset(association[node])
-                setmap[platform] += node.num_lines
-        return setmap
+    
+        for filename in self.get_filenames():
+            association_map = self.get_map(filename)
+            tree = self.get_tree(filename)
+        
+            for node in association_map:
+                if isinstance(node, CodeNode):
+                    platform_set = frozenset(association_map[node])
+                    line_count = node.end_line - node.start_line + 1
+                    setmap[platform_set] += line_count
+                
+        return dict(setmap)
 
     def associate(self, filename: str, platform: Platform):
         """
