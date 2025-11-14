@@ -52,18 +52,17 @@ class ParserState:
         Build a new tree for a source file, and create an association
         map for it.
         """
-        fn = self._get_realpath(fn)
-        if fn not in self.trees:
-            parser = file_parser.FileParser(fn)
-            self.trees[fn] = parser.parse_file(
-                summarize_only=self.summarize_only,
-                language=language,
-            )
-            self.maps[fn] = collections.defaultdict(set)
-            if language:
-                self.langs[fn] = language
-            else:
-                self.langs[fn] = FileLanguage(fn).get_language()
+        real_fn = self._get_realpath(fn)
+        if real_fn in self.trees:
+            return
+        
+        if language is None:
+            language = FileLanguage(real_fn)
+    
+        tree = file_parser.parse_file(real_fn, language)
+        self.trees[real_fn] = tree
+        self.maps[real_fn] = collections.defaultdict(set)
+        self.langs[real_fn] = language
 
     def get_filenames(self):
         """
