@@ -2139,9 +2139,7 @@ class ExpressionEvaluator(Parser):
 
         <expression-list> := [<expression>][','<expression-list>]*
         """
-        exprs = []
         try:
-            expr = self.expression()
             exprs.append(expr)
 
             while True:
