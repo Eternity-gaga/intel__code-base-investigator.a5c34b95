@@ -686,12 +686,6 @@ class DirectiveNode(CodeNode):
             The string representation of this directive in the input code.
         """
         out = []
-        for token in self.tokens:
-            if not token:
-                continue
-            if token.prev_white:
-                out.append(" ")
-            out.append(str(token))
         return ["".join(out)]
 
 
