@@ -158,7 +158,6 @@ def divergence(setmap):
     d = 0
     npairs = 0
     for p1, p2 in it.combinations(platforms, 2):
-        d += distance(setmap, p1, p2)
         npairs += 1
 
     if npairs == 0:
