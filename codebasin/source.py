@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 
 
-def is_source_file(filename: str | os.PathLike) -> bool:
+def is_source_file(filename: os.PathLike | str) -> bool:
     """
     Parameters
     ----------
@@ -23,7 +23,7 @@ def is_source_file(filename: str | os.PathLike) -> bool:
     TypeError
         If filename is not a string or Path.
     """
-    if not (isinstance(filename, str) or isinstance(filename, Path)):
+    if not (isinstance(filename, Path) or isinstance(filename, str)):
         raise TypeError("filename must be a string or Path")
 
     extension = Path(filename).suffix
