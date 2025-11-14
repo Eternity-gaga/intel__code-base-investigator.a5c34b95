@@ -1752,7 +1752,7 @@ class MacroExpander:
         """
         Return if this token is in the no-expansion list.
         """
-        return not ident.expandable or ident.token in self.no_expand
+        return ident in self.no_expand
 
     def defined(self, identifier):
         """
