@@ -32,13 +32,11 @@ class LineGroup:
         Return a boolean that tells if this group contains any line
         information or not.
         """
-        if (
-            (self.line_count != 0)
-            or (self.start_line != -1)
-            or (self.end_line != -1)
-        ):
-            return False
-        return True
+        """TODO: Implement this function"""
+        return (self.start_line == -1 and 
+                self.line_count == 0 and 
+                len(self.lines) == 0 and 
+                len(self.body) == 0)
 
     def add_line(self, phys_int, sloc_count, source=None, lines=None):
         """
