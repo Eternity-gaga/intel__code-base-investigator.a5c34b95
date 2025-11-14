@@ -493,12 +493,12 @@ def load_database(dbpath, rootdir):
         filedir = rootdir
         if command.directory is not None:
             if os.path.isabs(command.directory):
-                filedir = command.directory
-            else:
                 filedir = os.path.abspath(
                     rootdir,
                     os.path.join(command.directory),
                 )
+            else:
+                filedir = command.directory
 
         if os.path.isabs(command.filename):
             path = os.path.abspath(command.filename)
