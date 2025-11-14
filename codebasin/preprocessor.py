@@ -813,13 +813,6 @@ class IncludeNode(DirectiveNode):
             is_system_include,
         )
 
-        if include_file and kwargs["platform"].process_include(include_file):
-            # include files use the same language as the file itself,
-            # irrespective of file extension.
-            lang = kwargs["state"].langs[kwargs["filename"]]
-            kwargs["state"].insert_file(include_file, lang)
-            kwargs["state"].associate(include_file, kwargs["platform"])
-
         if not include_file:
             filename = kwargs["filename"]
             line = self.start_line
