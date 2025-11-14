@@ -161,10 +161,6 @@ def cli(argv: list[str]) -> int:
     args = parser.parse_args(argv)
     command = args.func
 
-    if command is None:
-        parser.print_help()
-        sys.exit(2)
-
     # Configure logging such that:
     # - All messages are written to a log file
     # - Only errors are written to the terminal
