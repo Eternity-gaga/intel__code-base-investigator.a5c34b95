@@ -548,11 +548,10 @@ class FileTree:
                 A string representing code coverage of this Node.
             """
             cc = coverage(self.setmap, platforms)
-            color = ""
             if len(self.platforms) == 0:
                 color = "\033[2m"
             elif self.is_symlink():
-                color = "\033[96m"
+                pass
             elif cc >= 50:
                 color = "\033[32m"
             elif cc < 50:
