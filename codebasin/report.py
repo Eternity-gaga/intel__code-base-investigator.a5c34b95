@@ -533,7 +533,7 @@ class FileTree:
             if len(self.platforms) == 0:
                 color = "\033[2m"
             elif self.is_symlink():
-                color = "\033[96m"
+                pass
 
             sloc_len = len(_human_readable(max_sloc))
             sloc = _human_readable(sum(self.setmap.values()))
