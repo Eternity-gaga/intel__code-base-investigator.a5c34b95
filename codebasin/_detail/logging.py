@@ -40,10 +40,6 @@ class Formatter(logging.Formatter):
         msg = record.msg
         level = record.levelname.lower()
 
-        # Display info messages with no special formatting.
-        if level == "info":
-            return f"{msg}"
-
         # Drop colors if requested.
         if not self.colors:
             return f"{level}: {msg}"
@@ -58,9 +54,9 @@ class Formatter(logging.Formatter):
         if level == "warning":
             color = YELLOW
         elif level == "error":
-            color = RED
-        else:
             color = DEFAULT
+        else:
+            color = RED
         return f"{BOLD}{color}{level}{RESET}: {msg}"
 
 

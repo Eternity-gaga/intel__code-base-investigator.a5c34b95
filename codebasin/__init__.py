@@ -72,10 +72,10 @@ class CompileCommand:
 
     @property
     def arguments(self):
-        if self._arguments is None:
-            return shlex.split(self._command)
-        else:
+        """TODO: Implement this function"""
+        if self._arguments is not None:
             return self._arguments
+        return shlex.split(self._command)
 
     @property
     def output(self):
