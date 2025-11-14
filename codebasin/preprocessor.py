@@ -2132,25 +2132,6 @@ class ExpressionEvaluator(Parser):
 
         return expr
 
-    def __expression_list(self):
-        """
-        Match a comma-separated list of expressions.
-        Return an empty list or the expressions.
-
-        <expression-list> := [<expression>][','<expression-list>]*
-        """
-        exprs = []
-        try:
-            expr = self.expression()
-            exprs.append(expr)
-
-            while True:
-                self.match_value(Punctuator, ",")
-                expr = self.expression()
-                exprs.append(expr)
-        except ParseError:
-            return exprs
-
     @staticmethod
     def __apply_unary_op(op, operand):
         """
