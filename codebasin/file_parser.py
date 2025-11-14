@@ -21,70 +21,91 @@ class LineGroup:
     """
 
     def __init__(self):
+        """Initialize a new, empty LineGroup"""
+        self.start_line = None
+        self.end_line = None
         self.line_count = 0
-        self.start_line = -1
-        self.end_line = -1
-        self.lines = []
-        self.body = []
+        self.body = None
+        self.lines = None
 
     def empty(self):
         """
         Return a boolean that tells if this group contains any line
         information or not.
         """
-        if (
-            (self.line_count != 0)
-            or (self.start_line != -1)
-            or (self.end_line != -1)
-        ):
-            return False
-        return True
+        return self.start_line is None
 
     def add_line(self, phys_int, sloc_count, source=None, lines=None):
         """
         Add a line to this line group. Update the extent appropriately,
         and if it's a countable line, add it to the line count.
         """
+        start, end = phys_int
+        if self.empty():
+            self.start_line = start
+            self.end_line = end
+        else:
+            if start < self.start_line:
+                self.start_line = start
+            if end > self.end_line:
+                self.end_line = end
 
-        if self.start_line == -1 or phys_int[0] < self.start_line:
-            self.start_line = phys_int[0]
+        if sloc_count > 0:
+            self.line_count += sloc_count
 
-        if phys_int[1] - 1 > self.end_line:
-            self.end_line = phys_int[1] - 1
-
-        self.line_count += sloc_count
         if source is not None:
-            self.body.append(source)
+            if self.body is None:
+                self.body = source
+            else:
+                self.body += source
+
         if lines is not None:
-            self.lines.extend(lines)
+            if self.lines is None:
+                self.lines = lines
+            else:
+                self.lines += lines
 
     def reset(self):
         """
         Reset the countable group
         """
+        self.start_line = None
+        self.end_line = None
         self.line_count = 0
-        self.start_line = -1
-        self.end_line = -1
-        self.lines = []
-        self.body = []
+        self.body = None
+        self.lines = None
 
     def merge(self, line_group):
         """
         Merge another line group into this line group, and reset the
         other group.
         """
-        self.line_count += line_group.line_count
+        if line_group.empty():
+            return
 
-        if self.start_line == -1:
+        if self.empty():
             self.start_line = line_group.start_line
-        elif line_group.start_line == -1:
-            line_group.start_line = self.start_line
-        self.start_line = min(self.start_line, line_group.start_line)
+            self.end_line = line_group.end_line
+            self.line_count = line_group.line_count
+            self.body = line_group.body
+            self.lines = line_group.lines
+        else:
+            if line_group.start_line < self.start_line:
+                self.start_line = line_group.start_line
+            if line_group.end_line > self.end_line:
+                self.end_line = line_group.end_line
+            self.line_count += line_group.line_count
+            if line_group.body is not None:
+                if self.body is None:
+                    self.body = line_group.body
+                else:
+                    self.body += line_group.body
+            if line_group.lines is not None:
+                if self.lines is None:
+                    self.lines = line_group.lines
+                else:
+                    self.lines += line_group.lines
 
-        self.lines.extend(line_group.lines)
-        self.body.extend(line_group.body)
-
-        self.end_line = max(self.end_line, line_group.end_line)
         line_group.reset()
 
 
