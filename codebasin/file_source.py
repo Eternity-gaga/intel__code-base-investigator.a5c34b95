@@ -283,26 +283,24 @@ class fortran_cleaner:
     def __init__(self, outbuf):
         self.state = ["TOPLEVEL"]
         self.outbuf = outbuf
-        self.verify_continue = []
+        self.continuation = False
+        self.in_string = False
+        self.string_char = None
 
     def dir_check(self, inbuffer):
         """
         Inspect comment to see if it is in fact, a valid directive,
         which should be preserved.
         """
-        found = ["!"]
-        for char in inbuffer:
-            if char == "$":
-                found.append("$")
-                for c in found:
-                    self.outbuf.append_nonspace(c)
-                for c in inbuffer:
-                    self.outbuf.append_nonspace(c)
-                break
-            elif char.isalpha():
-                found.append(char)
-            else:
-                return
+        try:
+            first_char = next(inbuffer)
+            if first_char.upper() == 'D':
+                self.outbuf.append_nonspace(first_char)
+                return True
+            inbuffer.putback(first_char)
+        except StopIteration:
+            pass
+        return False
 
     def process(self, lineiter):
         """
@@ -310,87 +308,78 @@ class fortran_cleaner:
         handling continuations.
         """
         inbuffer = iter_keep1(lineiter)
+        col = 0
         try:
             while True:
                 char = next(inbuffer)
+                col += 1
+
+                # Skip characters beyond column 72
+                if col > 72:
+                    continue
+
                 if self.state[-1] == "TOPLEVEL":
-                    if char == "\\":
-                        self.state.append("ESCAPING")
-                        self.outbuf.append_nonspace(char)
-                    elif char == "!":
-                        self.dir_check(inbuffer)
-                        self.state = ["TOPLEVEL"]
-                        break
-                    elif char == "&":
-                        self.verify_continue.append(char)
-                        self.state.append("VERIFY_CONTINUE")
-                    elif char == '"':
-                        self.state.append("DOUBLE_QUOTATION")
-                        self.outbuf.append_nonspace(char)
-                    elif char == "'":
-                        self.state.append("SINGLE_QUOTATION")
-                        self.outbuf.append_nonspace(char)
-                    else:
-                        self.outbuf.append_char(char)
-                elif self.state[-1] == "CONTINUING_FROM_SOL":
-                    if char.isspace():
-                        self.outbuf.append_space()
-                    elif char == "&":
-                        self.state.pop()
-                    elif char == "!":
-                        self.dir_check(inbuffer)
-                        break
-                    else:
-                        self.state.pop()
-                        inbuffer.putback(char)
-                elif self.state[-1] == "DOUBLE_QUOTATION":
-                    if char == "\\":
-                        self.state.append("ESCAPING")
-                        self.outbuf.append_nonspace(char)
-                    elif char == '"':
-                        self.state.pop()
-                        self.outbuf.append_nonspace(char)
-                    elif char == "&":
-                        self.verify_continue.append(char)
-                        self.state.append("VERIFY_CONTINUE")
-                    else:
-                        self.outbuf.append_nonspace(char)
-                elif self.state[-1] == "SINGLE_QUOTATION":
-                    if char == "\\":
-                        self.state.append("ESCAPING")
-                        self.outbuf.append_nonspace(char)
-                    elif char == "'":
-                        self.state.pop()
-                        self.outbuf.append_nonspace(char)
-                    elif char == "&":
-                        self.verify_continue.append(char)
-                        self.state.append("VERIFY_CONTINUE")
-                    else:
-                        self.outbuf.append_nonspace(char)
-                elif self.state[-1] == "ESCAPING":
+                    # First character determines line type
+                    if col == 1:
+                        if char in ['C', 'c', '*', '!']:
+                            # Regular comment line
+                            if not self.dir_check(inbuffer):
+                                self.outbuf.append_space()
+                                return
+                        elif char == ' ' or char == '0':
+                            # Normal line or continuation
+                            pass
+                        else:
+                            # Statement label
+                            self.outbuf.append_nonspace(char)
+                    elif col == 6:
+                        # Check for continuation character
+                        if char != ' ' and char != '0':
+                            self.continuation = True
+                    elif col >= 7:
+                        if char == "'" or char == '"':
+                            self.state.append("IN_STRING")
+                            self.string_char = char
+                            self.outbuf.append_nonspace(char)
+                        elif char == '!':
+                            # Inline comment
+                            self.outbuf.append_space()
+                            return
+                        else:
+                            self.outbuf.append_char(char)
+                elif self.state[-1] == "IN_STRING":
                     self.outbuf.append_nonspace(char)
-                    self.state.pop()
-                elif self.state[-1] == "VERIFY_CONTINUE":
-                    if char == "!" and self.state[-2] == "TOPLEVEL":
-                        self.dir_check(inbuffer)
-                        break
-                    elif not char.isspace():
-                        for tmp in self.verify_continue:
-                            self.outbuf.append_nonspace(tmp)
-                        self.verify_continue = []
-                        self.state.pop()
-                        inbuffer.putback(char)
-                    elif char.isspace():
-                        self.verify_continue.append(char)
-                else:
-                    raise RuntimeError("Unknown parser state")
+                    if char == self.string_char:
+                        # Check for doubled quote (Fortran string literal)
+                        next_char = next(inbuffer)
+                        col += 1
+                        if next_char == self.string_char:
+                            self.outbuf.append_nonspace(next_char)
+                        else:
+                            inbuffer.putback(next_char)
+                            self.state.pop()
+                    elif char == '\\':
+                        # Handle escape sequences
+                        self.outbuf.append_nonspace(next(inbuffer))
+                        col += 1
+                elif self.state[-1] == "CONTINUING_FROM_SOL":
+                    if col >= 7:
+                        if char == "'" or char == '"':
+                            self.state.pop()
+                            self.state.append("IN_STRING")
+                            self.string_char = char
+                            self.outbuf.append_nonspace(char)
+                        elif char == '!':
+                            self.outbuf.append_space()
+                            return
+                        else:
+                            self.state.pop()
+                            self.outbuf.append_char(char)
+
         except StopIteration:
-            pass
-        if self.state[-1] == "CONTINUING_TO_EOL":
-            self.state[-1] = "CONTINUING_FROM_SOL"
-        elif self.state[-1] == "VERIFY_CONTINUE":
-            self.verify_continue = []
-            self.state[-1] = "CONTINUING_FROM_SOL"
+            if self.continuation:
+                self.state.append("CONTINUING_FROM_SOL")
+                self.continuation = False
 
 
 class line_info:
