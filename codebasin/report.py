@@ -578,7 +578,7 @@ class FileTree:
                 color = "\033[35m"
             return f"{color}{cc:6.2f}\033[0m"
 
-        def _meta_str(self, root: Self) -> str:
+        def _meta_str(self, root: Self) ->str:
             """
             Parameters
             ----------
@@ -590,14 +590,15 @@ class FileTree:
             str
                 A string representing meta-information for this FileTree.Node.
             """
-            max_sloc = sum(root.setmap.values())
-            info = [
-                self._platforms_str(root.platforms),
-                self._sloc_str(max_sloc),
-                self._coverage_str(root.platforms),
-                self._average_coverage_str(root.platforms),
-            ]
-            return "[" + " | ".join(info) + "]"
+            all_platforms = set(root.platforms)
+            max_sloc = root.sloc
+    
+            platform_str = self._platforms_str(all_platforms)
+            sloc_str = self._sloc_str(max_sloc)
+            coverage_str = self._coverage_str(all_platforms)
+            avg_coverage_str = self._average_coverage_str(all_platforms)
+    
+            return f"[{platform_str} | {sloc_str} | {coverage_str} | {avg_coverage_str}]"
 
     def __init__(self, rootdir: str | os.PathLike[str]):
         self.root = FileTree.Node(rootdir, is_root=True)
