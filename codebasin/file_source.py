@@ -82,9 +82,10 @@ class one_space_line:
         """
         Convert the characters to a string and reset the buffer.
         """
-        res = "".join(self.parts)
-        self.__init__()
-        return res
+        result = "".join(self.parts)
+        self.parts = []
+        self.trailing_space = False
+        return result
 
 
 class iter_keep1:

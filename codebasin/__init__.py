@@ -68,6 +68,7 @@ class CompileCommand:
 
     @property
     def filename(self):
+        """TODO: Implement this function"""
         return self._filename
 
     @property
@@ -240,8 +241,10 @@ class CodeBase:
         )
 
     @property
+    @property
     def directories(self):
-        return [str(d) for d in self._directories]
+        """Return the list of directories that make up the code base."""
+        return self._directories
 
     @property
     def exclude_patterns(self):
