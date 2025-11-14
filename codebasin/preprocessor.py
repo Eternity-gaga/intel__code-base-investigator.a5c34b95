@@ -784,7 +784,6 @@ class IncludeNode(DirectiveNode):
     A DirectiveNode representing an #include directive.
     Its value is an IncludePath or a list of tokens.
     """
-
     value: IncludePath | list[Token]
 
     def evaluate_for_platform(self, **kwargs):
@@ -794,41 +793,70 @@ class IncludeNode(DirectiveNode):
         the filename is extracted, process the include file: build a
         tree for it, and walk it, updating the platform definitions.
         """
-
-        include_path = None
-        is_system_include = False
         if isinstance(self.value, IncludePath):
+            # Direct include path case
             include_path = self.value.path
-            is_system_include = self.value.system
+            system_include = self.value.is_system_path()
+            
+            # Get the current file's directory for relative includes
+            current_dir = os.path.dirname(kwargs["filename"])
+            
+            # Try to find the include file
+            found_path = None
+            if not system_include:
+                # First try relative to current file
+                candidate = os.path.join(current_dir, include_path)
+                if os.path.exists(candidate):
+                    found_path = candidate
+            
+            if found_path is None:
+                # Try system include paths
+                for path in kwargs["platform"].include_paths:
+                    candidate = os.path.join(path, include_path)
+                    if os.path.exists(candidate):
+                        found_path = candidate
+                        break
+            
+            if found_path is not None:
+                # Process the included file if it hasn't been processed already
+                if found_path not in kwargs["platform"].processed_includes:
+                    kwargs["platform"].process_include(found_path)
         else:
-            expansion = MacroExpander(kwargs["platform"]).expand(self.value)
-            path_obj = DirectiveParser(expansion).include_path()
-            include_path = path_obj.path
-            is_system_include = path_obj.system
-
-        this_path = os.path.dirname(kwargs["filename"])
-        include_file = kwargs["platform"].find_include_file(
-            include_path,
-            this_path,
-            is_system_include,
-        )
-
-        if include_file and kwargs["platform"].process_include(include_file):
-            # include files use the same language as the file itself,
-            # irrespective of file extension.
-            lang = kwargs["state"].langs[kwargs["filename"]]
-            kwargs["state"].insert_file(include_file, lang)
-            kwargs["state"].associate(include_file, kwargs["platform"])
-
-        if not include_file:
-            filename = kwargs["filename"]
-            line = self.start_line
-            spelling = self.spelling()[0]
-            kind = "system include" if is_system_include else "user include"
-            log.warning(
-                f"{filename}:{line}: {kind} '{include_path}' not found\n"
-                + f"{line:>5} | {spelling}",
-            )
+            # Computed include case - we need to expand macros first
+            expanded_tokens = MacroExpander(kwargs["platform"]).expand(self.value)
+            
+            # Try to construct an include path from the expanded tokens
+            if len(expanded_tokens) == 1 and isinstance(expanded_tokens[0], StringConstant):
+                include_path = expanded_tokens[0].token
+                system_include = False
+            elif len(expanded_tokens) == 1 and isinstance(expanded_tokens[0], Identifier):
+                include_path = expanded_tokens[0].token
+                system_include = False
+            else:
+                # Unable to determine include path from expanded tokens
+                log.warning(f"Could not determine include path from expanded tokens: {expanded_tokens}")
+                return
+            
+            # Process the include similar to the direct path case
+            current_dir = os.path.dirname(kwargs["filename"])
+            found_path = None
+            
+            if not system_include:
+                candidate = os.path.join(current_dir, include_path)
+                if os.path.exists(candidate):
+                    found_path = candidate
+            
+            if found_path is None:
+                for path in kwargs["platform"].include_paths:
+                    candidate = os.path.join(path, include_path)
+                    if os.path.exists(candidate):
+                        found_path = candidate
+                        break
+            
+            if found_path is not None and found_path not in kwargs["platform"].processed_includes:
+                kwargs["platform"].process_include(found_path)
+        
+        return False
 
 
 @dataclass(eq=False)
