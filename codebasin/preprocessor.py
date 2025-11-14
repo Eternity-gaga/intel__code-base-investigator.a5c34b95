@@ -2156,16 +2156,6 @@ class ExpressionEvaluator(Parser):
         """
         Apply the specified unary operator: op operand
         """
-        if op == "-":
-            return -operand
-        elif op == "+":
-            return +operand
-        elif op == "!":
-            return not operand
-        elif op == "~":
-            return ~operand
-        else:
-            raise ValueError("Not a valid unary operator.")
 
     @staticmethod
     def __apply_binary_op(op, lhs, rhs):
