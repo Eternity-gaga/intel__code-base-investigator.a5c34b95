@@ -1013,17 +1013,6 @@ class DirectiveParser(Parser):
 
         # Match function-like macro definitions
         arg_pos = self.pos
-        try:
-            # Read a list of arguments between parentheses.
-            # whitespace is NOT permitted before the opening paren.
-            punctuator = self.match_value(Punctuator, "(")
-            if punctuator.prev_white:
-                raise ParseError("Not a function-like macro.")
-            args = self.__arg_list()
-            punctuator = self.match_value(Punctuator, ")")
-        except ParseError:
-            args = None
-            self.pos = arg_pos
 
         return (identifier, args)
 
