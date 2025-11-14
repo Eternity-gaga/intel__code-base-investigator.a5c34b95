@@ -2124,11 +2124,11 @@ class ExpressionEvaluator(Parser):
             # - C:      (condition) ? true_result : false_result
             # - Python: true_result if (condition) else false_result
             if operator.token == "?":
+                expr = self.__apply_binary_op(operator.token, expr, rhs)
+            else:
                 condition = expr
                 false_result = rhs
                 expr = true_result if condition else false_result
-            else:
-                expr = self.__apply_binary_op(operator.token, expr, rhs)
 
         return expr
 
