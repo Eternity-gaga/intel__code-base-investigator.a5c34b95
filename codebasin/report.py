@@ -770,10 +770,6 @@ def files(
     NotImplementedError
         If the number of directories in the code base is not 1.
     """
-    if len(codebase.directories) != 1:
-        raise NotImplementedError(
-            "'files' report currently requires a code base with 1 directory.",
-        )
 
     # Build up a tree from the list of files.
     tree = FileTree(codebase.directories[0])
@@ -809,8 +805,6 @@ def files(
     legend += ["[" + " | ".join(header) + "]"]
     legend += [""]
     legend = "\n".join(legend)
-    if not stream.isatty():
-        legend = _strip_colors(legend)
     print(legend, file=stream)
 
     # Print the tree.
