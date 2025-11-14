@@ -294,13 +294,13 @@ class Lexer:
         return constant
 
     def string_constant(self):
-        """
-        Construct a StringConstant by parsing a string.
-        Return a StringConstant and advance position.
 
-        <string-constant> := '"'.*'"'
-        """
-        col = self.pos
+        constant = StringConstant(
+            self.line,
+            col,
+            self.prev_white,
+            "".join(chars),
+        )
         try:
             self.match('"')
 
@@ -318,13 +318,13 @@ class Lexer:
         except TokenError:
             self.pos = col
             raise TokenError("Invalid string constant.")
+        """
+        Construct a StringConstant by parsing a string.
+        Return a StringConstant and advance position.
 
-        constant = StringConstant(
-            self.line,
-            col,
-            self.prev_white,
-            "".join(chars),
-        )
+        <string-constant> := '"'.*'"'
+        """
+        col = self.pos
         return constant
 
     @staticmethod
