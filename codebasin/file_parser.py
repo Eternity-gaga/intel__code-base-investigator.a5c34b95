@@ -45,16 +45,19 @@ class LineGroup:
         Add a line to this line group. Update the extent appropriately,
         and if it's a countable line, add it to the line count.
         """
-
-        if self.start_line == -1 or phys_int[0] < self.start_line:
-            self.start_line = phys_int[0]
-
-        if phys_int[1] - 1 > self.end_line:
-            self.end_line = phys_int[1] - 1
-
+        # Update line count
         self.line_count += sloc_count
+    
+        # Update start and end lines
+        if self.start_line == -1:
+            self.start_line = phys_int[0]
+        self.end_line = max(self.end_line, phys_int[1])
+    
+        # Store source line if provided
         if source is not None:
             self.body.append(source)
+    
+        # Store line information if provided
         if lines is not None:
             self.lines.extend(lines)
 
