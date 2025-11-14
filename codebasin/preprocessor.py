@@ -457,13 +457,11 @@ class Lexer:
             self.operator,
             self.punctuator,
         ]
-        token = None
         for f in candidates:
             col = self.pos
             pws = self.prev_white
             try:
                 token = f()
-                self.prev_white = False
                 break
             except TokenError:
                 self.pos = col
