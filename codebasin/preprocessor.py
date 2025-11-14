@@ -995,8 +995,6 @@ class DirectiveParser(Parser):
 
             while True:
                 self.match_value(Punctuator, ",")
-
-                arg = self.__arg()
                 args.append(arg)
                 if arg.token.endswith("..."):
                     return args
