@@ -1445,6 +1445,21 @@ class MacroFunction(Macro):
     Represents a macro function definition.
     """
 
+    def which_arg(self, tok):
+        """
+        Returns index token occupies in this Macro's list. -1 if not found.
+        """
+        try:
+            return self.args.index(tok)
+        except ValueError:
+            return -1
+
+    def __repr__(self):
+        return _representation_string(
+            self,
+            attrs=["name", "args", "replacement"],
+        )
+
     def __init__(self, name, args, replacement):
         self.args = [x.token for x in args]
         self.has_strcat = False
@@ -1461,30 +1476,6 @@ class MacroFunction(Macro):
                 self.args[-1] = self.args[-1][:-3]
         self.arg_needs_expansion = [False for x in self.args]
         super().__init__(name, replacement)
-
-    def which_arg(self, tok):
-        """
-        Returns index token occupies in this Macro's list. -1 if not found.
-        """
-        try:
-            return self.args.index(tok)
-        except ValueError:
-            return -1
-
-    def __repr__(self):
-        return _representation_string(
-            self,
-            attrs=["name", "args", "replacement"],
-        )
-
-    def spelling(self):
-        """
-        Return the string representation of this macro in the input code.
-        Useful primarily for debugging and generating error messages.
-        """
-        replacement_str = " ".join([str(t) for t in self.replacement])
-        arg_str = ",".join([str(t) for t in self.args])
-        return [f"{self.name!s}({arg_str!s})={replacement_str!s}"]
 
     def replace(self, input_args):
         """
@@ -1593,6 +1584,15 @@ class MacroFunction(Macro):
             substituted_tokens.extend(substitution)
 
         return substituted_tokens
+
+    def spelling(self):
+        """
+        Return the string representation of this macro in the input code.
+        Useful primarily for debugging and generating error messages.
+        """
+        replacement_str = " ".join([str(t) for t in self.replacement])
+        arg_str = ",".join([str(t) for t in self.args])
+        return [f"{self.name!s}({arg_str!s})={replacement_str!s}"]
 
 
 class ExpanderHelper:
