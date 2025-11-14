@@ -219,10 +219,6 @@ class _Compiler:
 
 
 def _load_compilers():
-    """
-    Load the configuration from the following files:
-    - ${PACKAGE}/compilers/*.toml
-    """
     global _compilers
     _compilers = {}
 
@@ -240,6 +236,10 @@ def _load_compilers():
 
         for name, definition in toml["compiler"].items():
             _compilers[name] = _Compiler.from_toml(definition)
+    """
+    Load the configuration from the following files:
+    - ${PACKAGE}/compilers/*.toml
+    """
 
 
 # Load the compiler configuration when this module is imported.
