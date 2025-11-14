@@ -1358,6 +1358,29 @@ class Macro:
     Represents a macro definition.
     """
 
+    def __repr__(self):
+        return _representation_string(self)
+
+    def replace(self):
+        """
+        Return the expansion list for this Macro.
+        """
+        return self.replacement
+
+    def which_arg(self, tok):
+        """
+        Returns index token occpuies in this Macro's list. -1 if not found.
+        """
+        return -1
+
+    def spelling(self):
+        """
+        Return (a list containing) a string with a lexable representation of
+        this Macro.
+        """
+        replacement_str = " ".join([str(t) for t in self.replacement])
+        return [f"{self.name!s}={replacement_str!s}"]
+
     def __init__(self, name, replacement):
         self.name = name.token
         self.replacement = replacement
@@ -1369,12 +1392,6 @@ class Macro:
                 raise RuntimeError("Found ## operator at end of replacement")
             self.replacement[0].prev_white = False
             self.preproc_replacement()
-
-    def which_arg(self, tok):
-        """
-        Returns index token occpuies in this Macro's list. -1 if not found.
-        """
-        return -1
 
     def preproc_replacement(self):
         """
@@ -1421,23 +1438,6 @@ class Macro:
             idx += 1
             res_tokens.append(tok)
         self.replacement = res_tokens
-
-    def __repr__(self):
-        return _representation_string(self)
-
-    def spelling(self):
-        """
-        Return (a list containing) a string with a lexable representation of
-        this Macro.
-        """
-        replacement_str = " ".join([str(t) for t in self.replacement])
-        return [f"{self.name!s}={replacement_str!s}"]
-
-    def replace(self):
-        """
-        Return the expansion list for this Macro.
-        """
-        return self.replacement
 
 
 class MacroFunction(Macro):
