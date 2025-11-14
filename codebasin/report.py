@@ -646,13 +646,8 @@ class FileTree:
 
             parent = node
 
-    def _print(
-        self,
-        node: Node,
-        prefix: str = "",
-        connector: str = "",
-        fancy: bool = True,
-    ):
+    def _print(self, node: Node, prefix: str='', connector: str='', fancy: bool
+        =True):
         """
         Recursive helper function to print all nodes in a FileTree.
 
@@ -670,63 +665,33 @@ class FileTree:
         fancy: bool, default: True
             Whether to use fancy formatting (including colors).
         """
-        if fancy:
-            dash = "\u2500"
-            cont = "\u251C"
-            last = "\u2514"
-            vert = "\u2502"
-        else:
-            dash = "-"
-            cont = "|"
-            last = "\\"
-            vert = "|"
-
         lines = []
-
-        name = ""
-        if node.is_dir():
-            name += "\033[94m"
-        elif node.is_symlink():
-            name += "\033[96m"
-        elif len(node.platforms) == 0:
-            name += "\033[2m"
-        name += node.name
-        if node.is_dir():
-            name += os.sep
-        if node.is_symlink():
-            name += "\033[0m"
-            name += " -> " + str(node.path.resolve())
-
-        name += "\033[0m"
-
-        meta = node._meta_str(self.root)
-
-        # Print this node.
-        stub = "" if node == self.root else dash
-        stub += "o" if node.is_dir() else dash
-        lines += [f"{meta} {prefix}{connector}{stub} {name}"]
-
-        # Prefix children with spaces or vertical line, depending on position.
-        if connector == "":
-            next_prefix = ""
-        elif connector == last:
-            next_prefix = prefix + "  "
+    
+        # Build the current line
+        line = prefix + connector
+        if node.is_root:
+            line += str(node.path)
         else:
-            next_prefix = prefix + vert + " "
-
-        for i, name in enumerate(node.children):
-            # Use a different connector for the last child in each directory.
-            if i == len(node.children) - 1:
-                next_connector = last
-            else:
-                next_connector = cont
-            lines += self._print(
-                node.children[name],
-                next_prefix,
-                next_connector,
-                fancy,
-            )
-
+            line += node.name
+        if not node.is_dir():
+            line += " " + node._meta_str(self.root)
+        lines.append(line)
+    
+        # Process children if this is a directory
+        if node.is_dir() and node.children:
+            children = sorted(node.children.values(), key=lambda n: n.name)
+            last_child = children[-1]
+        
+            for child in children:
+                if child == last_child:
+                    new_connector = "└── "
+                    new_prefix = prefix + "    "
+                else:
+                    new_connector = "├── "
+                    new_prefix = prefix + "│   "
+            
+                lines.extend(self._print(child, new_prefix, new_connector, fancy))
+    
         return lines
 
     def write_to(self, stream: TextIO):
