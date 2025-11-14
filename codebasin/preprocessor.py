@@ -2098,7 +2098,6 @@ class ExpressionEvaluator(Parser):
                 >= min_precedence
             )
         ):
-            operator = self.match_type(Operator)
             (prec, assoc) = ExpressionEvaluator.BinaryOperators[operator.token]
 
             # The ternary conditional operator is treated as a
@@ -2124,11 +2123,9 @@ class ExpressionEvaluator(Parser):
             # - C:      (condition) ? true_result : false_result
             # - Python: true_result if (condition) else false_result
             if operator.token == "?":
-                condition = expr
                 false_result = rhs
-                expr = true_result if condition else false_result
             else:
-                expr = self.__apply_binary_op(operator.token, expr, rhs)
+                pass
 
         return expr
 
