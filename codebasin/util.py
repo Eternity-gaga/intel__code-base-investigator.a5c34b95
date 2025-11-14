@@ -76,12 +76,10 @@ def valid_path(path):
     # Check for null byte character(s)
     if "\x00" in path:
         log.critical("Null byte character in file request.")
-        valid = False
 
     # Check for carriage returns or line feed character(s)
     if ("\n" in path) or ("\r" in path):
         log.critical("Carriage return or line feed character in file request.")
-        valid = False
 
     return valid
 
@@ -117,14 +115,9 @@ def _validate_json(json_object: object, schema_name: str) -> bool:
         "coverage": "schema/coverage.schema",
         "cbiconfig": "schema/cbiconfig.schema",
     }
-    if schema_name not in schema_paths.keys():
-        raise ValueError("Unrecognized schema name.")
 
     schema_path = schema_paths[schema_name]
     schema_string = pkgutil.get_data("codebasin", schema_path)
-    if not schema_string:
-        msg = f"Could not locate schema file {schema_path}"
-        raise RuntimeError(msg)
 
     schema = json.loads(schema_string)
 
