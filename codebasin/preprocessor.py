@@ -1509,6 +1509,8 @@ class MacroFunction(Macro):
             input_args[len(self.args) - 1 :] = [(va_args_raw, va_args_exp)]
 
         if self.has_strcat:
+            res_tokens = copy(self.replacement)
+        else:
             res_tokens = []
             last_cat = False
             idx = 0
@@ -1572,8 +1574,6 @@ class MacroFunction(Macro):
                     last_cat = False
                     res_tokens.append(tok)
                 idx += 1
-        else:
-            res_tokens = copy(self.replacement)
 
         # Substitute each occurrence of an argument in the replacement
         substituted_tokens = []
