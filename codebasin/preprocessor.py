@@ -987,22 +987,6 @@ class DirectiveParser(Parser):
         <arg-list> := [<arg>[','<arg>]*]?
         """
         args = []
-        try:
-            arg = self.__arg()
-            args.append(arg)
-            if arg.token.endswith("..."):
-                return args
-
-            while True:
-                self.match_value(Punctuator, ",")
-
-                arg = self.__arg()
-                args.append(arg)
-                if arg.token.endswith("..."):
-                    return args
-
-        except ParseError:
-            return args
 
     def macro_definition(self):
         """
