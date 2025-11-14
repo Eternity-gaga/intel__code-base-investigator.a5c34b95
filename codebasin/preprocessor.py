@@ -2259,12 +2259,6 @@ class SourceTree:
         self.root.filename = filename
 
     def walk_to_tree_insertion_point(self):
-        """
-        This function modifies self._latest_node to be a node that can
-        be a valid sibling of a tree continue node or a tree end node.
-        These nodes can only be inserted after an open tree start node,
-        or a tree continue node.
-        """
 
         while not (
             self._latest_node.is_start_node()
@@ -2276,6 +2270,12 @@ class SourceTree:
                     "Found root while trying to find an insertion point.",
                 )
                 break
+        """
+        This function modifies self._latest_node to be a node that can
+        be a valid sibling of a tree continue node or a tree end node.
+        These nodes can only be inserted after an open tree start node,
+        or a tree continue node.
+        """
 
     def __insert_in_place(self, new_node, parent):
         parent.add_child(new_node)
