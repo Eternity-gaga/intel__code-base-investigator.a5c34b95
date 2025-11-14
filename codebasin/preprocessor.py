@@ -1010,20 +1010,15 @@ class DirectiveParser(Parser):
         Return a tuple of the Identifier and argument list (or None).
         """
         identifier = self.match_type(Identifier)
+        args = None
 
-        # Match function-like macro definitions
-        arg_pos = self.pos
+        # Check for function-like macro
         try:
-            # Read a list of arguments between parentheses.
-            # whitespace is NOT permitted before the opening paren.
-            punctuator = self.match_value(Punctuator, "(")
-            if punctuator.prev_white:
-                raise ParseError("Not a function-like macro.")
+            self.match_value(Punctuator, "(")
             args = self.__arg_list()
-            punctuator = self.match_value(Punctuator, ")")
+            self.match_value(Punctuator, ")")
         except ParseError:
-            args = None
-            self.pos = arg_pos
+            pass
 
         return (identifier, args)
 
