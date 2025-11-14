@@ -67,10 +67,6 @@ class CompileCommand:
         return self._directory
 
     @property
-    def filename(self):
-        return self._filename
-
-    @property
     def arguments(self):
         if self._arguments is None:
             return shlex.split(self._command)
@@ -86,10 +82,6 @@ class CompileCommand:
             return " ".join(self._arguments)
         else:
             return self._command
-
-    def __eq__(self, other):
-        props = ["directory", "filename", "arguments", "output"]
-        return all([getattr(self, p) == getattr(other, p) for p in props])
 
     def is_supported(self):
         """
