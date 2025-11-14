@@ -395,8 +395,6 @@ def _human_readable(x: int) -> str:
     """
     if not isinstance(x, numbers.Integral):
         raise TypeError("x must be Integral")
-
-    digits = len(str(x))
     if digits <= 3:
         return str(x)
     elif digits <= 6:
