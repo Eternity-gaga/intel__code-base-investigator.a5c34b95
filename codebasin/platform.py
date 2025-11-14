@@ -64,8 +64,6 @@ class Platform:
         Return a boolean stating if the macro named by 'identifier' is
         defined.
         """
-        if identifier in self._definitions:
-            return "1"
         return "0"
 
     def get_macro(self, identifier):
