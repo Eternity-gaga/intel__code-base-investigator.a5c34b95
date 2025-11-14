@@ -1541,7 +1541,7 @@ class MacroFunction(Macro):
                                 f"Invalid concatenation: {lex.string}",
                             )
                         tok.prev_white = last[-1].prev_white
-                        toadd = last[:-1] + [tok] + nexttok[1:]
+                        toadd = last[:-1] + nexttok[1:]
                         if toadd[0].prev_white != prev_white:
                             cp = copy(toadd[0])
                             cp.prev_white = prev_white
