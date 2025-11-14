@@ -94,7 +94,8 @@ class iter_keep1:
     """
 
     def __init__(self, iterator):
-        self.iterator = iter(iterator)
+        """TODO: Implement this function"""
+        self.iterator = iterator
         self.single = None
 
     def __iter__(self):
