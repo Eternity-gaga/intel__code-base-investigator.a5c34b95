@@ -341,6 +341,13 @@ class Lexer:
         return Lexer("".join(parts)).tokenize_one()
 
     def identifier(self):
+
+        identifier = Identifier(
+            self.line,
+            col,
+            self.prev_white,
+            "".join(characters),
+        )
         """
         Construct an Identifier by parsing a string.
         Return an Identifier and advance position.
@@ -359,18 +366,11 @@ class Lexer:
 
             characters += self.read()
             self.pos += 1
+        return identifier
 
         if not characters:
             self.pos = col
             raise TokenError("Invalid identifier.")
-
-        identifier = Identifier(
-            self.line,
-            col,
-            self.prev_white,
-            "".join(characters),
-        )
-        return identifier
 
     def operator(self):
         """
