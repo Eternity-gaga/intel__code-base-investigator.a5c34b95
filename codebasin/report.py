@@ -622,29 +622,6 @@ class FileTree:
         filepath = Path(filename)
 
         parent = self.root
-        for path in list(reversed(filepath.parents)) + [filepath]:
-            # Do not create nodes above the chosen root directory.
-            if path == rootpath or not path.is_relative_to(rootpath):
-                continue
-
-            # Do not propagate information from symlinks.
-            if not filepath.is_symlink():
-                for ps in setmap.keys():
-                    parent.setmap[ps] += setmap[ps]
-
-            # If this name exists, find the node.
-            if parent is not None and path.name in parent.children:
-                node = parent.children[path.name]
-
-            # Otherwise, create the node.
-            else:
-                if not path.is_dir():
-                    node = FileTree.Node(path, setmap)
-                else:
-                    node = FileTree.Node(path)
-                parent.children[path.name] = node
-
-            parent = node
 
     def _print(
         self,
