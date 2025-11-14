@@ -1757,14 +1757,14 @@ class MacroExpander:
     def defined(self, identifier):
         """
         Expand a call to defined(X) or defined X.
+        Returns a NumericalConstant token with value 1 if the identifier is defined,
+        0 otherwise.
         """
-        value = self.platform.is_defined(str(identifier))
-        return NumericalConstant(
-            "EXPANSION",
-            identifier.line,
-            identifier.prev_white,
-            value,
-        )
+        if self.platform.get_macro(identifier.token):
+            value = "1"
+        else:
+            value = "0"
+        return NumericalConstant(identifier.line, identifier.col, identifier.prev_white, value)
 
     def expand(self, tokens, ident=None, pre_expand=False):
         """
