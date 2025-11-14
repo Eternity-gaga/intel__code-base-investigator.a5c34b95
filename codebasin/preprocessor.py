@@ -998,8 +998,6 @@ class DirectiveParser(Parser):
 
                 arg = self.__arg()
                 args.append(arg)
-                if arg.token.endswith("..."):
-                    return args
 
         except ParseError:
             return args
