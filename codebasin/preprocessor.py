@@ -1932,6 +1932,18 @@ class ExpressionEvaluator(Parser):
         "%": OpInfo(11, "LEFT"),
     }
 
+    def evaluate(self):
+        """
+        Evaluate a preprocessor expression.
+        Return True/False or raises an exception if the expression is
+        not recognized.
+        """
+        try:
+            test_val = self.expression()
+            return test_val != 0
+        except ValueError:
+            raise ParseError("Could not evaluate expression.")
+
     def call(self):
         """
         Match a built-in call or function-like macro and return 0.
@@ -1953,6 +1965,75 @@ class ExpressionEvaluator(Parser):
         except ParseError:
             self.pos = initial_pos
             raise ParseError("Invalid function call.")
+
+    def expression(self, min_precedence=0):
+        """
+        Match a preprocessor expression.
+        Minimum precedence used to match operators during precedence
+        climbing.
+
+        <expression> := <primary>[<binary-op><expression>]?
+        """
+        expr = self.primary()
+
+        # Recursion is terminated based on operator precedence
+        while (
+            not self.eol()
+            and (self.cursor().token in ExpressionEvaluator.BinaryOperators)
+            and (
+                ExpressionEvaluator.BinaryOperators[self.cursor().token].prec
+                >= min_precedence
+            )
+        ):
+            operator = self.match_type(Operator)
+            (prec, assoc) = ExpressionEvaluator.BinaryOperators[operator.token]
+
+            # The ternary conditional operator is treated as a
+            # special-case of a binary operator:
+            # lhs "?"<expression>":" rhs
+            if operator.token == "?":
+                true_result = self.expression()
+                self.match_value(Operator, ":")
+
+            # Minimum precedence for right-hand side depends on
+            # associativity
+            if assoc == "LEFT":
+                rhs = self.expression(prec + 1)
+            elif assoc == "RIGHT":
+                rhs = self.expression(prec)
+            else:
+                raise ValueError(
+                    "Encountered a BinaryOperator with no associativity.",
+                )
+
+            # Converting C ternary to Python requires us to swap
+            # expression order:
+            # - C:      (condition) ? true_result : false_result
+            # - Python: true_result if (condition) else false_result
+            if operator.token == "?":
+                condition = expr
+                false_result = rhs
+                expr = true_result if condition else false_result
+            else:
+                expr = self.__apply_binary_op(operator.token, expr, rhs)
+
+        return expr
+
+    @staticmethod
+    def __apply_unary_op(op, operand):
+        """
+        Apply the specified unary operator: op operand
+        """
+        if op == "-":
+            return -operand
+        elif op == "+":
+            return +operand
+        elif op == "!":
+            return not operand
+        elif op == "~":
+            return ~operand
+        else:
+            raise ValueError("Not a valid unary operator.")
 
     def term(self):
         """
@@ -2037,136 +2118,6 @@ class ExpressionEvaluator(Parser):
             + "function call.",
         )
 
-    def primary(self):
-        """
-        Match a simple expression
-        <primary> := [<unary-op><expression>|'('<expression>')'|<term>]
-        """
-        initial_pos = self.pos
-
-        # Match <unary-op><expression>
-        try:
-            operator = self.match_type(Operator)
-            if operator.token in ExpressionEvaluator.UnaryOperators:
-                (prec, assoc) = ExpressionEvaluator.UnaryOperators[
-                    operator.token
-                ]
-            else:
-                raise ParseError("Not a UnaryOperator")
-            expr = self.expression(prec)
-            return self.__apply_unary_op(operator.token, expr)
-        except ParseError:
-            self.pos = initial_pos
-
-        # Match '('<expression>')'
-        try:
-            self.match_value(Punctuator, "(")
-            expr = self.expression()
-            self.match_value(Punctuator, ")")
-            return expr
-        except ParseError:
-            self.pos = initial_pos
-
-        # Match <term>
-        try:
-            term = self.term()
-            return term
-        except ParseError:
-            self.pos = initial_pos
-
-        raise ParseError(
-            "Expected unary expression, expression in parens, or "
-            + "identifier/constant.",
-        )
-
-    def expression(self, min_precedence=0):
-        """
-        Match a preprocessor expression.
-        Minimum precedence used to match operators during precedence
-        climbing.
-
-        <expression> := <primary>[<binary-op><expression>]?
-        """
-        expr = self.primary()
-
-        # Recursion is terminated based on operator precedence
-        while (
-            not self.eol()
-            and (self.cursor().token in ExpressionEvaluator.BinaryOperators)
-            and (
-                ExpressionEvaluator.BinaryOperators[self.cursor().token].prec
-                >= min_precedence
-            )
-        ):
-            operator = self.match_type(Operator)
-            (prec, assoc) = ExpressionEvaluator.BinaryOperators[operator.token]
-
-            # The ternary conditional operator is treated as a
-            # special-case of a binary operator:
-            # lhs "?"<expression>":" rhs
-            if operator.token == "?":
-                true_result = self.expression()
-                self.match_value(Operator, ":")
-
-            # Minimum precedence for right-hand side depends on
-            # associativity
-            if assoc == "LEFT":
-                rhs = self.expression(prec + 1)
-            elif assoc == "RIGHT":
-                rhs = self.expression(prec)
-            else:
-                raise ValueError(
-                    "Encountered a BinaryOperator with no associativity.",
-                )
-
-            # Converting C ternary to Python requires us to swap
-            # expression order:
-            # - C:      (condition) ? true_result : false_result
-            # - Python: true_result if (condition) else false_result
-            if operator.token == "?":
-                condition = expr
-                false_result = rhs
-                expr = true_result if condition else false_result
-            else:
-                expr = self.__apply_binary_op(operator.token, expr, rhs)
-
-        return expr
-
-    def __expression_list(self):
-        """
-        Match a comma-separated list of expressions.
-        Return an empty list or the expressions.
-
-        <expression-list> := [<expression>][','<expression-list>]*
-        """
-        exprs = []
-        try:
-            expr = self.expression()
-            exprs.append(expr)
-
-            while True:
-                self.match_value(Punctuator, ",")
-                expr = self.expression()
-                exprs.append(expr)
-        except ParseError:
-            return exprs
-
-    @staticmethod
-    def __apply_unary_op(op, operand):
-        """
-        Apply the specified unary operator: op operand
-        """
-        if op == "-":
-            return -operand
-        elif op == "+":
-            return +operand
-        elif op == "!":
-            return not operand
-        elif op == "~":
-            return ~operand
-        else:
-            raise ValueError("Not a valid unary operator.")
-
     @staticmethod
     def __apply_binary_op(op, lhs, rhs):
         """
@@ -2211,17 +2162,66 @@ class ExpressionEvaluator(Parser):
         else:
             raise ValueError("Not a binary operator.")
 
-    def evaluate(self):
+    def primary(self):
         """
-        Evaluate a preprocessor expression.
-        Return True/False or raises an exception if the expression is
-        not recognized.
+        Match a simple expression
+        <primary> := [<unary-op><expression>|'('<expression>')'|<term>]
         """
+        initial_pos = self.pos
+
+        # Match <unary-op><expression>
         try:
-            test_val = self.expression()
-            return test_val != 0
-        except ValueError:
-            raise ParseError("Could not evaluate expression.")
+            operator = self.match_type(Operator)
+            if operator.token in ExpressionEvaluator.UnaryOperators:
+                (prec, assoc) = ExpressionEvaluator.UnaryOperators[
+                    operator.token
+                ]
+            else:
+                raise ParseError("Not a UnaryOperator")
+            expr = self.expression(prec)
+            return self.__apply_unary_op(operator.token, expr)
+        except ParseError:
+            self.pos = initial_pos
+
+        # Match '('<expression>')'
+        try:
+            self.match_value(Punctuator, "(")
+            expr = self.expression()
+            self.match_value(Punctuator, ")")
+            return expr
+        except ParseError:
+            self.pos = initial_pos
+
+        # Match <term>
+        try:
+            term = self.term()
+            return term
+        except ParseError:
+            self.pos = initial_pos
+
+        raise ParseError(
+            "Expected unary expression, expression in parens, or "
+            + "identifier/constant.",
+        )
+
+    def __expression_list(self):
+        """
+        Match a comma-separated list of expressions.
+        Return an empty list or the expressions.
+
+        <expression-list> := [<expression>][','<expression-list>]*
+        """
+        exprs = []
+        try:
+            expr = self.expression()
+            exprs.append(expr)
+
+            while True:
+                self.match_value(Punctuator, ",")
+                expr = self.expression()
+                exprs.append(expr)
+        except ParseError:
+            return exprs
 
 
 class SourceTree:
