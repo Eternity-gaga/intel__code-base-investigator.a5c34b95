@@ -2205,11 +2205,11 @@ class ExpressionEvaluator(Parser):
         elif op == "*":
             return lhs * rhs
         elif op == "/":
-            return lhs // rhs  # force integer division
+            return lhs // rhs  # Use floor division for C-like behavior
         elif op == "%":
             return lhs % rhs
         else:
-            raise ValueError("Not a binary operator.")
+            raise ValueError("Not a valid binary operator.")
 
     def evaluate(self):
         """
