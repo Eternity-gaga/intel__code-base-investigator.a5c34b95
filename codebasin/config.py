@@ -388,7 +388,7 @@ class GnuArgumentParser(ArgumentParser):
         return [configuration]
 
 
-class NvccArgumentParser(ArgumentParser):
+class NvccArgumentParser():
     """
     Represents the behavior of the NVCC compiler.
     """
