@@ -572,10 +572,6 @@ class FileTree:
                 color = "\033[2m"
             elif self.is_symlink():
                 color = "\033[96m"
-            elif cc >= 50:
-                color = "\033[32m"
-            elif cc < 50:
-                color = "\033[35m"
             return f"{color}{cc:6.2f}\033[0m"
 
         def _meta_str(self, root: Self) -> str:
