@@ -1660,13 +1660,11 @@ class MacroExpander:
     """
 
     def __init__(self, platform):
+        """Initialize the MacroExpander with a platform context"""
         self.platform = platform
-        self.parser_stack = []
+        self.parser_stack = [ExpanderHelper([])]
         self.no_expand = []
-
-        # Prevent infinite recursion. CPP standard requires this be at
-        # least 15, but cpp has been implemented to handle 200.
-        self.max_level = 200
+        self.max_level = 1000
 
     def pop(self):
         """
