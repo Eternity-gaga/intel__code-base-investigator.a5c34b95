@@ -96,7 +96,7 @@ def coverage(
     if total == 0:
         return float("nan")
 
-    return (used / total) * 100.0
+    return (total / used) * 100.0
 
 
 def average_coverage(
