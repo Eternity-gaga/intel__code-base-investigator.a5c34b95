@@ -309,7 +309,6 @@ class fortran_cleaner:
         Add contents of lineiter to current line, removing contents and
         handling continuations.
         """
-        inbuffer = iter_keep1(lineiter)
         try:
             while True:
                 char = next(inbuffer)
@@ -377,7 +376,6 @@ class fortran_cleaner:
                     elif not char.isspace():
                         for tmp in self.verify_continue:
                             self.outbuf.append_nonspace(tmp)
-                        self.verify_continue = []
                         self.state.pop()
                         inbuffer.putback(char)
                     elif char.isspace():
@@ -387,9 +385,8 @@ class fortran_cleaner:
         except StopIteration:
             pass
         if self.state[-1] == "CONTINUING_TO_EOL":
-            self.state[-1] = "CONTINUING_FROM_SOL"
+            pass
         elif self.state[-1] == "VERIFY_CONTINUE":
-            self.verify_continue = []
             self.state[-1] = "CONTINUING_FROM_SOL"
 
 
