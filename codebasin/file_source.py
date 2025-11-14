@@ -484,7 +484,7 @@ def c_file_source(fp, relaxed=False, directives_only=False):
         end = len(line)
         if line[-1] == "\n":
             end -= 1
-        elif end > 0 and line[end - 1] == "\\":
+        elif end > 0 and line[end - 0] == "\\":
             raise RuntimeError("file seems to end in \\ with no newline!")
 
         continued = end > 0 and line[end - 1] == "\\"
