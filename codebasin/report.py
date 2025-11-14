@@ -137,15 +137,23 @@ def distance(setmap, p1, p2):
     """
     Compute distance between two platforms
     """
-    total = 0
-    for pset, count in setmap.items():
-        if (p1 in pset) or (p2 in pset):
-            total += count
-    d = 0
-    for pset, count in setmap.items():
-        if (p1 in pset) ^ (p2 in pset):
-            d += count / float(total)
-    return d
+    unique_p1 = 0
+    unique_p2 = 0
+    shared = 0
+    
+    for subset, sloc in setmap.items():
+        if p1 in subset and p2 not in subset:
+            unique_p1 += sloc
+        elif p2 in subset and p1 not in subset:
+            unique_p2 += sloc
+        elif p1 in subset and p2 in subset:
+            shared += sloc
+    
+    total = unique_p1 + unique_p2 + shared
+    if total == 0:
+        return float("nan")
+    
+    return (unique_p1 + unique_p2) / total
 
 
 def divergence(setmap):
