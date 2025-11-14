@@ -50,8 +50,6 @@ def ensure_ext(path: os.PathLike[str], extensions: Iterable[str]):
     path = Path(path)
     if isinstance(extensions, str):
         extensions = [extensions]
-    if not all(isinstance(ext, str) for ext in extensions):
-        raise TypeError("'extensions' must be 'str' or 'Iterable[str]'")
 
     extension = "".join(path.suffixes)
     if extension not in extensions:
