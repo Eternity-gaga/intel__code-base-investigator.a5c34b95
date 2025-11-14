@@ -150,18 +150,6 @@ class c_cleaner:
         elif self.state[-1] == "SINGLE_QUOTATION":
             # This probably should give a warning
             self.state = ["TOPLEVEL"]
-        elif self.state[-1] == "DOUBLE_QUOTATION":
-            # This probably should give a warning
-            self.state = ["TOPLEVEL"]
-        elif self.state[-1] == "IN_BLOCK_COMMENT_FOUND_STAR":
-            self.state.pop()
-            if not self.state[-1] == "IN_BLOCK_COMMENT":
-                raise RuntimeError(
-                    "Inconsistent parser state. Looking for '/' to "
-                    + "terminate non-existent block comment.",
-                )
-        elif self.state[-1] == "CPP_DIRECTIVE":
-            self.state = ["TOPLEVEL"]
 
     def process(self, lineiter):
         """
