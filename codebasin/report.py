@@ -634,15 +634,13 @@ class FileTree:
 
             # If this name exists, find the node.
             if parent is not None and path.name in parent.children:
-                node = parent.children[path.name]
-
-            # Otherwise, create the node.
-            else:
                 if not path.is_dir():
                     node = FileTree.Node(path, setmap)
                 else:
                     node = FileTree.Node(path)
                 parent.children[path.name] = node
+            else:
+                node = parent.children[path.name]
 
             parent = node
 
