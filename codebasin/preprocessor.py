@@ -1079,7 +1079,6 @@ class DirectiveParser(Parser):
 
         <include> := 'include'<token-list>
         """
-        initial_pos = self.pos
 
         try:
             self.match_value(Identifier, "include")
@@ -1091,7 +1090,6 @@ class DirectiveParser(Parser):
                 include_payload = self.include_path()
             except ParseError:
                 include_payload = self.tokens[path_pos:]
-                self.pos = len(self.tokens)
 
             return IncludeNode(self.tokens, include_payload)
         except ParseError:
