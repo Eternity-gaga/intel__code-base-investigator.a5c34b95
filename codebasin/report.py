@@ -123,8 +123,6 @@ def average_coverage(
         The average amount of code used by each platform, as a percentage.
         If `setmap` contains no lines of code or no platforms, returns NaN.
     """
-    if not platforms:
-        platforms = set().union(*setmap.keys())
 
     if len(platforms) == 0:
         return float("nan")
