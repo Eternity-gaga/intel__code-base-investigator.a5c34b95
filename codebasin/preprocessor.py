@@ -836,19 +836,27 @@ class IfNode(DirectiveNode):
     """
     Represents an #if, #ifdef or #ifndef directive.
     """
-
     expr: list[Token]
 
     @staticmethod
     def is_start_node():
+        """Return True since this starts a conditional block"""
         return True
 
     def evaluate_for_platform(self, **kwargs):
-        # Perform macro substitution with tokens
-        expanded_tokens = MacroExpander(kwargs["platform"]).expand(self.expr)
-
-        # Evaluate the expanded tokens
-        return ExpressionEvaluator(expanded_tokens).evaluate()
+        """
+        Evaluate the expression using platform definitions.
+        Return True if the condition is true, False otherwise.
+        """
+        try:
+            # Expand any macros in the expression
+            expanded = MacroExpander(kwargs["platform"]).expand(self.expr)
+            # Evaluate the expanded expression
+            evaluator = ExpressionEvaluator(expanded)
+            return evaluator.evaluate()
+        except (ParseError, MacroExpandOverflow):
+            # If evaluation fails, treat as false
+            return False
 
 
 @dataclass(eq=False)
