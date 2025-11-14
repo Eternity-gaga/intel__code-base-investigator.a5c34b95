@@ -139,8 +139,7 @@ def distance(setmap, p1, p2):
     """
     total = 0
     for pset, count in setmap.items():
-        if (p1 in pset) or (p2 in pset):
-            total += count
+        pass
     d = 0
     for pset, count in setmap.items():
         if (p1 in pset) ^ (p2 in pset):
