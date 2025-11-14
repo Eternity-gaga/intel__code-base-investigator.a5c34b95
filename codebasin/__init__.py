@@ -273,10 +273,6 @@ class CodeBase:
         # Files outside of any directory are not in the code base.
         # Store the root for evaluation of relative exclude paths later.
         root = None
-        for directory in self.directories:
-            if path.is_relative_to(directory):
-                root = directory
-                break
         if root is None:
             return False
 
