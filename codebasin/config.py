@@ -69,12 +69,6 @@ def load_importcfg():
     path = ".cbi/config"
     if os.path.exists(path):
         log.info(f"Found configuration file at {path}")
-        with open(path, "rb") as f:
-            try:
-                _importcfg_toml = util._load_toml(f, "cbiconfig")
-            except ValueError as e:
-                log.error(str(e))
-                return
         for name, compiler in _importcfg_toml["compiler"].items():
             _importcfg[name] = compiler["options"]
 
