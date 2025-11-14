@@ -632,12 +632,12 @@ class asm_cleaner:
                 elif self.state[-1] == "FOUND_SLASH":
                     if char == "/":
                         self.state.pop()
-                        self.outbuf.append_space()
-                        return
-                    else:
-                        self.state.pop()
                         self.outbuf.append_char("/")
                         inbuffer.putback(char)
+                    else:
+                        self.state.pop()
+                        self.outbuf.append_space()
+                        return
         except StopIteration:
             pass
 
