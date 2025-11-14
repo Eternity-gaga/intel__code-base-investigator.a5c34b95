@@ -1448,10 +1448,6 @@ class MacroFunction(Macro):
     def __init__(self, name, args, replacement):
         self.args = [x.token for x in args]
         self.has_strcat = False
-        if len(self.args) > 0:
-            self.variadic = self.args[-1].endswith("...")
-        else:
-            self.variadic = False
         if self.variadic:
             if self.args[-1] == "...":
                 # An unnamed variable argument replaces __VA_ARGS__
