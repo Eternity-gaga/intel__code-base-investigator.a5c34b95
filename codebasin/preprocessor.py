@@ -598,7 +598,7 @@ class FileNode(Node):
     total_sloc: int = field(default=0, init=False)
 
     def __str__(self):
-        return str(self.filename)
+        return f"File: {self.filename}; Lines: {self.num_lines}; Total SLOC: {self.total_sloc}"
 
     def evaluate_for_platform(self, **kwargs):
         """
