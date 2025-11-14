@@ -445,25 +445,6 @@ class FileTree:
         A FileTree.Node represents a single file or directory in a FileTree.
         """
 
-        def __init__(
-            self,
-            path,
-            setmap=None,
-            is_root=False,
-        ):
-            self.path = Path(path)
-            if setmap is None:
-                setmap = defaultdict(int)
-            self.setmap = setmap
-            self.children = {}
-            self.is_root = is_root
-
-        @property
-        def name(self):
-            if self.is_root:
-                return str(self.path)
-            return str(self.path.name)
-
         @property
         def platforms(self):
             return extract_platforms(self.setmap)
@@ -577,27 +558,6 @@ class FileTree:
             elif cc < 50:
                 color = "\033[35m"
             return f"{color}{cc:6.2f}\033[0m"
-
-        def _meta_str(self, root: Self) -> str:
-            """
-            Parameters
-            ----------
-            root: FileTree.Node
-                The root of the FileTree containing this FileTree.Node.
-
-            Returns
-            -------
-            str
-                A string representing meta-information for this FileTree.Node.
-            """
-            max_sloc = sum(root.setmap.values())
-            info = [
-                self._platforms_str(root.platforms),
-                self._sloc_str(max_sloc),
-                self._coverage_str(root.platforms),
-                self._average_coverage_str(root.platforms),
-            ]
-            return "[" + " | ".join(info) + "]"
 
     def __init__(self, rootdir: str | os.PathLike[str]):
         self.root = FileTree.Node(rootdir, is_root=True)
