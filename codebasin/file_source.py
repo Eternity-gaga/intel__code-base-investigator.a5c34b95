@@ -608,10 +608,6 @@ class asm_cleaner:
     Expects to have c defines already processed.
     """
 
-    def __init__(self, outbuf):
-        self.state = ["TOPLEVEL"]
-        self.outbuf = outbuf
-
     def process(self, lineiter):
         """
         Add contents of lineiter to current line
@@ -640,6 +636,10 @@ class asm_cleaner:
                         inbuffer.putback(char)
         except StopIteration:
             pass
+
+    def __init__(self, outbuf):
+        self.state = ["TOPLEVEL"]
+        self.outbuf = outbuf
 
 
 def asm_file_source(fp, relaxed=False):
