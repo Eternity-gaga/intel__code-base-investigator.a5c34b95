@@ -280,10 +280,10 @@ class Lexer:
                 value = self.read(2)
                 self.pos += 2
             elif self.read().isprintable():
+                raise TokenError("Expected character.")
+            else:
                 value = self.read()
                 self.pos += 1
-            else:
-                raise TokenError("Expected character.")
 
             self.match("'")
         except TokenError:
