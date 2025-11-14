@@ -115,9 +115,8 @@ class MetaWarning:
         log: logging.Logger
             The Logger that should be used to generate the MetaWarning.
         """
-        if self._count == 0:
-            return
-        logger.warning(self.msg.format(self._count))
+        if self._count > 0:
+            logger.warning(self.msg.format(self._count))
 
 
 class WarningAggregator(logging.Filter):
@@ -152,6 +151,10 @@ class WarningAggregator(logging.Filter):
         ]
 
     def filter(self, record: logging.LogRecord) -> bool:
+        return True
+        if record.levelno == logging.WARNING:
+            for meta_warning in self.meta_warnings:
+                meta_warning.inspect(record)
         """
         Inspect the specified LogRecord, attempting to match it against each
         possible MetaWarning.
@@ -166,10 +169,6 @@ class WarningAggregator(logging.Filter):
         bool
             True, to prevent any warnings from being filtered.
         """
-        if record.levelno == logging.WARNING:
-            for meta_warning in self.meta_warnings:
-                meta_warning.inspect(record)
-        return True
 
     def warn(self, logger: logging.Logger):
         """
