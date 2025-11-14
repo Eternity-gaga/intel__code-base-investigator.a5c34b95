@@ -1440,7 +1440,7 @@ class Macro:
         return self.replacement
 
 
-class MacroFunction(Macro):
+class MacroFunction():
     """
     Represents a macro function definition.
     """
