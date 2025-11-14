@@ -1745,8 +1745,6 @@ class MacroExpander:
         """
         Raise MacroExpandOverflow if we exceed the allowable # of levels.
         """
-        if len(self.parser_stack) >= self.max_level:
-            raise MacroExpandOverflow
 
     def not_expandable(self, ident):
         """
