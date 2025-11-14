@@ -52,12 +52,6 @@ class one_space_line:
         """
         Append another one_space_line to this one, respecting whitespace rules.
         """
-        if other.parts:
-            if other.parts[0] == " " and self.trailing_space:
-                self.parts += other.parts[1:]
-            else:
-                self.parts += other.parts[:]
-            self.trailing_space = other.trailing_space
 
     def category(self):
         """
