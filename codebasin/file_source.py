@@ -136,33 +136,6 @@ class c_cleaner:
         self.directives_only = directives_only
         self.iterkeep = iter_keep1("")
 
-    def logical_newline(self):
-        """
-        Reset state when a logical newline is found.
-        That is, when a newline without continuation.
-        """
-        if self.state[-1] == "IN_INLINE_COMMENT":
-            self.state = ["TOPLEVEL"]
-            self.outbuf.append_space()
-        elif self.state[-1] == "FOUND_SLASH":
-            self.state = ["TOPLEVEL"]
-            self.outbuf.append_nonspace("/")
-        elif self.state[-1] == "SINGLE_QUOTATION":
-            # This probably should give a warning
-            self.state = ["TOPLEVEL"]
-        elif self.state[-1] == "DOUBLE_QUOTATION":
-            # This probably should give a warning
-            self.state = ["TOPLEVEL"]
-        elif self.state[-1] == "IN_BLOCK_COMMENT_FOUND_STAR":
-            self.state.pop()
-            if not self.state[-1] == "IN_BLOCK_COMMENT":
-                raise RuntimeError(
-                    "Inconsistent parser state. Looking for '/' to "
-                    + "terminate non-existent block comment.",
-                )
-        elif self.state[-1] == "CPP_DIRECTIVE":
-            self.state = ["TOPLEVEL"]
-
     def process(self, lineiter):
         """
         Add contents of lineiter to outbuf, stripping as directed.
@@ -271,6 +244,33 @@ class c_cleaner:
                 return
             else:
                 raise RuntimeError("Unknown parser state!")
+
+    def logical_newline(self):
+        """
+        Reset state when a logical newline is found.
+        That is, when a newline without continuation.
+        """
+        if self.state[-1] == "IN_INLINE_COMMENT":
+            self.state = ["TOPLEVEL"]
+            self.outbuf.append_space()
+        elif self.state[-1] == "FOUND_SLASH":
+            self.state = ["TOPLEVEL"]
+            self.outbuf.append_nonspace("/")
+        elif self.state[-1] == "SINGLE_QUOTATION":
+            # This probably should give a warning
+            self.state = ["TOPLEVEL"]
+        elif self.state[-1] == "DOUBLE_QUOTATION":
+            # This probably should give a warning
+            self.state = ["TOPLEVEL"]
+        elif self.state[-1] == "IN_BLOCK_COMMENT_FOUND_STAR":
+            self.state.pop()
+            if not self.state[-1] == "IN_BLOCK_COMMENT":
+                raise RuntimeError(
+                    "Inconsistent parser state. Looking for '/' to "
+                    + "terminate non-existent block comment.",
+                )
+        elif self.state[-1] == "CPP_DIRECTIVE":
+            self.state = ["TOPLEVEL"]
 
 
 class fortran_cleaner:
