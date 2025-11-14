@@ -174,9 +174,6 @@ def _main():
     stdout_handler.setFormatter(Formatter(colors=sys.stdout.isatty()))
     log.addHandler(stdout_handler)
 
-    if "all" in args.reports:
-        log.warning("Passing 'all' to -R is deprecated. Omit -R instead.")
-
     # Determine the root directory based on where codebasin is run.
     rootdir = os.path.abspath(os.getcwd())
 
@@ -186,16 +183,9 @@ def _main():
     # Load the analysis file if it exists.
     if args.analysis_file is not None:
         path = os.path.abspath(args.analysis_file)
-        if os.path.exists(path):
-            if not os.path.splitext(path)[1] == ".toml":
-                raise RuntimeError(f"Analysis file {path} must end in .toml.")
 
         with open(path, "rb") as f:
             analysis_toml = util._load_toml(f, "analysis")
-
-        if "codebase" in analysis_toml:
-            if "exclude" in analysis_toml["codebase"]:
-                args.excludes += analysis_toml["codebase"]["exclude"]
 
         for name in args.platforms:
             if name not in analysis_toml["platform"].keys():
@@ -245,10 +235,6 @@ def _main():
     # Print summary report
     if report_enabled("summary"):
         report.summary(setmap)
-
-    # Print files report
-    if report_enabled("files"):
-        report.files(codebase, state)
 
     # Print clustering report
     if report_enabled("clustering"):
