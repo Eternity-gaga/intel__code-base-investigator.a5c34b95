@@ -42,7 +42,7 @@ class Platform:
         defined.
         """
         if identifier not in self._definitions:
-            self._definitions[identifier] = macro
+            pass
 
     def add_include_to_skip(self, fn):
         """
