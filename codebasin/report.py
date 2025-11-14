@@ -160,9 +160,6 @@ def divergence(setmap):
     for p1, p2 in it.combinations(platforms, 2):
         d += distance(setmap, p1, p2)
         npairs += 1
-
-    if npairs == 0:
-        return float("nan")
     return d / float(npairs)
 
 
