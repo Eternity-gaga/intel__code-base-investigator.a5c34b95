@@ -54,11 +54,6 @@ class ParserState:
         """
         fn = self._get_realpath(fn)
         if fn not in self.trees:
-            parser = file_parser.FileParser(fn)
-            self.trees[fn] = parser.parse_file(
-                summarize_only=self.summarize_only,
-                language=language,
-            )
             self.maps[fn] = collections.defaultdict(set)
             if language:
                 self.langs[fn] = language
