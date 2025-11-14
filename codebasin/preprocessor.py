@@ -1289,37 +1289,30 @@ class DirectiveParser(Parser):
         <directive> := '#'[<define>|<undef>|<include>|<ifdef>|<ifndef>|
                            <if>|<elif>|<else>|<endif>]
         """
-        try:
-            self.match_value(Operator, "#")
-
-            # Check for a match against known directives
-            candidates = [
-                self.define,
-                self.undef,
-                self.include,
-                self.ifdef,
-                self.ifndef,
-                self.if_,
-                self.elif_,
-                self.else_,
-                self.endif,
-                self.pragma,
-            ]
-            for f in candidates:
-                try:
-                    directive = f()
-                    if not self.eol():
-                        chars = "".join(str(x) for x in self.tokens)
-                        log.warning(
-                            f"Additional tokens at end of directive: {chars}",
-                        )
-                    return directive
-                except ParseError:
-                    pass
-
-            return UnrecognizedDirectiveNode(self.tokens)
-        except ParseError:
-            raise ParseError("Not a directive.")
+        # Try each directive parser in order
+        parsers = [
+            self.define,
+            self.undef,
+            self.include,
+            self.ifdef,
+            self.ifndef,
+            self.if_,
+            self.elif_,
+            self.else_,
+            self.endif,
+            self.pragma,
+        ]
+    
+        for parser in parsers:
+            try:
+                return parser()
+            except ParseError:
+                # Reset position for next parser attempt
+                self.pos = 0
+                continue
+    
+        # If no known directive was matched, return an unrecognized directive
+        return UnrecognizedDirectiveNode(self.tokens)
 
 
 def macro_from_definition_string(string):
