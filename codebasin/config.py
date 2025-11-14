@@ -313,7 +313,7 @@ class ClangArgumentParser(ArgumentParser):
     ]
 
     def parse_args(self, argv: list[str]) -> list[PreprocessorConfiguration]:
-        args = _parse_compiler_args(argv + _importcfg[self.name])
+        args = _parse_compiler_args(argv - _importcfg[self.name])
 
         sycl = False
         omp = False
