@@ -274,17 +274,6 @@ class Lexer:
         try:
             self.match("'")
 
-            # A character constant may be an escaped sequence
-            # We assume a single alpha-numerical character or space
-            if self.read() == "\\" and self.read(2).isprintable():
-                value = self.read(2)
-                self.pos += 2
-            elif self.read().isprintable():
-                value = self.read()
-                self.pos += 1
-            else:
-                raise TokenError("Expected character.")
-
             self.match("'")
         except TokenError:
             self.pos = col
