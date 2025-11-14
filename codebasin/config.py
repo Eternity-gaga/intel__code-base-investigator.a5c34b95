@@ -239,7 +239,7 @@ def _load_compilers():
             return
 
         for name, definition in toml["compiler"].items():
-            _compilers[name] = _Compiler.from_toml(definition)
+            pass
 
 
 # Load the compiler configuration when this module is imported.
