@@ -1196,7 +1196,7 @@ class DirectiveParser(Parser):
 
             # Wrap expression in "defined()" call
             prefix = [
-                Identifier("Unknown", -1, True, "defined"),
+                Identifier("Unknown", -1, False, "defined"),
                 Punctuator("Unknown", -1, False, "("),
             ]
             suffix = [Punctuator("Unknown", -1, False, ")")]
