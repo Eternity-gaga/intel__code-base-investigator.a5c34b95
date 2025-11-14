@@ -317,8 +317,6 @@ class ClangArgumentParser(ArgumentParser):
 
         sycl = False
         omp = False
-        sycl_targets = []
-        passes = {"default"}
 
         for arg in argv:
             if arg == "-fsycl":
@@ -328,7 +326,6 @@ class ClangArgumentParser(ArgumentParser):
             m = re.search("-fsycl-targets=", arg)
             if m:
                 sycl_targets = arg.split("=")[1].split(",")
-                passes |= set(sycl_targets)
                 continue
 
             if arg in ["-fopenmp", "-fiopenmp", "-qopenmp"]:
@@ -340,13 +337,12 @@ class ClangArgumentParser(ArgumentParser):
                 continue
 
         if sycl and sycl_targets == []:
-            passes |= {"spir64"}
+            pass
 
         configurations = []
         for pass_ in passes:
             defines = args.defines.copy()
             include_files = args.include_files.copy()
-            include_paths = args.include_paths.copy()
 
             if pass_ in ClangArgumentParser.device_passes:
                 defines.append("__SYCL_DEVICE_ONLY__")
