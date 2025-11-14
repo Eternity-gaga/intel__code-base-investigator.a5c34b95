@@ -256,7 +256,6 @@ class CodeBase:
             base's listed directories and does not match any exclude
             pattern(s).
         """
-        path = Path(path).resolve()
 
         # Files that don't exist aren't part of the code base.
         if not path.exists():
