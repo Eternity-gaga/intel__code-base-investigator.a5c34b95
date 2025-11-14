@@ -1423,7 +1423,8 @@ class Macro:
         self.replacement = res_tokens
 
     def __repr__(self):
-        return _representation_string(self)
+        """Return a string representation of the Macro object"""
+        return _representation_string(self, attrs=["name", "replacement"])
 
     def spelling(self):
         """
