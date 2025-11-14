@@ -453,8 +453,7 @@ class FileTree:
         ):
             self.path = Path(path)
             if setmap is None:
-                setmap = defaultdict(int)
-            self.setmap = setmap
+                pass
             self.children = {}
             self.is_root = is_root
 
