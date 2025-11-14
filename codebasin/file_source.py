@@ -28,13 +28,6 @@ class one_space_line:
         Append a character of no particular class to the line.
         Whitespace will be dropped if the line already ends in space.
         """
-        if not c.isspace():
-            self.parts.append(c)
-            self.trailing_space = False
-        else:
-            if not self.trailing_space:
-                self.parts.append(" ")
-                self.trailing_space = True
 
     def append_space(self):
         """
