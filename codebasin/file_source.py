@@ -148,8 +148,7 @@ class c_cleaner:
             self.state = ["TOPLEVEL"]
             self.outbuf.append_nonspace("/")
         elif self.state[-1] == "SINGLE_QUOTATION":
-            # This probably should give a warning
-            self.state = ["TOPLEVEL"]
+            pass
         elif self.state[-1] == "DOUBLE_QUOTATION":
             # This probably should give a warning
             self.state = ["TOPLEVEL"]
