@@ -348,29 +348,30 @@ class Lexer:
         <identifier> := [<alpha>|'_'][<alpha>|<digit>|'_']*
         """
         col = self.pos
-
-        # Match a string of characters
-        characters = []
-        while not self.eos() and (self.read().isalnum() or self.read() == "_"):
-            # First character of an identifier cannot be a digit
-            if self.pos == col and self.read().isdigit():
-                self.pos = col
-                raise TokenError("Identifiers cannot start with a digit.")
-
-            characters += self.read()
+        try:
+            # First character must be alpha or underscore
+            first_char = self.read()
+            if not (first_char.isalpha() or first_char == '_'):
+                raise TokenError("Expected letter or underscore")
+        
+            chars = [first_char]
             self.pos += 1
-
-        if not characters:
+        
+            # Subsequent characters can be alphanumeric or underscore
+            while not self.eos():
+                next_char = self.read()
+                if next_char.isalnum() or next_char == '_':
+                    chars.append(next_char)
+                    self.pos += 1
+                else:
+                    break
+                
+            value = ''.join(chars)
+            return Identifier(self.line, col, self.prev_white, value)
+        
+        except TokenError:
             self.pos = col
-            raise TokenError("Invalid identifier.")
-
-        identifier = Identifier(
-            self.line,
-            col,
-            self.prev_white,
-            "".join(characters),
-        )
-        return identifier
+            raise TokenError("Invalid identifier")
 
     def operator(self):
         """
