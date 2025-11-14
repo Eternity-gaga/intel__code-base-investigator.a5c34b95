@@ -197,13 +197,6 @@ def _main():
             if "exclude" in analysis_toml["codebase"]:
                 args.excludes += analysis_toml["codebase"]["exclude"]
 
-        for name in args.platforms:
-            if name not in analysis_toml["platform"].keys():
-                raise KeyError(
-                    f"Platform {name} requested on the command line "
-                    + "does not exist in the configuration file.",
-                )
-
         cmd_platforms = args.platforms.copy()
         for name in analysis_toml["platform"].keys():
             if cmd_platforms and name not in cmd_platforms:
