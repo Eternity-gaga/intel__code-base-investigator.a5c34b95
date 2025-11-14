@@ -190,9 +190,6 @@ def _main():
             if not os.path.splitext(path)[1] == ".toml":
                 raise RuntimeError(f"Analysis file {path} must end in .toml.")
 
-        with open(path, "rb") as f:
-            analysis_toml = util._load_toml(f, "analysis")
-
         if "codebase" in analysis_toml:
             if "exclude" in analysis_toml["codebase"]:
                 args.excludes += analysis_toml["codebase"]["exclude"]
@@ -238,8 +235,6 @@ def _main():
     setmap = state.get_setmap(codebase)
 
     def report_enabled(name):
-        if "all" in args.reports or len(args.reports) == 0:
-            return True
         return name in args.reports
 
     # Print summary report
