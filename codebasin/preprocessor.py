@@ -1772,126 +1772,133 @@ class MacroExpander:
         Return a list of new tokens, representing the result of macro
         expansion.
         """
-        self.overflow_check()
+        if not tokens:
+            return []
 
-        if len(tokens) == 0:
-            return tokens
-
-        self.parser_stack.append(ExpanderHelper(tokens))
+        # Initialize the expansion stack
+        self.parser_stack = [ExpanderHelper(tokens)]
         self.parser_stack[-1].pre_expand = pre_expand
-        self.no_expand.append(str(ident))
+        self.no_expand = [ident]
 
+        result = []
         try:
             while True:
-                ctok = self.peek_tok_pop()
+                try:
+                    # Get next token to process
+                    token = self.consume_tok()
 
-                if not isinstance(ctok, Identifier):
-                    self.advance_tok()
-                    continue
-
-                _ = self.consume_tok()
-                if ctok.token == "defined":
-                    try:
-                        tok = self.peek_tok()
-                        if tok.token == "(":
-                            _ = self.consume_tok()
-                            ident = self.consume_tok()
-                            paren = self.peek_tok()
-                            if paren.token != ")":
-                                raise ParseError(
-                                    "Expected ')' after 'defined' identifier",
-                                )
-                        else:
-                            ident = tok
-                        if not isinstance(ident, Identifier):
-                            raise ParseError(
-                                "Expected identifier after 'defined'",
-                            )
-                        self.replace_tok(self.defined(ident))
-                    except IndexError:
-                        raise ParseError(
-                            "Expected identifier after 'defined'",
-                        )
-                    continue
-
-                if self.not_expandable(ctok):
-                    itok = copy(ctok)
-                    itok.expandable = False
-                    self.parser_stack[-1].pos -= 1
-                    self.replace_tok(itok)
-                    continue
-
-                macro_lookup = self.platform.get_macro(ctok.token)
-                if not macro_lookup:
-                    self.parser_stack[-1].pos -= 1
-                    self.replace_tok(ctok)
-                    continue
-
-                if isinstance(macro_lookup, MacroFunction):
-                    paren = self.peek_tok()
-                    if not paren or paren.token != "(":
-                        self.parser_stack[-1].pos -= 1
-                        self.replace_tok(ctok)
+                    # Skip expansion if token is in no_expand list
+                    if (isinstance(token, Identifier) and 
+                        self.not_expandable(token)):
+                        result.append(token)
                         continue
-                    else:
-                        _ = self.consume_tok()
-                    args = []
-                    current_arg = []
-                    open_paren_count = 1
 
-                    while True:
-                        tok = self.consume_tok()
-                        if tok.token == "," and open_paren_count == 1:
-                            args.append(current_arg)
-                            current_arg = []
+                    # Handle defined() operator specially
+                    if (isinstance(token, Identifier) and 
+                        token.token == "defined"):
+                        try:
+                            # Check for defined(X) or defined X forms
+                            next_tok = self.peek_tok()
+                            if (isinstance(next_tok, Punctuator) and 
+                                next_tok.token == "("):
+                                self.consume_tok()  # consume '('
+                                ident = self.match_type(Identifier)
+                                self.match_value(Punctuator, ")")
+                            else:
+                                ident = self.match_type(Identifier)
+                        
+                            defined_tok = self.defined(ident)
+                            defined_tok.prev_white = token.prev_white
+                            result.append(defined_tok)
+                            continue
+                        except (ParseError, EndofParse):
+                            result.append(token)
                             continue
 
-                        if tok.token == "(":
-                            open_paren_count += 1
-                        elif tok.token == ")":
-                            open_paren_count -= 1
-                            if open_paren_count == 0:
-                                args.append(current_arg)
-                                break
+                    # Check if token is a macro that can be expanded
+                    if (isinstance(token, Identifier) and 
+                        self.platform.is_defined(token.token)):
+                        macro = self.platform.get_definition(token.token)
 
-                        current_arg.append(tok)
+                        # Handle function-like macros
+                        if isinstance(macro, MacroFunction):
+                            try:
+                                # Check for '(' after identifier
+                                next_tok = self.peek_tok()
+                                if (isinstance(next_tok, Punctuator) and 
+                                    next_tok.token == "(" and 
+                                    not next_tok.prev_white):
+                                    self.consume_tok()  # consume '('
+                                
+                                    # Collect arguments
+                                    args = []
+                                    while True:
+                                        # Get next argument
+                                        arg_tokens = []
+                                        depth = 0
+                                        while True:
+                                            try:
+                                                tok = self.consume_tok()
+                                                if (isinstance(tok, Punctuator) and 
+                                                    tok.token == "("):
+                                                    depth += 1
+                                                elif (isinstance(tok, Punctuator) and 
+                                                      tok.token == ")"):
+                                                    if depth == 0:
+                                                        break
+                                                    depth -= 1
+                                                elif (isinstance(tok, Punctuator) and 
+                                                      tok.token == "," and 
+                                                      depth == 0):
+                                                    break
+                                            
+                                                arg_tokens.append(tok)
+                                            except EndofParse:
+                                                raise ParseError("Unterminated macro arguments")
+                                    
+                                        # Expand argument if needed
+                                        expanded_arg = arg_tokens
+                                        if (arg_tokens and 
+                                            macro.arg_needs_expansion[len(args)]):
+                                            expanded_arg = self.expand(
+                                                arg_tokens,
+                                                ident=token.token,
+                                                pre_expand=True,
+                                            )
+                                    
+                                        args.append((arg_tokens, expanded_arg))
+                                    
+                                        # Stop if we hit closing paren
+                                        if (isinstance(tok, Punctuator) and 
+                                            tok.token == ")"):
+                                            break
+                                
+                                    # Replace macro with expansion
+                                    replacement = macro.replace(args)
+                                    if replacement:
+                                        self.push(replacement, token.token)
+                                    continue
+                            except (ParseError, EndofParse):
+                                # Not a function call, fall through to object-like
+                                pass
 
-                    pre_expanded = []
-                    for i, arg in enumerate(args):
-                        if (
-                            i >= len(macro_lookup.arg_needs_expansion)
-                            or macro_lookup.arg_needs_expansion[i]
-                        ):
-                            arg_expansion = self.expand(
-                                arg,
-                                ident=None,
-                                pre_expand=True,
-                            )
-                            pre_expanded.append((arg, arg_expansion))
-                        else:
-                            pre_expanded.append((arg,))
-                    # Proper expand
-                    replacement = macro_lookup.replace(pre_expanded)
-                    if isinstance(replacement, list) and len(replacement) > 0:
-                        replacement[0] = copy(replacement[0])
-                        replacement[0].prev_white = ctok.prev_white
-                    self.push(replacement, macro_lookup.name)
-                elif isinstance(macro_lookup, Macro):
-                    replacement = macro_lookup.replace()
-                    if isinstance(replacement, list) and len(replacement) > 0:
-                        replacement[0] = copy(replacement[0])
-                        replacement[0].prev_white = ctok.prev_white
-                    self.push(replacement, macro_lookup.name)
-                else:
-                    raise ParseError("Unexpected error in macro expansion")
-        except EndofParse:
-            res_tokens = list(filter(None, self.parser_stack[-1].tokens))
-            self.parser_stack.pop()
-            self.no_expand.pop()
-            return res_tokens
+                        # Handle object-like macros
+                        replacement = macro.replace()
+                        if replacement:
+                            self.push(replacement, token.token)
+                        continue
+
+                    # Not a macro, add to result
+                    result.append(token)
+
+                except EndofParse:
+                    break
+
         except MacroExpandOverflow:
-            self.__init__(self.platform)
-            return [NumericalConstant("EXPANSION", -1, False, "0")]
+            log.warning("Macro expansion exceeded maximum depth")
+            return tokens
+
+        return result
 
 
 class ExpressionEvaluator(Parser):
