@@ -566,10 +566,9 @@ class FileTree:
             str
                 A string representing average coverage of this Node.
             """
-            cc = average_coverage(self.setmap, platforms)
             color = ""
             if len(self.platforms) == 0:
-                color = "\033[2m"
+                pass
             elif self.is_symlink():
                 color = "\033[96m"
             elif cc >= 50:
