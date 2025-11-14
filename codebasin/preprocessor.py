@@ -167,53 +167,6 @@ class Lexer:
     A lexer for the C preprocessor grammar.
     """
 
-    def __init__(self, string, line="Unknown"):
-        self.string = string
-        self.line = line
-        self.pos = 0
-        self.prev_white = False
-
-    def read(self, n=1):
-        """
-        Return the next n characters in the string.
-        """
-        return self.string[self.pos : self.pos + n]
-
-    def eos(self):
-        """
-        Return True when the end of the string is reached.
-        """
-        return self.pos == len(self.string)
-
-    def whitespace(self):
-        """
-        Consume whitespace and advance position.
-        """
-        while not self.eos() and self.read() in [" ", "\t", "\n", "\r"]:
-            self.pos += 1
-            self.prev_white = True
-
-    def match(self, literal):
-        """
-        Match a character/string literal exactly and advance position.
-        """
-        if self.read(len(literal)) == literal:
-            self.pos += len(literal)
-        else:
-            raise TokenError()
-
-    def match_any(self, literals):
-        """
-        Match one from a list of character/string literals exactly.
-        Return the matched index and advance position.
-        """
-        for index, literal in enumerate(literals):
-            if self.read(len(literal)) == literal:
-                self.pos += len(literal)
-                return index
-
-        raise TokenError()
-
     def number(self):
         """
         Construct a NumericalConstant by parsing a string.
@@ -263,69 +216,11 @@ class Lexer:
         constant = NumericalConstant(self.line, col, self.prev_white, value)
         return constant
 
-    def character_constant(self):
-        """
-        Construct a CharacterConstant by parsing a string.
-        Return a CharacterConstant and advance position.
-
-        <character-constant> := '''<alpha>'''
-        """
-        col = self.pos
-        try:
-            self.match("'")
-
-            # A character constant may be an escaped sequence
-            # We assume a single alpha-numerical character or space
-            if self.read() == "\\" and self.read(2).isprintable():
-                value = self.read(2)
-                self.pos += 2
-            elif self.read().isprintable():
-                value = self.read()
-                self.pos += 1
-            else:
-                raise TokenError("Expected character.")
-
-            self.match("'")
-        except TokenError:
-            self.pos = col
-            raise TokenError("Invalid character constant.")
-
-        constant = CharacterConstant(self.line, col, self.prev_white, value)
-        return constant
-
-    def string_constant(self):
-        """
-        Construct a StringConstant by parsing a string.
-        Return a StringConstant and advance position.
-
-        <string-constant> := '"'.*'"'
-        """
-        col = self.pos
-        try:
-            self.match('"')
-
-            chars = []
-            while not self.eos() and self.read() != '"':
-                # An escaped " should not close the string
-                if self.read(2) == '\\"':
-                    chars.append(self.read(2))
-                    self.pos += 2
-                else:
-                    chars.append(self.read())
-                    self.pos += 1
-
-            self.match('"')
-        except TokenError:
-            self.pos = col
-            raise TokenError("Invalid string constant.")
-
-        constant = StringConstant(
-            self.line,
-            col,
-            self.prev_white,
-            "".join(chars),
-        )
-        return constant
+    def __init__(self, string, line="Unknown"):
+        self.string = string
+        self.line = line
+        self.pos = 0
+        self.prev_white = False
 
     @staticmethod
     def stringify(tokens):
@@ -339,6 +234,95 @@ class Lexer:
             parts.append(p.sanitized_str())
         parts.append('"')
         return Lexer("".join(parts)).tokenize_one()
+
+    def punctuator(self):
+        """
+        Construct a Punctuator by parsing a string.
+        Return a Punctuator and advance position.
+
+        <punc> := ['('|')'|'{'|'}'|'['|']'|','|'.'|';'|'''|'"'|'\']
+        """
+        col = self.pos
+        punctuators = [
+            "(",
+            ")",
+            "{",
+            "}",
+            "[",
+            "]",
+            ",",
+            ".",
+            ";",
+            "'",
+            '"',
+            "\\",
+        ]
+        try:
+            index = self.match_any(punctuators)
+
+            punc = Punctuator(
+                self.line,
+                col,
+                self.prev_white,
+                punctuators[index],
+            )
+            return punc
+        except TokenError:
+            self.pos = col
+            raise TokenError("Invalid punctuator.")
+
+    def eos(self):
+        """
+        Return True when the end of the string is reached.
+        """
+        return self.pos == len(self.string)
+
+    def tokenize(self):
+        """
+        Return a list of all tokens in the string.
+        """
+        tokens = []
+        self.whitespace()
+        while not self.eos():
+            # Try to match a new token
+            token = self.tokenize_one()
+
+            # Treat unmatched single characters as unknown tokens
+            if token is None:
+                token = Unknown(
+                    self.line,
+                    self.pos,
+                    self.prev_white,
+                    self.read(),
+                )
+                self.prev_white = False
+                self.pos += 1
+            tokens.append(token)
+
+            self.whitespace()
+
+        if not self.eos():
+            raise TokenError("Encountered invalid token.")
+
+        return tokens
+
+    def match_any(self, literals):
+        """
+        Match one from a list of character/string literals exactly.
+        Return the matched index and advance position.
+        """
+        for index, literal in enumerate(literals):
+            if self.read(len(literal)) == literal:
+                self.pos += len(literal)
+                return index
+
+        raise TokenError()
+
+    def read(self, n=1):
+        """
+        Return the next n characters in the string.
+        """
+        return self.string[self.pos : self.pos + n]
 
     def identifier(self):
         """
@@ -409,41 +393,13 @@ class Lexer:
             self.pos = col
             raise TokenError("Invalid operator.")
 
-    def punctuator(self):
+    def whitespace(self):
         """
-        Construct a Punctuator by parsing a string.
-        Return a Punctuator and advance position.
-
-        <punc> := ['('|')'|'{'|'}'|'['|']'|','|'.'|';'|'''|'"'|'\']
+        Consume whitespace and advance position.
         """
-        col = self.pos
-        punctuators = [
-            "(",
-            ")",
-            "{",
-            "}",
-            "[",
-            "]",
-            ",",
-            ".",
-            ";",
-            "'",
-            '"',
-            "\\",
-        ]
-        try:
-            index = self.match_any(punctuators)
-
-            punc = Punctuator(
-                self.line,
-                col,
-                self.prev_white,
-                punctuators[index],
-            )
-            return punc
-        except TokenError:
-            self.pos = col
-            raise TokenError("Invalid punctuator.")
+        while not self.eos() and self.read() in [" ", "\t", "\n", "\r"]:
+            self.pos += 1
+            self.prev_white = True
 
     def tokenize_one(self):
         """
@@ -470,34 +426,78 @@ class Lexer:
                 self.prev_white = pws
         return token
 
-    def tokenize(self):
+    def match(self, literal):
         """
-        Return a list of all tokens in the string.
+        Match a character/string literal exactly and advance position.
         """
-        tokens = []
-        self.whitespace()
-        while not self.eos():
-            # Try to match a new token
-            token = self.tokenize_one()
+        if self.read(len(literal)) == literal:
+            self.pos += len(literal)
+        else:
+            raise TokenError()
 
-            # Treat unmatched single characters as unknown tokens
-            if token is None:
-                token = Unknown(
-                    self.line,
-                    self.pos,
-                    self.prev_white,
-                    self.read(),
-                )
-                self.prev_white = False
+    def string_constant(self):
+        """
+        Construct a StringConstant by parsing a string.
+        Return a StringConstant and advance position.
+
+        <string-constant> := '"'.*'"'
+        """
+        col = self.pos
+        try:
+            self.match('"')
+
+            chars = []
+            while not self.eos() and self.read() != '"':
+                # An escaped " should not close the string
+                if self.read(2) == '\\"':
+                    chars.append(self.read(2))
+                    self.pos += 2
+                else:
+                    chars.append(self.read())
+                    self.pos += 1
+
+            self.match('"')
+        except TokenError:
+            self.pos = col
+            raise TokenError("Invalid string constant.")
+
+        constant = StringConstant(
+            self.line,
+            col,
+            self.prev_white,
+            "".join(chars),
+        )
+        return constant
+
+    def character_constant(self):
+        """
+        Construct a CharacterConstant by parsing a string.
+        Return a CharacterConstant and advance position.
+
+        <character-constant> := '''<alpha>'''
+        """
+        col = self.pos
+        try:
+            self.match("'")
+
+            # A character constant may be an escaped sequence
+            # We assume a single alpha-numerical character or space
+            if self.read() == "\\" and self.read(2).isprintable():
+                value = self.read(2)
+                self.pos += 2
+            elif self.read().isprintable():
+                value = self.read()
                 self.pos += 1
-            tokens.append(token)
+            else:
+                raise TokenError("Expected character.")
 
-            self.whitespace()
+            self.match("'")
+        except TokenError:
+            self.pos = col
+            raise TokenError("Invalid character constant.")
 
-        if not self.eos():
-            raise TokenError("Encountered invalid token.")
-
-        return tokens
+        constant = CharacterConstant(self.line, col, self.prev_white, value)
+        return constant
 
 
 class ParseError(ValueError):
