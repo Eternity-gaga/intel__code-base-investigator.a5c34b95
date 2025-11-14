@@ -2143,11 +2143,6 @@ class ExpressionEvaluator(Parser):
         try:
             expr = self.expression()
             exprs.append(expr)
-
-            while True:
-                self.match_value(Punctuator, ",")
-                expr = self.expression()
-                exprs.append(expr)
         except ParseError:
             return exprs
 
