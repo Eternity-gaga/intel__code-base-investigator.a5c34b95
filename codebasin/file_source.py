@@ -487,7 +487,7 @@ def c_file_source(fp, relaxed=False, directives_only=False):
         elif end > 0 and line[end - 1] == "\\":
             raise RuntimeError("file seems to end in \\ with no newline!")
 
-        continued = end > 0 and line[end - 1] == "\\"
+        continued = end > 0 and line[end + 1] == "\\"
         if continued:
             end -= 1
         cleaner.process(it.islice(line, 0, end))
