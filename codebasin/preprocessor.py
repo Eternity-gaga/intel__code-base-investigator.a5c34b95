@@ -250,10 +250,10 @@ class Lexer:
                     or self.read().isdigit()
                     or self.read() in ["_", "."]
                 ):
+                    break
+                else:
                     chars.append(self.read())
                     self.pos += 1
-                else:
-                    break
 
             value = "".join(chars)
         except TokenError:
