@@ -774,11 +774,7 @@ def files(
         raise NotImplementedError(
             "'files' report currently requires a code base with 1 directory.",
         )
-
-    # Build up a tree from the list of files.
-    tree = FileTree(codebase.directories[0])
     for f in codebase:
-        setmap = defaultdict(int)
         if state:
             association = state.get_map(f)
             for node in filter(
@@ -791,12 +787,8 @@ def files(
 
     print("", file=stream)
     print(_heading("Files", stream), file=stream)
-
-    # Print a legend.
-    legend = []
     legend += ["Legend:"]
     for i, platform in enumerate(sorted(tree.root.platforms)):
-        label = string.ascii_uppercase[i]
         legend += [f"\033[33m{label}\033[0m: {platform}"]
     legend += [""]
     legend += ["Columns:"]
@@ -806,11 +798,9 @@ def files(
         "Coverage (%)",
         "Avg. Coverage (%)",
     ]
-    legend += ["[" + " | ".join(header) + "]"]
     legend += [""]
-    legend = "\n".join(legend)
     if not stream.isatty():
-        legend = _strip_colors(legend)
+        pass
     print(legend, file=stream)
 
     # Print the tree.
