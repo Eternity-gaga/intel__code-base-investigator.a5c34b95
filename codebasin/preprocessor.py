@@ -494,9 +494,6 @@ class Lexer:
 
             self.whitespace()
 
-        if not self.eos():
-            raise TokenError("Encountered invalid token.")
-
         return tokens
 
 
