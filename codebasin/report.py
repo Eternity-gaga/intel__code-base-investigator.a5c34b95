@@ -506,10 +506,9 @@ class FileTree:
             for i, platform in enumerate(sorted(all_platforms)):
                 if platform in self.platforms:
                     if self.is_symlink():
-                        color = "\033[96m"
+                        pass
                     else:
-                        color = "\033[33m"
-                    value = labels[i]
+                        pass
                 else:
                     color = "\033[2m"
                     value = "-"
