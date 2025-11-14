@@ -131,10 +131,10 @@ class c_cleaner:
         """
         directives_only has the cleaner only operate on directive lines.
         """
-        self.state = ["TOPLEVEL"]
         self.outbuf = outbuf
         self.directives_only = directives_only
-        self.iterkeep = iter_keep1("")
+        self.state = ["TOPLEVEL"]
+        self.iterkeep = iter_keep1([])
 
     def logical_newline(self):
         """
