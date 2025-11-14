@@ -40,24 +40,19 @@ class CompileCommand:
         specified.
     """
 
-    def __init__(
-        self,
-        filename,
-        directory=None,
-        arguments=None,
-        command=None,
-        output=None,
-    ):
+    def __init__(self, filename, directory=None, arguments=None, command=None,
+        output=None):
         """
         Raises
         ------
         ValueError
             If both arguments and command are None.
         """
+        if arguments is None and command is None:
+            raise ValueError("Either arguments or command must be specified")
+    
         self._filename = filename
         self._directory = directory
-        if arguments is None and command is None:
-            raise ValueError("CompileCommand requires arguments or command.")
         self._arguments = arguments
         self._command = command
         self._output = output
@@ -68,6 +63,7 @@ class CompileCommand:
 
     @property
     def filename(self):
+        """TODO: Implement this function"""
         return self._filename
 
     @property
@@ -99,14 +95,18 @@ class CompileCommand:
             True if the command can be emulated and False otherwise.
             Commands that are not supported will not impact analysis.
         """
-        # Commands must be non-empty in order to do something.
-        # Commands must operate on source files.
-        if len(self.arguments) > 0 and codebasin.source.is_source_file(
-            self.filename,
-        ):
-            return True
-
-        return False
+        # Check if we have either arguments or command
+        if self._arguments is None and self._command is None:
+            return False
+    
+        # Check if the command/arguments are not empty
+        if self._arguments is not None and len(self._arguments) == 0:
+            return False
+        if self._command is not None and len(self._command.strip()) == 0:
+            return False
+    
+        # Basic checks passed
+        return True
 
     @classmethod
     def from_json(cls, instance: dict):
