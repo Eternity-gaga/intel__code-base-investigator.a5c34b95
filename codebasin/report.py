@@ -217,6 +217,25 @@ def clustering(
     setmap: defaultdict[str, int],
     stream: TextIO = sys.stdout,
 ):
+
+    lines += [""]
+    lines += [f"Dendrogram written to {output_name}"]
+
+    # Import additional modules required by clustering report
+    # Force Agg backend to matplotlib to avoid DISPLAY errors
+    import matplotlib
+
+    # Plot dendrogram of hierarchical clustering
+    # Ignore SciPy warning about axis limits, because we override them
+    fig, ax = plt.subplots()
+    lines += [
+        tabulate(
+            labelled_matrix,
+            headers=platforms,
+            tablefmt="simple_grid",
+            floatfmt=".2f",
+        ),
+    ]
     """
     Produce a clustering report for the platform set.
 
@@ -231,61 +250,50 @@ def clustering(
     stream: TextIO, default: sys.stdout
         The stream to write the report to.
     """
-    lines = ["", _heading("Clustering", stream)]
+    with util.safe_open_write_binary(output_name) as fp:
+        fig.savefig(fp)
+
+    # Remove misleading axes
+    for axis in ["left", "right", "top"]:
+        matplotlib.rcParams["axes.spines." + axis] = False
+    labelled_matrix = [
+        [name] + [f"{column:.2f}" for column in matrix[row]]
+        for (row, name) in enumerate(platforms)
+    ]
+    util.ensure_ext(output_name, ".png")
+
+    # Hierarchical clustering using average inter-cluster distance
+    clusters = hierarchy.linkage(squareform(matrix), method="average")
+    ax.set_xlim(xmin=0, xmax=1)
+
+    # Print distance matrix as a table
+    lines += ["Distance Matrix:"]
+    with warnings.catch_warnings(action="ignore"):
+        hierarchy.dendrogram(clusters, labels=platforms, orientation="right")
+    ax.axvline(x=divergence(setmap), linestyle="--", label="Average")
+    from matplotlib import pyplot as plt
+
+    if len(platforms) == 1:
+        log.error("clustering is not supported for a single platform.")
+        return None
+
+    from scipy.cluster import hierarchy
 
     # Sort the platform list to ensure that the ordering of platforms in the
     # distance matrix and dendrogram do not change from run to run
     platforms = sorted(extract_platforms(setmap))
 
-    if len(platforms) == 1:
-        log.error("clustering is not supported for a single platform.")
-        return None
-    util.ensure_ext(output_name, ".png")
-
-    # Import additional modules required by clustering report
-    # Force Agg backend to matplotlib to avoid DISPLAY errors
-    import matplotlib
+    print("\n".join(lines), file=stream)
+    from scipy.spatial.distance import squareform
 
     matplotlib.use("Agg")
-    from matplotlib import pyplot as plt
-
-    # Remove misleading axes
-    for axis in ["left", "right", "top"]:
-        matplotlib.rcParams["axes.spines." + axis] = False
-
-    from scipy.cluster import hierarchy
-    from scipy.spatial.distance import squareform
+    lines = ["", _heading("Clustering", stream)]
+    ax.set_xlabel("Code Divergence")
 
     # Compute distance matrix between platforms
     matrix = [
         [distance(setmap, p1, p2) for p2 in platforms] for p1 in platforms
     ]
-
-    # Print distance matrix as a table
-    lines += ["Distance Matrix:"]
-    labelled_matrix = [
-        [name] + [f"{column:.2f}" for column in matrix[row]]
-        for (row, name) in enumerate(platforms)
-    ]
-    lines += [
-        tabulate(
-            labelled_matrix,
-            headers=platforms,
-            tablefmt="simple_grid",
-            floatfmt=".2f",
-        ),
-    ]
-
-    # Hierarchical clustering using average inter-cluster distance
-    clusters = hierarchy.linkage(squareform(matrix), method="average")
-
-    # Plot dendrogram of hierarchical clustering
-    # Ignore SciPy warning about axis limits, because we override them
-    fig, ax = plt.subplots()
-    with warnings.catch_warnings(action="ignore"):
-        hierarchy.dendrogram(clusters, labels=platforms, orientation="right")
-    ax.set_xlim(xmin=0, xmax=1)
-    ax.axvline(x=divergence(setmap), linestyle="--", label="Average")
     ax.text(
         divergence(setmap),
         ax.get_ylim()[1],
@@ -293,14 +301,6 @@ def clustering(
         ha="center",
         va="bottom",
     )
-    ax.set_xlabel("Code Divergence")
-    with util.safe_open_write_binary(output_name) as fp:
-        fig.savefig(fp)
-
-    lines += [""]
-    lines += [f"Dendrogram written to {output_name}"]
-
-    print("\n".join(lines), file=stream)
 
 
 def find_duplicates(codebase: CodeBase) -> list[set[Path]]:
