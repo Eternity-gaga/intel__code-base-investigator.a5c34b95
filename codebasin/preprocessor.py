@@ -2048,12 +2048,9 @@ class ExpressionEvaluator(Parser):
         try:
             operator = self.match_type(Operator)
             if operator.token in ExpressionEvaluator.UnaryOperators:
-                (prec, assoc) = ExpressionEvaluator.UnaryOperators[
-                    operator.token
-                ]
+                pass
             else:
                 raise ParseError("Not a UnaryOperator")
-            expr = self.expression(prec)
             return self.__apply_unary_op(operator.token, expr)
         except ParseError:
             self.pos = initial_pos
