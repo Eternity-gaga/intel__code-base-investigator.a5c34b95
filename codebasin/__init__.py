@@ -99,14 +99,18 @@ class CompileCommand:
             True if the command can be emulated and False otherwise.
             Commands that are not supported will not impact analysis.
         """
-        # Commands must be non-empty in order to do something.
-        # Commands must operate on source files.
-        if len(self.arguments) > 0 and codebasin.source.is_source_file(
-            self.filename,
-        ):
-            return True
-
-        return False
+        # Check if we have either arguments or command
+        if self._arguments is None and self._command is None:
+            return False
+    
+        # Check if the command/arguments are not empty
+        if self._arguments is not None and len(self._arguments) == 0:
+            return False
+        if self._command is not None and len(self._command.strip()) == 0:
+            return False
+    
+        # Basic checks passed
+        return True
 
     @classmethod
     def from_json(cls, instance: dict):
