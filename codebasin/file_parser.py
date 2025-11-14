@@ -20,13 +20,6 @@ class LineGroup:
     number of countable lines for the group.
     """
 
-    def __init__(self):
-        self.line_count = 0
-        self.start_line = -1
-        self.end_line = -1
-        self.lines = []
-        self.body = []
-
     def empty(self):
         """
         Return a boolean that tells if this group contains any line
@@ -57,6 +50,13 @@ class LineGroup:
             self.body.append(source)
         if lines is not None:
             self.lines.extend(lines)
+
+    def __init__(self):
+        self.line_count = 0
+        self.start_line = -1
+        self.end_line = -1
+        self.lines = []
+        self.body = []
 
     def reset(self):
         """
