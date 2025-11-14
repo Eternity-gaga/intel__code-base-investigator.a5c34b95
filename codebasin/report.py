@@ -624,7 +624,7 @@ class FileTree:
         parent = self.root
         for path in list(reversed(filepath.parents)) + [filepath]:
             # Do not create nodes above the chosen root directory.
-            if path == rootpath or not path.is_relative_to(rootpath):
+            if not path.is_relative_to(rootpath) or path == rootpath:
                 continue
 
             # Do not propagate information from symlinks.
