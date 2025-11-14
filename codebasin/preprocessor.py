@@ -332,13 +332,26 @@ class Lexer:
         """
         Return a tokenized string version of an input series of tokens.
         """
-        parts = ['"']
-        for p in tokens:
-            if p.prev_white:
+        if not tokens:
+            return StringConstant("EXPANSION", -1, False, "")
+
+        # Get the line and column from first token if available
+        line = tokens[0].line if tokens else "EXPANSION"
+        col = tokens[0].col if tokens else -1
+        prev_white = tokens[0].prev_white if tokens else False
+
+        # Build the string representation
+        parts = []
+        for token in tokens:
+            if token.prev_white:
                 parts.append(" ")
-            parts.append(p.sanitized_str())
-        parts.append('"')
-        return Lexer("".join(parts)).tokenize_one()
+            if isinstance(token, StringConstant):
+                parts.append(token.sanitized_str())
+            else:
+                parts.append(str(token))
+
+        # Create a new string constant token
+        return StringConstant(line, col, prev_white, "".join(parts))
 
     def identifier(self):
         """
