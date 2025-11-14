@@ -187,45 +187,6 @@ class FileParser:
             groups["file"].start_line = 1
 
             source = file_source(source_file)
-            try:
-                while True:
-                    logical_line = next(source)
-                    phys_int = logical_line.phys_interval()
-                    # Only follow continuation for directives
-                    if logical_line.category == "CPP_DIRECTIVE":
-                        # Add this into the directive lines, even if it
-                        # might not be a directive we count
-
-                        groups["directive"].add_line(
-                            phys_int,
-                            logical_line.local_sloc,
-                            logical_line.flushed_line,
-                            lines=logical_line.lines,
-                        )
-
-                        FileParser.handle_directive(
-                            out_tree,
-                            groups,
-                            logical_line.flushed_line,
-                        )
-
-                        # FallBack is that this line is a simple code line.
-                    else:
-                        if summarize_only:
-                            groups["code"].add_line(
-                                phys_int,
-                                logical_line.local_sloc,
-                                lines=logical_line.lines,
-                            )
-                        else:
-                            groups["code"].add_line(
-                                phys_int,
-                                logical_line.local_sloc,
-                                logical_line.flushed_line,
-                                lines=logical_line.lines,
-                            )
-            except StopIteration as it:
-                _, physical_loc = it.value
 
             if not groups["code"].empty():
                 groups["code"].add_line(
