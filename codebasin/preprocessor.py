@@ -756,6 +756,12 @@ class IncludePath:
     """
 
     def __init__(self, path, system):
+        """Initialize an IncludePath with the given path and system flag.
+    
+        Args:
+            path: The include path as a string
+            system: Boolean indicating if this is a system include (True) or local include (False)
+        """
         self.path = path
         self.system = system
 
