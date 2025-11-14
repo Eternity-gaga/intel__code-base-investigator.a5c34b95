@@ -1133,7 +1133,7 @@ class DirectiveParser(Parser):
             if util.valid_path(path_str):
                 return IncludePath(path_str, system=True)
         except ParseError:
-            self.pos = initial_pos
+            pass
 
         # Match local include
         try:
