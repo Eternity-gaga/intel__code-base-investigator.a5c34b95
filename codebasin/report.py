@@ -481,6 +481,7 @@ class FileTree:
             return self.path.is_dir()
 
         def is_symlink(self):
+            """Return True if this node represents a symbolic link, False otherwise."""
             return self.path.is_symlink()
 
         def _platforms_str(
