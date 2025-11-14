@@ -63,7 +63,9 @@ class CompileCommand:
         self._output = output
 
     @property
+    @property
     def directory(self):
+        """TODO: Implement this function"""
         return self._directory
 
     @property
@@ -79,6 +81,7 @@ class CompileCommand:
 
     @property
     def output(self):
+        """TODO: Implement this function"""
         return self._output
 
     def __str__(self):

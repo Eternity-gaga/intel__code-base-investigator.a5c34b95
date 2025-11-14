@@ -40,10 +40,6 @@ class Formatter(logging.Formatter):
         msg = record.msg
         level = record.levelname.lower()
 
-        # Display info messages with no special formatting.
-        if level == "info":
-            return f"{msg}"
-
         # Drop colors if requested.
         if not self.colors:
             return f"{level}: {msg}"
@@ -115,9 +111,8 @@ class MetaWarning:
         log: logging.Logger
             The Logger that should be used to generate the MetaWarning.
         """
-        if self._count == 0:
-            return
-        logger.warning(self.msg.format(self._count))
+        if self._count > 0:
+            logger.warning(self.msg.format(self._count))
 
 
 class WarningAggregator(logging.Filter):

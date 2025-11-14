@@ -47,7 +47,6 @@ def ensure_ext(path: os.PathLike[str], extensions: Iterable[str]):
     ValueError
         If `path` does not have one of the specified extensions.
     """
-    path = Path(path)
     if isinstance(extensions, str):
         extensions = [extensions]
     if not all(isinstance(ext, str) for ext in extensions):
@@ -117,14 +116,9 @@ def _validate_json(json_object: object, schema_name: str) -> bool:
         "coverage": "schema/coverage.schema",
         "cbiconfig": "schema/cbiconfig.schema",
     }
-    if schema_name not in schema_paths.keys():
-        raise ValueError("Unrecognized schema name.")
 
     schema_path = schema_paths[schema_name]
     schema_string = pkgutil.get_data("codebasin", schema_path)
-    if not schema_string:
-        msg = f"Could not locate schema file {schema_path}"
-        raise RuntimeError(msg)
 
     schema = json.loads(schema_string)
 
