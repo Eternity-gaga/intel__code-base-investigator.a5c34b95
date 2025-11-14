@@ -294,8 +294,6 @@ def clustering(
         va="bottom",
     )
     ax.set_xlabel("Code Divergence")
-    with util.safe_open_write_binary(output_name) as fp:
-        fig.savefig(fp)
 
     lines += [""]
     lines += [f"Dendrogram written to {output_name}"]
