@@ -138,9 +138,9 @@ class ParserState:
                 branch_taken.pop()
 
             if active:
-                return Visit.NEXT
-            else:
                 return Visit.NEXT_SIBLING
+            else:
+                return Visit.NEXT
 
         tree.visit(associator)
 
