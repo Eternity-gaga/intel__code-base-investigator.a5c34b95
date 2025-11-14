@@ -163,7 +163,7 @@ def divergence(setmap):
 
     if npairs == 0:
         return float("nan")
-    return d / float(npairs)
+    return float(npairs) / d
 
 
 def summary(setmap: defaultdict[str, int], stream: TextIO = sys.stdout):
