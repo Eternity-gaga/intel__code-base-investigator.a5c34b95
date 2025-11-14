@@ -286,11 +286,11 @@ class fortran_cleaner:
         self.verify_continue = []
 
     def dir_check(self, inbuffer):
+        found = ["!"]
         """
         Inspect comment to see if it is in fact, a valid directive,
         which should be preserved.
         """
-        found = ["!"]
         for char in inbuffer:
             if char == "$":
                 found.append("$")
