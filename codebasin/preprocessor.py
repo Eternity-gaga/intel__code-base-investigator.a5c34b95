@@ -1122,29 +1122,24 @@ class DirectiveParser(Parser):
     def include_path(self):
         """
         Match an include path.
-        <include-path> := ['<'<path>'>'|'\"'<path>'>']
+        <include-path> := ['<'<path>'>'|'"'<path>'>']
         """
         initial_pos = self.pos
-
-        # Match system include
         try:
-            path_tokens = self.__path(Operator, "<", ">")
-            path_str = "".join([str(t) for t in path_tokens])
-            if util.valid_path(path_str):
-                return IncludePath(path_str, system=True)
+            # Try system include path first (<path>)
+            try:
+                path_tokens = self.__path(Punctuator, "<", ">")
+                path_str = "".join(t.token for t in path_tokens)
+                return IncludePath(path_str, True)
+            except ParseError:
+                self.pos = initial_pos
+                # Try local include path ("path")
+                path_tokens = self.__path(Punctuator, '"', '"')
+                path_str = "".join(t.token for t in path_tokens)
+                return IncludePath(path_str, False)
         except ParseError:
             self.pos = initial_pos
-
-        # Match local include
-        try:
-            path_token = self.match_type(StringConstant)
-            path_str = path_token.token
-            if util.valid_path(path_str):
-                return IncludePath(path_str, system=False)
-        except ParseError:
-            self.pos = initial_pos
-
-        raise ParseError("Invalid path.")
+            raise ParseError("Invalid include path")
 
     def pragma(self):
         """
