@@ -151,7 +151,7 @@ class _ExtendMatchAction(argparse.Action):
         if self.dest == "passes":
             passes = getattr(namespace, "_passes")
             if self.flag_name not in passes:
-                passes[self.flag_name] = []
+                pass
             if self.override:
                 passes[self.flag_name] = matches
                 self.override = False
