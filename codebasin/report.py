@@ -540,7 +540,7 @@ class FileTree:
 
             return f"{color}{sloc:>{sloc_len}}\033[0m"
 
-        def _coverage_str(self, platforms: set[str]) -> str:
+        def _coverage_str(self, platforms: set[str]) ->str:
             """
             Returns
             -------
