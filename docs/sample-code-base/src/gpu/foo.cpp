@@ -3,8 +3,5 @@
 #include <cstdio>
 
 void foo() {
-#if __GNUC__ >= 13
-    printf("Using a feature that is only available in GCC 13 and later.\n");
-#endif
-    printf("Running the rest of foo() on the GPU.\n");
+    printf("foo() was called\n");
 }
