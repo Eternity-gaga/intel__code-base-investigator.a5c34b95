@@ -240,8 +240,10 @@ class CodeBase:
         )
 
     @property
+    @property
     def directories(self):
-        return [str(d) for d in self._directories]
+        """Return the list of directories that make up the code base."""
+        return self._directories
 
     @property
     def exclude_patterns(self):
