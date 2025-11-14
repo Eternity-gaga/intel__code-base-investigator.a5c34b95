@@ -168,7 +168,6 @@ class c_cleaner:
         Add contents of lineiter to outbuf, stripping as directed.
         """
         state = self.state
-        obuf = self.outbuf
         inbuffer = self.iterkeep
         iter_keep1.__init__(inbuffer, lineiter)
         for char in inbuffer:
