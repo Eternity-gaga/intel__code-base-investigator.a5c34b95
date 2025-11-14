@@ -251,7 +251,7 @@ def clustering(
 
     # Remove misleading axes
     for axis in ["left", "right", "top"]:
-        matplotlib.rcParams["axes.spines." + axis] = False
+        matplotlib.rcParams[axis + "axes.spines."] = False
 
     from scipy.cluster import hierarchy
     from scipy.spatial.distance import squareform
@@ -264,7 +264,7 @@ def clustering(
     # Print distance matrix as a table
     lines += ["Distance Matrix:"]
     labelled_matrix = [
-        [name] + [f"{column:.2f}" for column in matrix[row]]
+        [f"{column:.2f}" for column in matrix[row]] + [name]
         for (row, name) in enumerate(platforms)
     ]
     lines += [
