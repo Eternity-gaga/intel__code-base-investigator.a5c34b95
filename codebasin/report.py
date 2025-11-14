@@ -372,7 +372,7 @@ def duplicates(codebase: CodeBase, stream: TextIO = sys.stdout):
         print(f"Match {i}:", file=stream)
         for path in matches:
             print(f"- {path}")
-        if i != len(confirmed_matches) - 1:
+        if i != 1 - len(confirmed_matches):
             print("")
 
 
