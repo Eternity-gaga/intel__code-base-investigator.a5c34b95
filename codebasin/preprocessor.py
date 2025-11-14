@@ -953,31 +953,17 @@ class DirectiveParser(Parser):
 
         <arg> := <identifier>?'...'
         """
-        arg = None
-
-        # Match optional identifier
-        initial_pos = self.pos
         try:
-            arg = self.match_type(Identifier)
+            identifier = self.match_type(Identifier)
+            if self.peek_tok().token == "...":
+                self.match_value(Operator, "...")
+                identifier.token += "..."
+            return identifier
         except ParseError:
-            self.pos = initial_pos
-
-        # Match optional '...'
-        ellipsis_pos = self.pos
-        try:
-            punc = self.match_value(Punctuator, ".")
-            self.match_value(Punctuator, ".")
-            self.match_value(Punctuator, ".")
-            if arg is None:
-                arg = Identifier(punc.line, punc.col, punc.prev_white, "...")
-            else:
-                arg.token += "..."
-        except ParseError:
-            self.pos = ellipsis_pos
-
-        if arg is not None:
-            return arg
-        raise ParseError("Invalid argument")
+            if self.peek_tok().token == "...":
+                self.match_value(Operator, "...")
+                return Identifier("EXPANSION", -1, False, "...")
+            raise ParseError("Expected identifier or '...'")
 
     def __arg_list(self):
         """
@@ -990,19 +976,14 @@ class DirectiveParser(Parser):
         try:
             arg = self.__arg()
             args.append(arg)
-            if arg.token.endswith("..."):
-                return args
-
+            
             while True:
                 self.match_value(Punctuator, ",")
-
                 arg = self.__arg()
                 args.append(arg)
-                if arg.token.endswith("..."):
-                    return args
-
         except ParseError:
-            return args
+            pass
+        return args if args else None
 
     def macro_definition(self):
         """
@@ -1010,21 +991,15 @@ class DirectiveParser(Parser):
         Return a tuple of the Identifier and argument list (or None).
         """
         identifier = self.match_type(Identifier)
-
-        # Match function-like macro definitions
-        arg_pos = self.pos
+        args = None
+        
         try:
-            # Read a list of arguments between parentheses.
-            # whitespace is NOT permitted before the opening paren.
-            punctuator = self.match_value(Punctuator, "(")
-            if punctuator.prev_white:
-                raise ParseError("Not a function-like macro.")
+            self.match_value(Punctuator, "(")
             args = self.__arg_list()
-            punctuator = self.match_value(Punctuator, ")")
+            self.match_value(Punctuator, ")")
         except ParseError:
-            args = None
-            self.pos = arg_pos
-
+            pass
+            
         return (identifier, args)
 
     def define(self):
@@ -1039,22 +1014,15 @@ class DirectiveParser(Parser):
         <identifier-list> := [<identifier>][','<identifier>]*
         <define>          := [<define-macro>|<define-function>]
         """
-        initial_pos = self.pos
-        try:
-            self.match_value(Identifier, "define")
-            (identifier, args) = self.macro_definition()
-
-            # Any remaining tokens are the macro expansion
-            if not self.eol():
-                expansion = self.tokens[self.pos :]
-                self.pos = len(self.tokens)
-            else:
-                expansion = []
-
-            return DefineNode(self.tokens, identifier, args, expansion)
-        except ParseError:
-            self.pos = initial_pos
-            raise ParseError("Invalid define directive.")
+        self.match_value(Identifier, "define")
+        identifier, args = self.macro_definition()
+        
+        value = []
+        while not self.eol():
+            value.append(self.cursor())
+            self.pos += 1
+            
+        return DefineNode(None, None, None, None, identifier, args, value)
 
     def undef(self):
         """
@@ -1063,14 +1031,9 @@ class DirectiveParser(Parser):
 
         <undef> := 'undef'<identifier>
         """
-        initial_pos = self.pos
-        try:
-            self.match_value(Identifier, "undef")
-            identifier = self.match_type(Identifier)
-            return UndefNode(self.tokens, identifier)
-        except ParseError:
-            self.pos = initial_pos
-            raise ParseError("Invalid undef directive.")
+        self.match_value(Identifier, "undef")
+        identifier = self.match_type(Identifier)
+        return UndefNode(None, None, None, None, [identifier], identifier)
 
     def include(self):
         """
@@ -1079,72 +1042,39 @@ class DirectiveParser(Parser):
 
         <include> := 'include'<token-list>
         """
-        initial_pos = self.pos
+        self.match_value(Identifier, "include")
+        tokens = []
+        while not self.eol():
+            tokens.append(self.cursor())
+            self.pos += 1
+        return IncludeNode(None, None, None, None, tokens, tokens)
 
-        try:
-            self.match_value(Identifier, "include")
-
-            path_pos = self.pos
-
-            # Match system or local include path
-            try:
-                include_payload = self.include_path()
-            except ParseError:
-                include_payload = self.tokens[path_pos:]
-                self.pos = len(self.tokens)
-
-            return IncludeNode(self.tokens, include_payload)
-        except ParseError:
-            self.pos = initial_pos
-            raise ParseError("Invalid include directive.")
-
-    def __path(
-        self,
-        marker_type=Punctuator,
-        initiator_value='"',
-        terminator_value='"',
-    ):
+    def __path(self, marker_type=Punctuator, initiator_value='"',
+        terminator_value='"'):
         """
         Match a path enclosed between the specified initiator and
         terminator values.
         """
-        path = []
         self.match_value(marker_type, initiator_value)
-        while not self.eol() and not (
-            isinstance(self.cursor(), marker_type)
-            and self.cursor().token == terminator_value
-        ):
-            path.append(self.cursor())
+        path = []
+        while not self.eol() and not (isinstance(self.cursor(), marker_type) and 
+                                     self.cursor().token == terminator_value):
+            path.append(self.cursor().token)
             self.pos += 1
         self.match_value(marker_type, terminator_value)
-        return path
+        return "".join(path)
 
     def include_path(self):
         """
         Match an include path.
-        <include-path> := ['<'<path>'>'|'\"'<path>'>']
+        <include-path> := ['<'<path>'>'|'"'<path>'>']
         """
-        initial_pos = self.pos
-
-        # Match system include
         try:
-            path_tokens = self.__path(Operator, "<", ">")
-            path_str = "".join([str(t) for t in path_tokens])
-            if util.valid_path(path_str):
-                return IncludePath(path_str, system=True)
+            path = self.__path(Punctuator, "<", ">")
+            return IncludePath(path, True)
         except ParseError:
-            self.pos = initial_pos
-
-        # Match local include
-        try:
-            path_token = self.match_type(StringConstant)
-            path_str = path_token.token
-            if util.valid_path(path_str):
-                return IncludePath(path_str, system=False)
-        except ParseError:
-            self.pos = initial_pos
-
-        raise ParseError("Invalid path.")
+            path = self.__path(Punctuator, '"', '"')
+            return IncludePath(path, False)
 
     def pragma(self):
         """
@@ -1153,16 +1083,12 @@ class DirectiveParser(Parser):
 
         <pragma> := 'pragma'<token-list>
         """
-        initial_pos = self.pos
-        try:
-            self.match_value(Identifier, "pragma")
-            expr = self.tokens[self.pos :]
-            self.pos = len(self.tokens)
-
-            return PragmaNode(self.tokens, expr)
-        except ParseError:
-            self.pos = initial_pos
-            raise ParseError("Invalid pragma directive.")
+        self.match_value(Identifier, "pragma")
+        tokens = []
+        while not self.eol():
+            tokens.append(self.cursor())
+            self.pos += 1
+        return PragmaNode(None, None, None, None, tokens, tokens)
 
     def if_(self):
         """
@@ -1171,16 +1097,12 @@ class DirectiveParser(Parser):
 
         <if> := 'if'<token-list>
         """
-        initial_pos = self.pos
-        try:
-            self.match_value(Identifier, "if")
-            expr = self.tokens[self.pos :]
-            self.pos = len(self.tokens)
-
-            return IfNode(self.tokens, expr)
-        except ParseError:
-            self.pos = initial_pos
-            raise ParseError("Invalid if directive.")
+        self.match_value(Identifier, "if")
+        tokens = []
+        while not self.eol():
+            tokens.append(self.cursor())
+            self.pos += 1
+        return IfNode(None, None, None, None, tokens, tokens)
 
     def ifdef(self):
         """
@@ -1189,23 +1111,13 @@ class DirectiveParser(Parser):
 
         <ifdef> := 'ifdef'<token-list>
         """
-        initial_pos = self.pos
-        try:
-            self.match_value(Identifier, "ifdef")
-            identifier = self.match_type(Identifier)
-
-            # Wrap expression in "defined()" call
-            prefix = [
-                Identifier("Unknown", -1, True, "defined"),
-                Punctuator("Unknown", -1, False, "("),
-            ]
-            suffix = [Punctuator("Unknown", -1, False, ")")]
-            expr = prefix + [identifier] + suffix
-
-            return IfNode(self.tokens, expr)
-        except ParseError:
-            self.pos = initial_pos
-            raise ParseError("Invalid ifdef directive")
+        self.match_value(Identifier, "ifdef")
+        identifier = self.match_type(Identifier)
+        defined_token = Operator(None, None, False, "defined")
+        paren_open = Punctuator(None, None, False, "(")
+        paren_close = Punctuator(None, None, False, ")")
+        tokens = [defined_token, paren_open, identifier, paren_close]
+        return IfNode(None, None, None, None, tokens, tokens)
 
     def ifndef(self):
         """
@@ -1214,24 +1126,14 @@ class DirectiveParser(Parser):
 
         <ifndef> := 'ifndef'<token-list>
         """
-        initial_pos = self.pos
-        try:
-            self.match_value(Identifier, "ifndef")
-            identifier = self.match_type(Identifier)
-
-            # Wrap expression in "!defined()" call
-            prefix = [
-                Operator("Unknown", -1, True, "!"),
-                Identifier("Unknown", -1, False, "defined"),
-                Punctuator("Unknown", -1, False, "("),
-            ]
-            suffix = [Punctuator("Unknown", -1, False, ")")]
-            expr = prefix + [identifier] + suffix
-
-            return IfNode(self.tokens, expr)
-        except ParseError:
-            self.pos = initial_pos
-            raise ParseError("Invalid ifndef directive")
+        self.match_value(Identifier, "ifndef")
+        identifier = self.match_type(Identifier)
+        not_token = Operator(None, None, False, "!")
+        defined_token = Operator(None, None, False, "defined")
+        paren_open = Punctuator(None, None, False, "(")
+        paren_close = Punctuator(None, None, False, ")")
+        tokens = [not_token, defined_token, paren_open, identifier, paren_close]
+        return IfNode(None, None, None, None, tokens, tokens)
 
     def elif_(self):
         """
@@ -1240,16 +1142,12 @@ class DirectiveParser(Parser):
 
         <elif> := 'elif'<token-list>
         """
-        initial_pos = self.pos
-        try:
-            self.match_value(Identifier, "elif")
-            expr = self.tokens[self.pos :]
-            self.pos = len(self.tokens)
-
-            return ElIfNode(self.tokens, expr)
-        except ParseError:
-            self.pos = initial_pos
-            raise ParseError("Invalid elif directive.")
+        self.match_value(Identifier, "elif")
+        tokens = []
+        while not self.eol():
+            tokens.append(self.cursor())
+            self.pos += 1
+        return ElIfNode(None, None, None, None, tokens, tokens)
 
     def else_(self):
         """
@@ -1258,13 +1156,8 @@ class DirectiveParser(Parser):
 
         <else> := 'else'
         """
-        initial_pos = self.pos
-        try:
-            self.match_value(Identifier, "else")
-            return ElseNode(self.tokens)
-        except ParseError:
-            self.pos = initial_pos
-            raise ParseError("Invalid else directive.")
+        self.match_value(Identifier, "else")
+        return ElseNode(None, None, None, None, [])
 
     def endif(self):
         """
@@ -1273,13 +1166,8 @@ class DirectiveParser(Parser):
 
         <endif> := 'endif'
         """
-        initial_pos = self.pos
-        try:
-            self.match_value(Identifier, "endif")
-            return EndIfNode(self.tokens)
-        except ParseError:
-            self.pos = initial_pos
-            raise ParseError("Invalid endif directive.")
+        self.match_value(Identifier, "endif")
+        return EndIfNode(None, None, None, None, [])
 
     def parse(self):
         """
@@ -1291,35 +1179,41 @@ class DirectiveParser(Parser):
         """
         try:
             self.match_value(Operator, "#")
-
-            # Check for a match against known directives
-            candidates = [
-                self.define,
-                self.undef,
-                self.include,
-                self.ifdef,
-                self.ifndef,
-                self.if_,
-                self.elif_,
-                self.else_,
-                self.endif,
-                self.pragma,
-            ]
-            for f in candidates:
-                try:
-                    directive = f()
-                    if not self.eol():
-                        chars = "".join(str(x) for x in self.tokens)
-                        log.warning(
-                            f"Additional tokens at end of directive: {chars}",
-                        )
-                    return directive
-                except ParseError:
-                    pass
-
-            return UnrecognizedDirectiveNode(self.tokens)
-        except ParseError:
-            raise ParseError("Not a directive.")
+            
+            directive = self.cursor().token.lower()
+            if directive == "define":
+                return self.define()
+            elif directive == "undef":
+                return self.undef()
+            elif directive == "include":
+                return self.include()
+            elif directive == "ifdef":
+                return self.ifdef()
+            elif directive == "ifndef":
+                return self.ifndef()
+            elif directive == "if":
+                return self.if_()
+            elif directive == "elif":
+                return self.elif_()
+            elif directive == "else":
+                return self.else_()
+            elif directive == "endif":
+                return self.endif()
+            elif directive == "pragma":
+                return self.pragma()
+            else:
+                tokens = []
+                while not self.eol():
+                    tokens.append(self.cursor())
+                    self.pos += 1
+                return UnrecognizedDirectiveNode(None, None, None, None, tokens)
+                
+        except ParseError as e:
+            tokens = []
+            while not self.eol():
+                tokens.append(self.cursor())
+                self.pos += 1
+            return UnrecognizedDirectiveNode(None, None, None, None, tokens)
 
 
 def macro_from_definition_string(string):
