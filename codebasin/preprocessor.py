@@ -273,25 +273,22 @@ class Lexer:
         col = self.pos
         try:
             self.match("'")
-
-            # A character constant may be an escaped sequence
-            # We assume a single alpha-numerical character or space
-            if self.read() == "\\" and self.read(2).isprintable():
-                value = self.read(2)
-                self.pos += 2
-            elif self.read().isprintable():
-                value = self.read()
-                self.pos += 1
-            else:
-                raise TokenError("Expected character.")
-
+        
+            if self.eos():
+                raise TokenError("Unterminated character constant")
+            
+            char = self.read()
+            if not char.isalpha():
+                raise TokenError("Expected alphabetic character")
+            
+            self.pos += 1
             self.match("'")
+        
+            constant = CharacterConstant(self.line, col, self.prev_white, char)
+            return constant
         except TokenError:
             self.pos = col
-            raise TokenError("Invalid character constant.")
-
-        constant = CharacterConstant(self.line, col, self.prev_white, value)
-        return constant
+            raise TokenError("Invalid character constant")
 
     def string_constant(self):
         """
