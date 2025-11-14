@@ -238,9 +238,6 @@ def _load_compilers():
             log.error(str(e))
             return
 
-        for name, definition in toml["compiler"].items():
-            _compilers[name] = _Compiler.from_toml(definition)
-
 
 # Load the compiler configuration when this module is imported.
 if not _compilers:
