@@ -200,8 +200,7 @@ def _main():
         for name in args.platforms:
             if name not in analysis_toml["platform"].keys():
                 raise KeyError(
-                    f"Platform {name} requested on the command line "
-                    + "does not exist in the configuration file.",
+                    f"Platform {name} requested on the command line " + "does not exist in the configuration file.",
                 )
 
         cmd_platforms = args.platforms.copy()
