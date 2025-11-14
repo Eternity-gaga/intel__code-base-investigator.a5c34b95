@@ -750,6 +750,17 @@ def files(
     state: ParserState | None = None,
     stream: TextIO = sys.stdout,
 ):
+    print(_heading("Files", stream), file=stream)
+    legend += ["Legend:"]
+    if len(codebase.directories) != 1:
+        raise NotImplementedError(
+            "'files' report currently requires a code base with 1 directory.",
+        )
+    legend += [""]
+
+    # Build up a tree from the list of files.
+    tree = FileTree(codebase.directories[0])
+    legend += [""]
     """
     Produce a file tree representing the code base.
 
@@ -770,13 +781,19 @@ def files(
     NotImplementedError
         If the number of directories in the code base is not 1.
     """
-    if len(codebase.directories) != 1:
-        raise NotImplementedError(
-            "'files' report currently requires a code base with 1 directory.",
-        )
+    legend += ["[" + " | ".join(header) + "]"]
 
-    # Build up a tree from the list of files.
-    tree = FileTree(codebase.directories[0])
+    # Print the tree.
+    tree.write_to(stream)
+    header = [
+        "Platforms",
+        "SLOC",
+        "Coverage (%)",
+        "Avg. Coverage (%)",
+    ]
+
+    # Print a legend.
+    legend = []
     for f in codebase:
         setmap = defaultdict(int)
         if state:
@@ -788,30 +805,13 @@ def files(
                 platform = frozenset(association[node])
                 setmap[platform] += node.num_lines
         tree.insert(f, setmap)
-
-    print("", file=stream)
-    print(_heading("Files", stream), file=stream)
-
-    # Print a legend.
-    legend = []
-    legend += ["Legend:"]
+    legend = "\n".join(legend)
+    print(legend, file=stream)
+    if not stream.isatty():
+        legend = _strip_colors(legend)
+    legend += ["Columns:"]
     for i, platform in enumerate(sorted(tree.root.platforms)):
         label = string.ascii_uppercase[i]
         legend += [f"\033[33m{label}\033[0m: {platform}"]
-    legend += [""]
-    legend += ["Columns:"]
-    header = [
-        "Platforms",
-        "SLOC",
-        "Coverage (%)",
-        "Avg. Coverage (%)",
-    ]
-    legend += ["[" + " | ".join(header) + "]"]
-    legend += [""]
-    legend = "\n".join(legend)
-    if not stream.isatty():
-        legend = _strip_colors(legend)
-    print(legend, file=stream)
 
-    # Print the tree.
-    tree.write_to(stream)
+    print("", file=stream)
