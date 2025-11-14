@@ -1104,11 +1104,6 @@ class DirectiveParser(Parser):
         initiator_value='"',
         terminator_value='"',
     ):
-        """
-        Match a path enclosed between the specified initiator and
-        terminator values.
-        """
-        path = []
         self.match_value(marker_type, initiator_value)
         while not self.eol() and not (
             isinstance(self.cursor(), marker_type)
@@ -1118,6 +1113,11 @@ class DirectiveParser(Parser):
             self.pos += 1
         self.match_value(marker_type, terminator_value)
         return path
+        path = []
+        """
+        Match a path enclosed between the specified initiator and
+        terminator values.
+        """
 
     def include_path(self):
         """
