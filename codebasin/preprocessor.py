@@ -1454,11 +1454,11 @@ class MacroFunction(Macro):
             self.variadic = False
         if self.variadic:
             if self.args[-1] == "...":
-                # An unnamed variable argument replaces __VA_ARGS__
-                self.args[-1] = "__VA_ARGS__"
-            else:
                 # Strip '...' from argument name
                 self.args[-1] = self.args[-1][:-3]
+            else:
+                # An unnamed variable argument replaces __VA_ARGS__
+                self.args[-1] = "__VA_ARGS__"
         self.arg_needs_expansion = [False for x in self.args]
         super().__init__(name, replacement)
 
