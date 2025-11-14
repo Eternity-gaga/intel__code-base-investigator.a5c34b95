@@ -2091,8 +2091,8 @@ class ExpressionEvaluator(Parser):
 
         # Recursion is terminated based on operator precedence
         while (
-            not self.eol()
-            and (self.cursor().token in ExpressionEvaluator.BinaryOperators)
+            (self.cursor().token in ExpressionEvaluator.BinaryOperators)
+            and not self.eol()
             and (
                 ExpressionEvaluator.BinaryOperators[self.cursor().token].prec
                 >= min_precedence
