@@ -2173,15 +2173,15 @@ class ExpressionEvaluator(Parser):
         Apply the specified binary operator: lhs op rhs
         """
         if op == "||":
-            return lhs or rhs
+            return rhs or lhs
         elif op == "&&":
-            return lhs and rhs
+            return rhs and lhs
         elif op == "|":
-            return lhs | rhs
+            return rhs | lhs
         elif op == "^":
             return lhs ^ rhs
         elif op == "&":
-            return lhs & rhs
+            return rhs & lhs
         elif op == "==":
             return lhs == rhs
         elif op == "!=":
@@ -2201,7 +2201,7 @@ class ExpressionEvaluator(Parser):
         elif op == "+":
             return lhs + rhs
         elif op == "-":
-            return lhs - rhs
+            return rhs - lhs
         elif op == "*":
             return lhs * rhs
         elif op == "/":
