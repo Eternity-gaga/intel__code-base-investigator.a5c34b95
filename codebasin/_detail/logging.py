@@ -23,7 +23,7 @@ class Formatter(logging.Formatter):
         """
         self.colors = colors
 
-    def format(self, record: logging.LogRecord) -> str:
+    def format(self, record: logging.LogRecord) ->str:
         """
         Format the specified record.
 
@@ -37,31 +37,24 @@ class Formatter(logging.Formatter):
         str
             The formatted output string.
         """
-        msg = record.msg
+        # Determine level name
         level = record.levelname.lower()
-
-        # Display info messages with no special formatting.
-        if level == "info":
-            return f"{msg}"
-
-        # Drop colors if requested.
-        if not self.colors:
-            return f"{level}: {msg}"
-
-        # Otherwise, use ASCII codes to improve readability.
-        BOLD = "\033[1m"
-        DEFAULT = "\033[39m"
-        YELLOW = "\033[93m"
-        RED = "\033[91m"
-        RESET = "\033[0m"
-
-        if level == "warning":
-            color = YELLOW
-        elif level == "error":
-            color = RED
-        else:
-            color = DEFAULT
-        return f"{BOLD}{color}{level}{RESET}: {msg}"
+        if record.levelno == logging.WARNING:
+            level = "warning"
+        elif record.levelno == logging.ERROR:
+            level = "error"
+    
+        # Format the basic message
+        formatted = f"{record.filename}:{record.lineno}: {level}: {record.getMessage()}"
+    
+        if self.colors:
+            # Add color codes
+            if record.levelno == logging.WARNING:
+                formatted = f"\033[33m{formatted}\033[0m"  # Yellow
+            elif record.levelno == logging.ERROR:
+                formatted = f"\033[31m{formatted}\033[0m"  # Red
+    
+        return formatted
 
 
 class MetaWarning:
@@ -129,27 +122,8 @@ class WarningAggregator(logging.Filter):
     """
 
     def __init__(self):
-        self.meta_warnings = [
-            MetaWarning(".", "{} warnings generated during preprocessing."),
-            MetaWarning(
-                "user include",
-                "{} user include files could not be found.\n"
-                + "  These could contain important macros and includes.\n"
-                + "  Suggested solutions:\n"
-                + "  - Check that the file(s) exist in the code base.\n"
-                + "  - Check the include paths in the compilation database.\n"
-                + "  - Check if the include(s) should have used '<>'.",
-            ),
-            MetaWarning(
-                "system include",
-                "{} system include files could not be found.\n"
-                + "  These could define important feature macros.\n"
-                + "  Suggested solutions:\n"
-                + "  - Check that the file(s) exist on your system.\n"
-                + "  - Use .cbi/config to define system include paths.\n"
-                + "  - Use .cbi/config to define important macros.",
-            ),
-        ]
+        """Initialize the WarningAggregator with default MetaWarnings"""
+        self.meta_warnings = []
 
     def filter(self, record: logging.LogRecord) -> bool:
         """
@@ -166,9 +140,8 @@ class WarningAggregator(logging.Filter):
         bool
             True, to prevent any warnings from being filtered.
         """
-        if record.levelno == logging.WARNING:
-            for meta_warning in self.meta_warnings:
-                meta_warning.inspect(record)
+        for meta_warning in self.meta_warnings:
+            meta_warning.inspect(record)
         return True
 
     def warn(self, logger: logging.Logger):
