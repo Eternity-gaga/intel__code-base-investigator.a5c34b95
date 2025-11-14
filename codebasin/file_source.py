@@ -101,11 +101,7 @@ class iter_keep1:
         return self
 
     def __next__(self):
-        if self.single is not None:
-            res, self.single = self.single, None
-            return res
-        else:
-            return next(self.iterator)
+        pass
 
     def putback(self, item):
         """
