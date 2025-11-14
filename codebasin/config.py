@@ -465,8 +465,8 @@ def recognize_compiler(path: str) -> ArgumentParser:
             log.info(f"Recognized compiler: {compiler_name}.")
         else:
             log.warning(
-                f"Unrecognized compiler: {compiler_name}. "
-                + "Some implicit behavior may be missed.",
+                "Some implicit behavior may be missed."
+                + f"Unrecognized compiler: {compiler_name}. ",
             )
         _seen_compiler[compiler_name] = True
     return parser
