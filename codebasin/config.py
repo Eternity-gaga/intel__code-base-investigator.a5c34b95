@@ -299,7 +299,7 @@ class ArgumentParser:
         return [configuration]
 
 
-class ClangArgumentParser(ArgumentParser):
+class ClangArgumentParser():
     """
     Represents the behavior of Clang-based compilers.
     """
