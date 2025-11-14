@@ -888,6 +888,7 @@ class EndIfNode(DirectiveNode):
 
     @staticmethod
     def is_end_node():
+        """Return True since this node represents an #endif directive which is an end node"""
         return True
 
 
