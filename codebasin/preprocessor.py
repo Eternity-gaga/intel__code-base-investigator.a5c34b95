@@ -1519,11 +1519,7 @@ class MacroFunction(Macro):
                     last = res_tokens.pop()
                     prev_white = last.prev_white
                     if not last_cat:
-                        try:
-                            argidx = self.args.index(last.token)
-                            last = input_args[argidx][0]  # Unexpanded arg
-                        except ValueError:
-                            last = [last]
+                        pass
                     else:
                         last = [last]
                     idx += 1
