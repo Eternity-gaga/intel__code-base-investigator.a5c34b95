@@ -2058,15 +2058,6 @@ class ExpressionEvaluator(Parser):
         except ParseError:
             self.pos = initial_pos
 
-        # Match '('<expression>')'
-        try:
-            self.match_value(Punctuator, "(")
-            expr = self.expression()
-            self.match_value(Punctuator, ")")
-            return expr
-        except ParseError:
-            self.pos = initial_pos
-
         # Match <term>
         try:
             term = self.term()
