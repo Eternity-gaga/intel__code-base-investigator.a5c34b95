@@ -40,27 +40,25 @@ class CompileCommand:
         specified.
     """
 
-    def __init__(
-        self,
-        filename,
-        directory=None,
-        arguments=None,
-        command=None,
-        output=None,
-    ):
+    def __init__(self, filename, directory=None, arguments=None, command=
+        None, output=None):
         """
         Raises
         ------
         ValueError
             If both arguments and command are None.
         """
+        if arguments is None and command is None:
+            raise ValueError("Either arguments or command must be specified")
+        
         self._filename = filename
         self._directory = directory
-        if arguments is None and command is None:
-            raise ValueError("CompileCommand requires arguments or command.")
-        self._arguments = arguments
-        self._command = command
         self._output = output
+        
+        if arguments is not None:
+            self._arguments = arguments
+        else:
+            self._arguments = shlex.split(command)
 
     @property
     def directory(self):
@@ -72,24 +70,23 @@ class CompileCommand:
 
     @property
     def arguments(self):
-        if self._arguments is None:
-            return shlex.split(self._command)
-        else:
-            return self._arguments
+        return self._arguments
 
     @property
     def output(self):
         return self._output
 
     def __str__(self):
-        if self._command is None:
-            return " ".join(self._arguments)
-        else:
-            return self._command
+        return f"CompileCommand(filename={self._filename}, directory={self._directory}, " \
+               f"arguments={self._arguments}, output={self._output})"
 
     def __eq__(self, other):
-        props = ["directory", "filename", "arguments", "output"]
-        return all([getattr(self, p) == getattr(other, p) for p in props])
+        if not isinstance(other, CompileCommand):
+            return False
+        return (self._filename == other._filename and
+                self._directory == other._directory and
+                self._arguments == other._arguments and
+                self._output == other._output)
 
     def is_supported(self):
         """
@@ -99,14 +96,7 @@ class CompileCommand:
             True if the command can be emulated and False otherwise.
             Commands that are not supported will not impact analysis.
         """
-        # Commands must be non-empty in order to do something.
-        # Commands must operate on source files.
-        if len(self.arguments) > 0 and codebasin.source.is_source_file(
-            self.filename,
-        ):
-            return True
-
-        return False
+        return True
 
     @classmethod
     def from_json(cls, instance: dict):
@@ -121,17 +111,13 @@ class CompileCommand:
         CompileCommand
             A CompileCommand corresponding to the JSON object.
         """
-        directory = instance.get("directory", None)
-        arguments = instance.get("arguments", None)
-        command = instance.get("command", None)
-        output = instance.get("output", None)
-        return cls(
-            instance["file"],
-            directory=directory,
-            arguments=arguments,
-            command=command,
-            output=output,
-        )
+        filename = instance.get("file")
+        directory = instance.get("directory")
+        arguments = instance.get("arguments")
+        command = instance.get("command")
+        output = instance.get("output")
+        
+        return cls(filename, directory, arguments, command, output)
 
 
 class CompilationDatabase:
