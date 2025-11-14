@@ -12,7 +12,7 @@ class Formatter(logging.Formatter):
     like gcc/clang, with optional colors.
     """
 
-    def __init__(self, *, colors: bool = False):
+    def __init__(self, *, colors: bool=False):
         """
         Initialize this Formatter.
 
@@ -21,6 +21,8 @@ class Formatter(logging.Formatter):
         colors: bool, default: False
             Whether to colorize the output.
         """
+        """TODO: Implement this function"""
+        super().__init__()
         self.colors = colors
 
     def format(self, record: logging.LogRecord) -> str:
@@ -115,9 +117,8 @@ class MetaWarning:
         log: logging.Logger
             The Logger that should be used to generate the MetaWarning.
         """
-        if self._count == 0:
-            return
-        logger.warning(self.msg.format(self._count))
+        if self._count > 0:
+            logger.warning(self.msg.format(self._count))
 
 
 class WarningAggregator(logging.Filter):
