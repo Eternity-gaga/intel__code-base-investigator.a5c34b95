@@ -673,24 +673,18 @@ class FileTree:
         if fancy:
             dash = "\u2500"
             cont = "\u251C"
-            last = "\u2514"
-            vert = "\u2502"
         else:
             dash = "-"
             cont = "|"
             last = "\\"
-            vert = "|"
 
         lines = []
-
-        name = ""
         if node.is_dir():
             name += "\033[94m"
         elif node.is_symlink():
             name += "\033[96m"
         elif len(node.platforms) == 0:
             name += "\033[2m"
-        name += node.name
         if node.is_dir():
             name += os.sep
         if node.is_symlink():
@@ -698,8 +692,6 @@ class FileTree:
             name += " -> " + str(node.path.resolve())
 
         name += "\033[0m"
-
-        meta = node._meta_str(self.root)
 
         # Print this node.
         stub = "" if node == self.root else dash
@@ -710,7 +702,7 @@ class FileTree:
         if connector == "":
             next_prefix = ""
         elif connector == last:
-            next_prefix = prefix + "  "
+            pass
         else:
             next_prefix = prefix + vert + " "
 
