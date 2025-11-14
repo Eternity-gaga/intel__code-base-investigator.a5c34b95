@@ -173,12 +173,6 @@ class Lexer:
         self.pos = 0
         self.prev_white = False
 
-    def read(self, n=1):
-        """
-        Return the next n characters in the string.
-        """
-        return self.string[self.pos : self.pos + n]
-
     def eos(self):
         """
         Return True when the end of the string is reached.
@@ -201,18 +195,6 @@ class Lexer:
             self.pos += len(literal)
         else:
             raise TokenError()
-
-    def match_any(self, literals):
-        """
-        Match one from a list of character/string literals exactly.
-        Return the matched index and advance position.
-        """
-        for index, literal in enumerate(literals):
-            if self.read(len(literal)) == literal:
-                self.pos += len(literal)
-                return index
-
-        raise TokenError()
 
     def number(self):
         """
@@ -293,40 +275,6 @@ class Lexer:
         constant = CharacterConstant(self.line, col, self.prev_white, value)
         return constant
 
-    def string_constant(self):
-        """
-        Construct a StringConstant by parsing a string.
-        Return a StringConstant and advance position.
-
-        <string-constant> := '"'.*'"'
-        """
-        col = self.pos
-        try:
-            self.match('"')
-
-            chars = []
-            while not self.eos() and self.read() != '"':
-                # An escaped " should not close the string
-                if self.read(2) == '\\"':
-                    chars.append(self.read(2))
-                    self.pos += 2
-                else:
-                    chars.append(self.read())
-                    self.pos += 1
-
-            self.match('"')
-        except TokenError:
-            self.pos = col
-            raise TokenError("Invalid string constant.")
-
-        constant = StringConstant(
-            self.line,
-            col,
-            self.prev_white,
-            "".join(chars),
-        )
-        return constant
-
     @staticmethod
     def stringify(tokens):
         """
@@ -339,38 +287,6 @@ class Lexer:
             parts.append(p.sanitized_str())
         parts.append('"')
         return Lexer("".join(parts)).tokenize_one()
-
-    def identifier(self):
-        """
-        Construct an Identifier by parsing a string.
-        Return an Identifier and advance position.
-
-        <identifier> := [<alpha>|'_'][<alpha>|<digit>|'_']*
-        """
-        col = self.pos
-
-        # Match a string of characters
-        characters = []
-        while not self.eos() and (self.read().isalnum() or self.read() == "_"):
-            # First character of an identifier cannot be a digit
-            if self.pos == col and self.read().isdigit():
-                self.pos = col
-                raise TokenError("Identifiers cannot start with a digit.")
-
-            characters += self.read()
-            self.pos += 1
-
-        if not characters:
-            self.pos = col
-            raise TokenError("Invalid identifier.")
-
-        identifier = Identifier(
-            self.line,
-            col,
-            self.prev_white,
-            "".join(characters),
-        )
-        return identifier
 
     def operator(self):
         """
@@ -408,42 +324,6 @@ class Lexer:
         except TokenError:
             self.pos = col
             raise TokenError("Invalid operator.")
-
-    def punctuator(self):
-        """
-        Construct a Punctuator by parsing a string.
-        Return a Punctuator and advance position.
-
-        <punc> := ['('|')'|'{'|'}'|'['|']'|','|'.'|';'|'''|'"'|'\']
-        """
-        col = self.pos
-        punctuators = [
-            "(",
-            ")",
-            "{",
-            "}",
-            "[",
-            "]",
-            ",",
-            ".",
-            ";",
-            "'",
-            '"',
-            "\\",
-        ]
-        try:
-            index = self.match_any(punctuators)
-
-            punc = Punctuator(
-                self.line,
-                col,
-                self.prev_white,
-                punctuators[index],
-            )
-            return punc
-        except TokenError:
-            self.pos = col
-            raise TokenError("Invalid punctuator.")
 
     def tokenize_one(self):
         """
