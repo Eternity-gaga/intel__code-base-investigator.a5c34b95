@@ -2218,10 +2218,18 @@ class ExpressionEvaluator(Parser):
         not recognized.
         """
         try:
-            test_val = self.expression()
-            return test_val != 0
-        except ValueError:
-            raise ParseError("Could not evaluate expression.")
+            # Evaluate the expression
+            result = self.expression()
+        
+            # Check if we consumed all tokens
+            if not self.eol():
+                raise ParseError("Unexpected tokens at end of expression")
+            
+            # Convert to boolean (non-zero is True, zero is False)
+            return bool(result)
+        
+        except ParseError as e:
+            raise ParseError(f"Invalid expression: {str(e)}")
 
 
 class SourceTree:
