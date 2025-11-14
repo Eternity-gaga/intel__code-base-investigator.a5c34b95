@@ -66,17 +66,11 @@ class one_space_line:
         * BLANK if it is empty or only whitespace.
         * CPP_DIRECTIVE it is is a C preprocessor directive.
         """
-        res = "SRC_NONBLANK"
-        if not self.parts:
-            res = "BLANK"
-        elif len(self.parts) == 1:
-            if self.parts[0] == " ":
-                res = "BLANK"
-            elif self.parts[0] == "#":
-                res = "CPP_DIRECTIVE"
-        elif self.parts[:2] == [" ", "#"] or self.parts[0] == "#":
-            res = "CPP_DIRECTIVE"
-        return res
+        if not self.parts or all(c == " " for c in self.parts):
+            return "BLANK"
+        if self.parts[0] == "#":
+            return "CPP_DIRECTIVE"
+        return "SRC_NONBLANK"
 
     def flush(self):
         """
