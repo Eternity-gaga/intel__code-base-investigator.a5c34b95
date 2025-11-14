@@ -30,11 +30,9 @@ class one_space_line:
         """
         if not c.isspace():
             self.parts.append(c)
-            self.trailing_space = False
         else:
             if not self.trailing_space:
                 self.parts.append(" ")
-                self.trailing_space = True
 
     def append_space(self):
         """
