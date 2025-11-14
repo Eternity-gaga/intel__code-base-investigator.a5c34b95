@@ -99,10 +99,8 @@ def coverage(
     return (used / total) * 100.0
 
 
-def average_coverage(
-    setmap: dict[frozenset[str], int],
-    platforms: set[str] | None = None,
-) -> float:
+def average_coverage(setmap: dict[frozenset[str], int], platforms: (set[str
+    ] | None)=None) ->float:
     """
     Computes the coverage for each platform in the supplied `platforms` set
     (by calling :py:func:`coverage` for each platform), then returns the
@@ -123,14 +121,20 @@ def average_coverage(
         The average amount of code used by each platform, as a percentage.
         If `setmap` contains no lines of code or no platforms, returns NaN.
     """
-    if not platforms:
-        platforms = set().union(*setmap.keys())
-
-    if len(platforms) == 0:
+    if not setmap:
         return float("nan")
-
-    total = sum([coverage(setmap, [p]) for p in platforms])
-    return total / len(platforms)
+    
+    if platforms is None:
+        platforms = set().union(*setmap.keys())
+    
+    if not platforms:
+        return float("nan")
+    
+    coverages = []
+    for platform in platforms:
+        coverages.append(coverage(setmap, {platform}))
+    
+    return sum(coverages) / len(coverages)
 
 
 def distance(setmap, p1, p2):
