@@ -414,33 +414,13 @@ class Lexer:
         Construct a Punctuator by parsing a string.
         Return a Punctuator and advance position.
 
-        <punc> := ['('|')'|'{'|'}'|'['|']'|','|'.'|';'|'''|'"'|'\']
+        <punc> := ['('|')'|'{'|'}'|'['|']'|','|'.'|';'|'''|'"'|'']
         """
         col = self.pos
-        punctuators = [
-            "(",
-            ")",
-            "{",
-            "}",
-            "[",
-            "]",
-            ",",
-            ".",
-            ";",
-            "'",
-            '"',
-            "\\",
-        ]
+        punctuators = ['(', ')', '{', '}', '[', ']', ',', '.', ';', "'", '"', '']
         try:
             index = self.match_any(punctuators)
-
-            punc = Punctuator(
-                self.line,
-                col,
-                self.prev_white,
-                punctuators[index],
-            )
-            return punc
+            return Punctuator(self.line, col, self.prev_white, punctuators[index])
         except TokenError:
             self.pos = col
             raise TokenError("Invalid punctuator.")
