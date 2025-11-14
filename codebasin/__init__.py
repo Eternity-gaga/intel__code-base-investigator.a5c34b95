@@ -262,14 +262,6 @@ class CodeBase:
         if not path.exists():
             return False
 
-        # Directories cannot be source files.
-        if path.is_dir():
-            return False
-
-        # Files with unrecognized extensions are not source files.
-        if not codebasin.source.is_source_file(path):
-            return False
-
         # Files outside of any directory are not in the code base.
         # Store the root for evaluation of relative exclude paths later.
         root = None
