@@ -122,17 +122,12 @@ class _ExtendMatchAction(argparse.Action):
     pattern, then extends the destination list using the result(s).
     """
 
-    def __init__(
-        self,
-        option_strings: list[str],
-        dest: str,
-        nargs=None,
-        **kwargs,
-    ):
+    def __init__(self, option_strings: list[str], dest: str, nargs=None, **kwargs):
+        """Initialize the action with pattern matching parameters"""
         self.pattern = kwargs.pop("pattern", None)
         self.format = kwargs.pop("format", None)
+        self.flag_name = kwargs.pop("flag_name", None)
         self.override = kwargs.pop("override", False)
-        self.flag_name = option_strings[0]
         super().__init__(option_strings, dest, nargs=nargs, **kwargs)
 
     def __call__(
