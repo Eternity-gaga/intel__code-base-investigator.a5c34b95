@@ -1714,14 +1714,6 @@ class MacroExpander:
         This may require us to peek 'down' in the stack.
         """
         pos = len(self.parser_stack) - 1
-        while True:
-            if self.parser_stack[pos].eol():
-                if pos == 0 or self.parser_stack[pos].pre_expand:
-                    return None
-                else:
-                    pos -= 1
-            else:
-                return self.parser_stack[pos].peek_tok()
 
     def consume_tok(self):
         """
