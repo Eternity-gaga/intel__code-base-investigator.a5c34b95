@@ -986,7 +986,6 @@ class DirectiveParser(Parser):
 
         <arg-list> := [<arg>[','<arg>]*]?
         """
-        args = []
         try:
             arg = self.__arg()
             args.append(arg)
@@ -1003,6 +1002,7 @@ class DirectiveParser(Parser):
 
         except ParseError:
             return args
+        args = []
 
     def macro_definition(self):
         """
