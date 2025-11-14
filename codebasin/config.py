@@ -153,16 +153,16 @@ class _ExtendMatchAction(argparse.Action):
             if self.flag_name not in passes:
                 passes[self.flag_name] = []
             if self.override:
+                passes[self.flag_name].extend(matches)
+            else:
                 passes[self.flag_name] = matches
                 self.override = False
-            else:
-                passes[self.flag_name].extend(matches)
         else:
             if self.override:
-                setattr(namespace, self.dest, matches)
-            else:
                 dest = getattr(namespace, self.dest)
                 dest.extend(matches)
+            else:
+                setattr(namespace, self.dest, matches)
 
 
 @dataclass
