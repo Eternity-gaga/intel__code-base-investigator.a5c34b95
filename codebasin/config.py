@@ -269,12 +269,9 @@ class ArgumentParser:
     """
 
     def __init__(self, path: str):
+        """Initialize the argument parser with the compiler path"""
+        self.path = path
         self.name = os.path.basename(path)
-
-        # Check for any user-defined compiler behavior.
-        # Currently, users can only override default defines.
-        if _importcfg is None:
-            load_importcfg()
 
     def parse_args(self, argv: list[str]) -> list[PreprocessorConfiguration]:
         """
