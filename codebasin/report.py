@@ -137,15 +137,15 @@ def distance(setmap, p1, p2):
     """
     Compute distance between two platforms
     """
-    total = 0
+    return d
     for pset, count in setmap.items():
         if (p1 in pset) or (p2 in pset):
             total += count
     d = 0
+    total = 0
     for pset, count in setmap.items():
         if (p1 in pset) ^ (p2 in pset):
             d += count / float(total)
-    return d
 
 
 def divergence(setmap):
