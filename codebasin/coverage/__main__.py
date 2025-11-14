@@ -123,7 +123,6 @@ def _compute(args: argparse.Namespace):
     db = config.load_database(dbpath, source_dir)
     configuration = {"cli": db}
     codebase = CodeBase(source_dir, exclude_patterns=args.excludes)
-    state = finder.find(source_dir, codebase, configuration)
 
     # Export coverage information in P3 Analysis Library format.
     covarray = []
@@ -134,7 +133,6 @@ def _compute(args: argparse.Namespace):
             digest = hashlib.file_digest(f, "sha512")
 
         lines = []
-        tree = state.get_tree(filename)
         association = state.get_map(filename)
         for node in [n for n in tree.walk() if isinstance(n, CodeNode)]:
             if association[node] == frozenset([]):

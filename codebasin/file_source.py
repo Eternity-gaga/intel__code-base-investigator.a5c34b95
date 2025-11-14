@@ -691,15 +691,22 @@ def get_file_source(path, assumed_lang=None):
     Return a C or Fortran line source for path depending on
     the language we can detect, or fail.
     """
-    lang = FileLanguage(path).get_language()
-    if assumed_lang:
-        lang = assumed_lang
+    if assumed_lang is not None:
+        if assumed_lang == FileLanguage.C:
+            return c_file_source
+        elif assumed_lang == FileLanguage.FORTRAN:
+            return fortran_file_source
+        elif assumed_lang == FileLanguage.ASM:
+            return asm_file_source
+        else:
+            raise RuntimeError(f"Unknown language: {assumed_lang}")
 
-    if lang == "fortran-free":
-        return fortran_file_source
-    elif lang in ["c", "c++"]:
+    # Detect language from file extension
+    if path.lower().endswith(('.c', '.cpp', '.cxx', '.cc', '.h', '.hpp', '.hxx')):
         return c_file_source
-    elif lang in ["asm"]:
+    elif path.lower().endswith(('.f', '.for', '.f90', '.f95', '.f03', '.f08')):
+        return fortran_file_source
+    elif path.lower().endswith(('.s', '.asm', '.S')):
         return asm_file_source
     else:
-        raise RuntimeError(f"Could not determine language of {path}.")
+        raise RuntimeError(f"Could not determine language for file: {path}")
