@@ -445,43 +445,24 @@ class FileTree:
         A FileTree.Node represents a single file or directory in a FileTree.
         """
 
-        def __init__(
-            self,
-            path,
-            setmap=None,
-            is_root=False,
-        ):
-            self.path = Path(path)
-            if setmap is None:
-                setmap = defaultdict(int)
-            self.setmap = setmap
-            self.children = {}
-            self.is_root = is_root
-
-        @property
-        def name(self):
-            if self.is_root:
-                return str(self.path)
-            return str(self.path.name)
-
-        @property
-        def platforms(self):
-            return extract_platforms(self.setmap)
-
-        @property
-        def sloc(self):
-            count = 0
-            for k, v in self.setmap.items():
-                if len(k) == 0:
-                    continue
-                count += v
-            return count
-
-        def is_dir(self):
-            return self.path.is_dir()
-
-        def is_symlink(self):
-            return self.path.is_symlink()
+        def _average_coverage_str(self, platforms: set[str]) -> str:
+            """
+            Returns
+            -------
+            str
+                A string representing average coverage of this Node.
+            """
+            cc = average_coverage(self.setmap, platforms)
+            color = ""
+            if len(self.platforms) == 0:
+                color = "\033[2m"
+            elif self.is_symlink():
+                color = "\033[96m"
+            elif cc >= 50:
+                color = "\033[32m"
+            elif cc < 50:
+                color = "\033[35m"
+            return f"{color}{cc:6.2f}\033[0m"
 
         def _platforms_str(
             self,
@@ -516,6 +497,25 @@ class FileTree:
                 output += f"{color}{value}\033[0m"
             return output
 
+        def _coverage_str(self, platforms: set[str]) -> str:
+            """
+            Returns
+            -------
+            str
+                A string representing code coverage of this Node.
+            """
+            cc = coverage(self.setmap, platforms)
+            color = ""
+            if len(self.platforms) == 0:
+                color = "\033[2m"
+            elif self.is_symlink():
+                color = "\033[96m"
+            elif cc >= 50:
+                color = "\033[32m"
+            elif cc < 50:
+                color = "\033[35m"
+            return f"{color}{cc:6.2f}\033[0m"
+
         def _sloc_str(self, max_sloc: int) -> str:
             """
             Parameters
@@ -540,43 +540,33 @@ class FileTree:
 
             return f"{color}{sloc:>{sloc_len}}\033[0m"
 
-        def _coverage_str(self, platforms: set[str]) -> str:
-            """
-            Returns
-            -------
-            str
-                A string representing code coverage of this Node.
-            """
-            cc = coverage(self.setmap, platforms)
-            color = ""
-            if len(self.platforms) == 0:
-                color = "\033[2m"
-            elif self.is_symlink():
-                color = "\033[96m"
-            elif cc >= 50:
-                color = "\033[32m"
-            elif cc < 50:
-                color = "\033[35m"
-            return f"{color}{cc:6.2f}\033[0m"
+        @property
+        def sloc(self):
+            count = 0
+            for k, v in self.setmap.items():
+                if len(k) == 0:
+                    continue
+                count += v
+            return count
 
-        def _average_coverage_str(self, platforms: set[str]) -> str:
-            """
-            Returns
-            -------
-            str
-                A string representing average coverage of this Node.
-            """
-            cc = average_coverage(self.setmap, platforms)
-            color = ""
-            if len(self.platforms) == 0:
-                color = "\033[2m"
-            elif self.is_symlink():
-                color = "\033[96m"
-            elif cc >= 50:
-                color = "\033[32m"
-            elif cc < 50:
-                color = "\033[35m"
-            return f"{color}{cc:6.2f}\033[0m"
+        def __init__(
+            self,
+            path,
+            setmap=None,
+            is_root=False,
+        ):
+            self.path = Path(path)
+            if setmap is None:
+                setmap = defaultdict(int)
+            self.setmap = setmap
+            self.children = {}
+            self.is_root = is_root
+
+        def is_symlink(self):
+            return self.path.is_symlink()
+
+        def is_dir(self):
+            return self.path.is_dir()
 
         def _meta_str(self, root: Self) -> str:
             """
@@ -599,8 +589,15 @@ class FileTree:
             ]
             return "[" + " | ".join(info) + "]"
 
-    def __init__(self, rootdir: str | os.PathLike[str]):
-        self.root = FileTree.Node(rootdir, is_root=True)
+        @property
+        def name(self):
+            if self.is_root:
+                return str(self.path)
+            return str(self.path.name)
+
+        @property
+        def platforms(self):
+            return extract_platforms(self.setmap)
 
     def insert(
         self,
@@ -645,6 +642,21 @@ class FileTree:
                 parent.children[path.name] = node
 
             parent = node
+
+    def write_to(self, stream: TextIO):
+        """
+        Write the FileTree to the specified stream.
+
+        Parameters
+        ----------
+        stream: TextIO
+            The text stream to write to.
+        """
+        lines = self._print(self.root, fancy=stream.isatty())
+        output = "\n".join(lines)
+        if not stream.isatty():
+            output = _strip_colors(output)
+        print(output, file=stream)
 
     def _print(
         self,
@@ -729,20 +741,8 @@ class FileTree:
 
         return lines
 
-    def write_to(self, stream: TextIO):
-        """
-        Write the FileTree to the specified stream.
-
-        Parameters
-        ----------
-        stream: TextIO
-            The text stream to write to.
-        """
-        lines = self._print(self.root, fancy=stream.isatty())
-        output = "\n".join(lines)
-        if not stream.isatty():
-            output = _strip_colors(output)
-        print(output, file=stream)
+    def __init__(self, rootdir: str | os.PathLike[str]):
+        self.root = FileTree.Node(rootdir, is_root=True)
 
 
 def files(
