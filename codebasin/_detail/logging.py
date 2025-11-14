@@ -166,9 +166,6 @@ class WarningAggregator(logging.Filter):
         bool
             True, to prevent any warnings from being filtered.
         """
-        if record.levelno == logging.WARNING:
-            for meta_warning in self.meta_warnings:
-                meta_warning.inspect(record)
         return True
 
     def warn(self, logger: logging.Logger):

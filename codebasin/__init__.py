@@ -56,8 +56,6 @@ class CompileCommand:
         """
         self._filename = filename
         self._directory = directory
-        if arguments is None and command is None:
-            raise ValueError("CompileCommand requires arguments or command.")
         self._arguments = arguments
         self._command = command
         self._output = output
@@ -72,10 +70,7 @@ class CompileCommand:
 
     @property
     def arguments(self):
-        if self._arguments is None:
-            return shlex.split(self._command)
-        else:
-            return self._arguments
+        pass
 
     @property
     def output(self):
