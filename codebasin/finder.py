@@ -107,7 +107,6 @@ class ParserState:
             tree = self.get_tree(fn)
             association = self.get_map(fn)
             for node in [n for n in tree.walk() if isinstance(n, CodeNode)]:
-                platform = frozenset(association[node])
                 setmap[platform] += node.num_lines
         return setmap
 
