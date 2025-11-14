@@ -44,10 +44,11 @@ def _heading(text: str, stream: TextIO):
         A heading string appropriately formatted for the output stream.
     """
     if stream.isatty():
-        return f"\033[1m\033[4m{text}\033[0m\n"
+        # Use color formatting for terminal output
+        return f"\033[1m{text}\033[0m"
     else:
-        underline = "=" * len(text)
-        return f"{text}\n{underline}"
+        # Plain text formatting for non-terminal output
+        return f"{text}\n{'=' * len(text)}"
 
 
 def extract_platforms(setmap):
