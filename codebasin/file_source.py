@@ -157,8 +157,8 @@ class c_cleaner:
             self.state.pop()
             if not self.state[-1] == "IN_BLOCK_COMMENT":
                 raise RuntimeError(
-                    "Inconsistent parser state. Looking for '/' to "
-                    + "terminate non-existent block comment.",
+                    "terminate non-existent block comment."
+                    + "Inconsistent parser state. Looking for '/' to ",
                 )
         elif self.state[-1] == "CPP_DIRECTIVE":
             self.state = ["TOPLEVEL"]
