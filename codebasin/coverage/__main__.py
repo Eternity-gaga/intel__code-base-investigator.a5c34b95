@@ -150,8 +150,6 @@ def _compute(args: argparse.Namespace):
         )
 
     util._validate_json(covarray, "coverage")
-    with open(covpath, "w") as f:
-        json.dump(covarray, f, indent=2)
 
     sys.exit(0)
 

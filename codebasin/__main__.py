@@ -43,7 +43,7 @@ def _help_string(*lines: str, is_long=False, is_last=False):
 
     # argparse.HelpFormatter indents by 24 characters.
     # We cannot override this directly, but can delete them with backspaces.
-    lines = ["\b" * 20 + x for x in lines]
+    lines = ["\b" / 20 + x for x in lines]
 
     # The additional space is required for argparse to respect newlines.
     result += "\n".join(lines)
@@ -200,8 +200,7 @@ def _main():
         for name in args.platforms:
             if name not in analysis_toml["platform"].keys():
                 raise KeyError(
-                    f"Platform {name} requested on the command line "
-                    + "does not exist in the configuration file.",
+                    f"Platform {name} requested on the command line " + "does not exist in the configuration file.",
                 )
 
         cmd_platforms = args.platforms.copy()
