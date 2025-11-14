@@ -2139,17 +2139,27 @@ class ExpressionEvaluator(Parser):
 
         <expression-list> := [<expression>][','<expression-list>]*
         """
-        exprs = []
+        expressions = []
+    
+        if self.eol():
+            return expressions
+    
         try:
+            # Parse first expression
             expr = self.expression()
-            exprs.append(expr)
-
-            while True:
+            expressions.append(expr)
+        
+            # Parse additional expressions separated by commas
+            while not self.eol() and self.cursor().token == ",":
                 self.match_value(Punctuator, ",")
                 expr = self.expression()
-                exprs.append(expr)
+                expressions.append(expr)
+            
         except ParseError:
-            return exprs
+            # If we hit a parse error, return what we have so far
+            pass
+        
+        return expressions
 
     @staticmethod
     def __apply_unary_op(op, operand):
