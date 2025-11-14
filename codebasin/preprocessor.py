@@ -1469,6 +1469,9 @@ class MacroFunction(Macro):
         try:
             return self.args.index(tok)
         except ValueError:
+            # Handle variadic arguments
+            if self.variadic and tok == self.args[-1]:
+                return len(self.args) - 1
             return -1
 
     def __repr__(self):
