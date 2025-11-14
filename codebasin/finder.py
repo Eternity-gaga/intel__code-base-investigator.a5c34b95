@@ -115,34 +115,14 @@ class ParserState:
         """
         Update the association for the provided filename and platform.
         """
+        filename = self._get_realpath(filename)
         tree = self.get_tree(filename)
-        association = self.get_map(filename)
-        branch_taken = []
-
-        def associator(node: Node) -> Visit:
-            association[node].add(platform.name)
-            active = node.evaluate_for_platform(
-                platform=platform,
-                filename=self._get_realpath(filename),
-                state=self,
-            )
-
-            # Ensure we only descend into one branch of an if/else/endif.
-            if node.is_start_node():
-                branch_taken.append(active)
-            elif node.is_cont_node():
-                if branch_taken[-1]:
-                    return Visit.NEXT_SIBLING
-                branch_taken[-1] = active
-            elif node.is_end_node():
-                branch_taken.pop()
-
-            if active:
-                return Visit.NEXT
-            else:
-                return Visit.NEXT_SIBLING
-
-        tree.visit(associator)
+        association_map = self.get_map(filename)
+    
+        if tree is not None and association_map is not None:
+            for node in tree.walk():
+                if isinstance(node, CodeNode):
+                    association_map[node].add(platform.name)
 
 
 def find(
