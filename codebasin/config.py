@@ -377,14 +377,24 @@ class GnuArgumentParser(ArgumentParser):
 
     def parse_args(self, argv: list[str]) -> list[PreprocessorConfiguration]:
         args = _parse_compiler_args(argv + _importcfg[self.name])
+
+        omp = False
         for arg in argv:
-            if arg == "-fopenmp":
-                args.defines.append("_OPENMP")
+            if arg in ["-fopenmp", "-fiopenmp", "-qopenmp"]:
+                omp = True
+                break
+
+        defines = args.defines.copy()
+        if omp:
+            defines.append("_OPENMP")
+
         configuration = PreprocessorConfiguration(
-            args.defines,
-            args.include_paths,
-            args.include_files,
+            defines,
+            args.include_paths.copy(),
+            args.include_files.copy(),
+            pass_name="default",
         )
+
         return [configuration]
 
 
