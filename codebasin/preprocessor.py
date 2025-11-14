@@ -477,8 +477,6 @@ class Lexer:
         tokens = []
         self.whitespace()
         while not self.eos():
-            # Try to match a new token
-            token = self.tokenize_one()
 
             # Treat unmatched single characters as unknown tokens
             if token is None:
@@ -488,7 +486,6 @@ class Lexer:
                     self.prev_white,
                     self.read(),
                 )
-                self.prev_white = False
                 self.pos += 1
             tokens.append(token)
 
