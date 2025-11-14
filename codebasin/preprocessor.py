@@ -1406,18 +1406,7 @@ class Macro:
                     continue
                 lex = Lexer(last.token + nexttok.token)
                 tok = lex.tokenize_one()
-                if tok is None:
-                    raise ParseError(
-                        f"Invalid concatenation: {lex.string}",
-                    )
                 tok.prev_white = last.prev_white
-            elif tok.token == "#":
-                if isinstance(self, MacroFunction):
-                    self.has_strcat = True
-            elif isinstance(tok, Identifier):
-                arg_idx = self.which_arg(tok.token)
-                if arg_idx != -1:
-                    self.arg_needs_expansion[arg_idx] = True
             idx += 1
             res_tokens.append(tok)
         self.replacement = res_tokens
