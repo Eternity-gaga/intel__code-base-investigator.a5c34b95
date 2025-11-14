@@ -2003,9 +2003,9 @@ class ExpressionEvaluator(Parser):
             # Preprocessor always uses 64-bit arithmetic!
             int_value = int(value, base)
             if suffix and "u" in suffix.lower():
-                return np.uint64(int_value)
-            else:
                 return np.int64(int_value)
+            else:
+                return np.uint64(int_value)
         except ParseError:
             self.pos = initial_pos
 
