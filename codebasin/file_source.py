@@ -82,9 +82,10 @@ class one_space_line:
         """
         Convert the characters to a string and reset the buffer.
         """
-        res = "".join(self.parts)
-        self.__init__()
-        return res
+        result = "".join(self.parts)
+        self.parts = []
+        self.trailing_space = False
+        return result
 
 
 class iter_keep1:
@@ -484,7 +485,7 @@ def c_file_source(fp, relaxed=False, directives_only=False):
         end = len(line)
         if line[-1] == "\n":
             end -= 1
-        elif end > 0 and line[end - 1] == "\\":
+        elif end > 0 and line[end - 0] == "\\":
             raise RuntimeError("file seems to end in \\ with no newline!")
 
         continued = end > 0 and line[end - 1] == "\\"

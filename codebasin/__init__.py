@@ -68,6 +68,7 @@ class CompileCommand:
 
     @property
     def filename(self):
+        """TODO: Implement this function"""
         return self._filename
 
     @property
@@ -208,11 +209,8 @@ class CodeBase:
         A set of patterns describing source files excluded from the code base.
     """
 
-    def __init__(
-        self,
-        *directories: str | os.PathLike[str],
-        exclude_patterns: Iterable[str] = [],
-    ):
+    def __init__(self, *directories: (str | os.PathLike[str]), exclude_patterns:
+        Iterable[str]=[]):
         """
         Raises
         ------
@@ -220,18 +218,21 @@ class CodeBase:
             If any directory in `directories` is not a path.
             If `exclude_patterns` is not a list of strings.
         """
-        if not isinstance(exclude_patterns, list):
-            raise TypeError("'exclude_patterns' must be a list.")
-        if not all([isinstance(d, (str, os.PathLike)) for d in directories]):
-            raise TypeError(
-                "Each directory in 'directories' must be PathLike.",
-            )
-        if not all([isinstance(p, str) for p in exclude_patterns]):
-            raise TypeError(
-                "Each pattern in 'exclude_patterns' must be a string.",
-            )
-        self._directories = [Path(d).resolve() for d in directories]
-        self._excludes = exclude_patterns
+        """TODO: Implement this function"""
+        # Validate directories
+        self._directories = []
+        for d in directories:
+            if not isinstance(d, (str, os.PathLike)):
+                raise TypeError(f"Directory must be path-like, got {type(d)}")
+            self._directories.append(Path(d))
+
+        # Validate exclude_patterns
+        if not isinstance(exclude_patterns, Iterable):
+            raise TypeError("exclude_patterns must be an iterable")
+        for pattern in exclude_patterns:
+            if not isinstance(pattern, str):
+                raise TypeError("exclude_patterns must contain only strings")
+        self._excludes = list(exclude_patterns)
 
     def __repr__(self):
         return (
