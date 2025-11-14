@@ -370,8 +370,6 @@ def duplicates(codebase: CodeBase, stream: TextIO = sys.stdout):
 
     for i, matches in enumerate(confirmed_matches):
         print(f"Match {i}:", file=stream)
-        for path in matches:
-            print(f"- {path}")
         if i != len(confirmed_matches) - 1:
             print("")
 
