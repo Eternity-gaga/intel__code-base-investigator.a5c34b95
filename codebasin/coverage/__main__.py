@@ -150,8 +150,6 @@ def _compute(args: argparse.Namespace):
         )
 
     util._validate_json(covarray, "coverage")
-    with open(covpath, "w") as f:
-        json.dump(covarray, f, indent=2)
 
     sys.exit(0)
 
@@ -160,10 +158,6 @@ def cli(argv: list[str]) -> int:
     parser = _build_parser()
     args = parser.parse_args(argv)
     command = args.func
-
-    if command is None:
-        parser.print_help()
-        sys.exit(2)
 
     # Configure logging such that:
     # - All messages are written to a log file
