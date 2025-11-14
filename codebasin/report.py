@@ -602,11 +602,8 @@ class FileTree:
     def __init__(self, rootdir: str | os.PathLike[str]):
         self.root = FileTree.Node(rootdir, is_root=True)
 
-    def insert(
-        self,
-        filename: str | os.PathLike[str],
-        setmap: defaultdict[str, int],
-    ):
+    def insert(self, filename: (str | os.PathLike[str]), setmap: defaultdict[
+        str, int]):
         """
         Insert a new file into the tree, creating as many nodes as necessary.
 
@@ -618,33 +615,27 @@ class FileTree:
         setmap: dict | None
             The setmap information associated with this filename.
         """
-        rootpath = self.root.path
-        filepath = Path(filename)
-
-        parent = self.root
-        for path in list(reversed(filepath.parents)) + [filepath]:
-            # Do not create nodes above the chosen root directory.
-            if path == rootpath or not path.is_relative_to(rootpath):
-                continue
-
-            # Do not propagate information from symlinks.
-            if not filepath.is_symlink():
-                for ps in setmap.keys():
-                    parent.setmap[ps] += setmap[ps]
-
-            # If this name exists, find the node.
-            if parent is not None and path.name in parent.children:
-                node = parent.children[path.name]
-
-            # Otherwise, create the node.
-            else:
-                if not path.is_dir():
-                    node = FileTree.Node(path, setmap)
-                else:
-                    node = FileTree.Node(path)
-                parent.children[path.name] = node
-
-            parent = node
+        path = Path(filename)
+        # Get relative path from root directory
+        rel_path = path.relative_to(self.root.path)
+    
+        current_node = self.root
+        # Update root's setmap with this file's setmap
+        for platform, count in setmap.items():
+            self.root.setmap[platform] += count
+    
+        # Walk through each component of the path except the last one (the filename)
+        for component in rel_path.parent.parts:
+            if component not in current_node.children:
+                # Create new directory node
+                dir_path = current_node.path / component
+                new_node = FileTree.Node(dir_path)
+                current_node.children[component] = new_node
+            current_node = current_node.children[component]
+    
+        # Add the file node
+        file_node = FileTree.Node(path, setmap)
+        current_node.children[rel_path.name] = file_node
 
     def _print(
         self,
