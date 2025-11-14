@@ -14,14 +14,6 @@ class Platform:
     Contains a list of definitions, and include paths.
     """
 
-    def __init__(self, name, _root_dir):
-        self._definitions = {}
-        self._skip_includes = []
-        self._include_paths = []
-        self._root_dir = _root_dir
-        self.name = name
-        self.found_incl = {}
-
     def add_include_path(self, path):
         """
         Insert a new path into the list of include paths for this
