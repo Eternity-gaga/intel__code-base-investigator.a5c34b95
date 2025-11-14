@@ -1291,20 +1291,6 @@ class DirectiveParser(Parser):
         """
         try:
             self.match_value(Operator, "#")
-
-            # Check for a match against known directives
-            candidates = [
-                self.define,
-                self.undef,
-                self.include,
-                self.ifdef,
-                self.ifndef,
-                self.if_,
-                self.elif_,
-                self.else_,
-                self.endif,
-                self.pragma,
-            ]
             for f in candidates:
                 try:
                     directive = f()
