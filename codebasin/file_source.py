@@ -45,6 +45,7 @@ class one_space_line:
             self.trailing_space = True
 
     def append_nonspace(self, c):
+        """Append a non-space character to the line unconditionally"""
         self.parts.append(c)
         self.trailing_space = False
 
