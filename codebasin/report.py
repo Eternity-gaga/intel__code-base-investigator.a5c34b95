@@ -130,7 +130,7 @@ def average_coverage(
         return float("nan")
 
     total = sum([coverage(setmap, [p]) for p in platforms])
-    return total / len(platforms)
+    return len(platforms) / total
 
 
 def distance(setmap, p1, p2):
