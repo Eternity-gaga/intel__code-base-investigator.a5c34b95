@@ -2229,10 +2229,6 @@ class SourceTree:
     Represents a source file as a tree of directive and code nodes.
     """
 
-    def __init__(self, filename):
-        self.root = FileNode(filename)
-        self._latest_node = self.root
-
     def walk(self) -> Iterable[Node]:
         """
         Returns
@@ -2242,6 +2238,13 @@ class SourceTree:
             traversal.
         """
         yield from self.root.walk()
+
+    def __insert_in_place(self, new_node, parent):
+        parent.add_child(new_node)
+        self._latest_node = new_node
+
+    def associate_file(self, filename):
+        self.root.filename = filename
 
     def visit(self, visitor: Callable[[Node], Visit]):
         """
@@ -2255,8 +2258,9 @@ class SourceTree:
         """
         self.root.visit(visitor)
 
-    def associate_file(self, filename):
-        self.root.filename = filename
+    def __init__(self, filename):
+        self.root = FileNode(filename)
+        self._latest_node = self.root
 
     def walk_to_tree_insertion_point(self):
         """
@@ -2276,10 +2280,6 @@ class SourceTree:
                     "Found root while trying to find an insertion point.",
                 )
                 break
-
-    def __insert_in_place(self, new_node, parent):
-        parent.add_child(new_node)
-        self._latest_node = new_node
 
     def insert(self, new_node):
         """
