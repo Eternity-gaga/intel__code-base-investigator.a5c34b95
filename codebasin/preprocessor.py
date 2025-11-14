@@ -1233,24 +1233,6 @@ class DirectiveParser(Parser):
             self.pos = initial_pos
             raise ParseError("Invalid ifndef directive")
 
-    def elif_(self):
-        """
-        Match an #elif directive.
-        Return an ElIfNode.
-
-        <elif> := 'elif'<token-list>
-        """
-        initial_pos = self.pos
-        try:
-            self.match_value(Identifier, "elif")
-            expr = self.tokens[self.pos :]
-            self.pos = len(self.tokens)
-
-            return ElIfNode(self.tokens, expr)
-        except ParseError:
-            self.pos = initial_pos
-            raise ParseError("Invalid elif directive.")
-
     def else_(self):
         """
         Match an #else directive.
