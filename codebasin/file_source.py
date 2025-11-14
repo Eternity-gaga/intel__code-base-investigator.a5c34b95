@@ -609,6 +609,7 @@ class asm_cleaner:
     """
 
     def __init__(self, outbuf):
+        """Initialize the assembly code cleaner with output buffer and initial state"""
         self.state = ["TOPLEVEL"]
         self.outbuf = outbuf
 
