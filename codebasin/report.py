@@ -483,11 +483,8 @@ class FileTree:
         def is_symlink(self):
             return self.path.is_symlink()
 
-        def _platforms_str(
-            self,
-            all_platforms: set[str],
-            labels: Iterable[str] = string.ascii_uppercase,
-        ) -> str:
+        def _platforms_str(self, all_platforms: set[str], labels: Iterable[str]=
+            string.ascii_uppercase) ->str:
             """
             Parameters
             ----------
@@ -502,19 +499,21 @@ class FileTree:
             str
                 A string representing the platforms used by this Node.
             """
-            output = ""
-            for i, platform in enumerate(sorted(all_platforms)):
-                if platform in self.platforms:
-                    if self.is_symlink():
-                        color = "\033[96m"
-                    else:
-                        color = "\033[33m"
-                    value = labels[i]
-                else:
-                    color = "\033[2m"
-                    value = "-"
-                output += f"{color}{value}\033[0m"
-            return output
+            color = ""
+            if len(self.platforms) == 0:
+                color = "\033[2m"
+            elif self.is_symlink():
+                color = "\033[96m"
+    
+            sorted_platforms = sorted(all_platforms)
+            platform_labels = []
+            for platform in sorted(self.platforms):
+                index = sorted_platforms.index(platform)
+                platform_labels.append(f"\033[33m{labels[index]}\033[0m")
+    
+            if not platform_labels:
+                return f"{color}none\033[0m"
+            return f"{color}{''.join(platform_labels)}\033[0m"
 
         def _sloc_str(self, max_sloc: int) -> str:
             """
