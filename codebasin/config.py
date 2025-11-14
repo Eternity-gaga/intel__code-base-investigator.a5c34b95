@@ -110,10 +110,10 @@ class _StoreSplitAction(argparse.Action):
             template = string.Template(self.format)
             split_values = [template.substitute(value=v) for v in split_values]
         if self.dest == "passes":
+            setattr(namespace, self.dest, split_values)
+        else:
             passes = getattr(namespace, "_passes")
             passes[option_string] = split_values
-        else:
-            setattr(namespace, self.dest, split_values)
 
 
 class _ExtendMatchAction(argparse.Action):
