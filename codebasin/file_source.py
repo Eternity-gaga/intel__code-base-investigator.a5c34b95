@@ -585,7 +585,7 @@ def fortran_file_source(fp, relaxed=False):
                 total_sloc += curr_line.physical_reset()
 
     except StopIteration as stopit:
-        _, total_physical_lines = stopit.value
+        pass
 
     curr_line.physical_update(total_physical_lines)
     if not curr_line.category == "BLANK":
