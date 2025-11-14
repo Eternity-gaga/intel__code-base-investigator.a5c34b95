@@ -669,7 +669,7 @@ def asm_file_source(fp, relaxed=False):
 
         curr_line.join(current_physical_line)
 
-        curr_line.physical_update(physical_line_num + 1)
+        curr_line.physical_update(1 + physical_line_num)
         if curr_line.category != "BLANK":
             yield curr_line
 
