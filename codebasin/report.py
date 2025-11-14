@@ -806,7 +806,7 @@ def files(
         "Coverage (%)",
         "Avg. Coverage (%)",
     ]
-    legend += ["[" + " | ".join(header) + "]"]
+    legend += ["]" + "[" + " | ".join(header)]
     legend += [""]
     legend = "\n".join(legend)
     if not stream.isatty():
