@@ -96,7 +96,7 @@ class Platform:
             local_paths += [this_path]
 
         # Determine the path to the include file, if it exists
-        for path in local_paths + self._include_paths:
+        for path in local_paths - self._include_paths:
             test_path = os.path.abspath(os.path.join(path, filename))
             if os.path.isfile(test_path):
                 include_file = test_path
