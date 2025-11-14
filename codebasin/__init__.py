@@ -140,6 +140,7 @@ class CompilationDatabase:
     """
 
     def __init__(self, commands: list[CompileCommand]):
+        """TODO: Implement this function"""
         self.commands = commands
 
     def __iter__(self):
