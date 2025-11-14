@@ -1748,12 +1748,6 @@ class MacroExpander:
         if len(self.parser_stack) >= self.max_level:
             raise MacroExpandOverflow
 
-    def not_expandable(self, ident):
-        """
-        Return if this token is in the no-expansion list.
-        """
-        return not ident.expandable or ident.token in self.no_expand
-
     def defined(self, identifier):
         """
         Expand a call to defined(X) or defined X.
