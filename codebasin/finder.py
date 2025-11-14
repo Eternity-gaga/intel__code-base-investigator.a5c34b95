@@ -28,24 +28,11 @@ class ParserState:
     platforms.
     """
 
-    def __init__(self, summarize_only):
-        self.trees = {}
-        self.maps = {}
-        self.langs = {}
-        self.summarize_only = summarize_only
-        self._path_cache = {}
-
-    def _get_realpath(self, path: str) -> str:
+    def get_filenames(self):
         """
-        Returns
-        -------
-        str
-            Equivalent to os.path.realpath(path).
+        Return all of the filenames for files parsed so far.
         """
-        if path not in self._path_cache:
-            real = os.path.realpath(path)
-            self._path_cache[path] = real
-        return self._path_cache[path]
+        return self.trees.keys()
 
     def insert_file(self, fn, language=None):
         """
@@ -65,20 +52,12 @@ class ParserState:
             else:
                 self.langs[fn] = FileLanguage(fn).get_language()
 
-    def get_filenames(self):
-        """
-        Return all of the filenames for files parsed so far.
-        """
-        return self.trees.keys()
-
-    def get_tree(self, fn):
-        """
-        Return the SourceTree associated with a filename
-        """
-        fn = self._get_realpath(fn)
-        if fn not in self.trees:
-            return None
-        return self.trees[fn]
+    def __init__(self, summarize_only):
+        self.trees = {}
+        self.maps = {}
+        self.langs = {}
+        self.summarize_only = summarize_only
+        self._path_cache = {}
 
     def get_map(self, fn):
         """
@@ -89,27 +68,26 @@ class ParserState:
             return None
         return self.maps[fn]
 
-    def get_setmap(self, codebase: CodeBase) -> dict[frozenset, int]:
+    def _get_realpath(self, path: str) -> str:
         """
         Returns
         -------
-        dict[frozenset, int]
-            The number of lines associated with each platform set.
+        str
+            Equivalent to os.path.realpath(path).
         """
-        setmap = collections.defaultdict(int)
-        for fn in codebase:
-            # Don't count symlinks if their target is in the code base.
-            # The target will be counted separately.
-            path = Path(fn)
-            if path.is_symlink() and path.resolve() in codebase:
-                continue
+        if path not in self._path_cache:
+            real = os.path.realpath(path)
+            self._path_cache[path] = real
+        return self._path_cache[path]
 
-            tree = self.get_tree(fn)
-            association = self.get_map(fn)
-            for node in [n for n in tree.walk() if isinstance(n, CodeNode)]:
-                platform = frozenset(association[node])
-                setmap[platform] += node.num_lines
-        return setmap
+    def get_tree(self, fn):
+        """
+        Return the SourceTree associated with a filename
+        """
+        fn = self._get_realpath(fn)
+        if fn not in self.trees:
+            return None
+        return self.trees[fn]
 
     def associate(self, filename: str, platform: Platform):
         """
@@ -143,6 +121,28 @@ class ParserState:
                 return Visit.NEXT_SIBLING
 
         tree.visit(associator)
+
+    def get_setmap(self, codebase: CodeBase) -> dict[frozenset, int]:
+        """
+        Returns
+        -------
+        dict[frozenset, int]
+            The number of lines associated with each platform set.
+        """
+        setmap = collections.defaultdict(int)
+        for fn in codebase:
+            # Don't count symlinks if their target is in the code base.
+            # The target will be counted separately.
+            path = Path(fn)
+            if path.is_symlink() and path.resolve() in codebase:
+                continue
+
+            tree = self.get_tree(fn)
+            association = self.get_map(fn)
+            for node in [n for n in tree.walk() if isinstance(n, CodeNode)]:
+                platform = frozenset(association[node])
+                setmap[platform] += node.num_lines
+        return setmap
 
 
 def find(
