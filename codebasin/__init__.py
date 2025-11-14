@@ -146,7 +146,8 @@ class CompilationDatabase:
         """
         Iterate over all commands in the compilation database.
         """
-        yield from self.commands
+        for command in self.commands:
+            yield command
 
     @classmethod
     def from_json(cls, instance: list):
