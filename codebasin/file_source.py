@@ -327,45 +327,16 @@ class fortran_cleaner:
                     elif char == '"':
                         self.state.append("DOUBLE_QUOTATION")
                         self.outbuf.append_nonspace(char)
-                    elif char == "'":
-                        self.state.append("SINGLE_QUOTATION")
-                        self.outbuf.append_nonspace(char)
-                    else:
-                        self.outbuf.append_char(char)
                 elif self.state[-1] == "CONTINUING_FROM_SOL":
-                    if char.isspace():
-                        self.outbuf.append_space()
-                    elif char == "&":
-                        self.state.pop()
-                    elif char == "!":
-                        self.dir_check(inbuffer)
-                        break
-                    else:
-                        self.state.pop()
-                        inbuffer.putback(char)
+                    pass
                 elif self.state[-1] == "DOUBLE_QUOTATION":
-                    if char == "\\":
-                        self.state.append("ESCAPING")
-                        self.outbuf.append_nonspace(char)
-                    elif char == '"':
-                        self.state.pop()
-                        self.outbuf.append_nonspace(char)
-                    elif char == "&":
-                        self.verify_continue.append(char)
-                        self.state.append("VERIFY_CONTINUE")
-                    else:
-                        self.outbuf.append_nonspace(char)
+                    pass
                 elif self.state[-1] == "SINGLE_QUOTATION":
                     if char == "\\":
                         self.state.append("ESCAPING")
                         self.outbuf.append_nonspace(char)
                     elif char == "'":
                         self.state.pop()
-                        self.outbuf.append_nonspace(char)
-                    elif char == "&":
-                        self.verify_continue.append(char)
-                        self.state.append("VERIFY_CONTINUE")
-                    else:
                         self.outbuf.append_nonspace(char)
                 elif self.state[-1] == "ESCAPING":
                     self.outbuf.append_nonspace(char)
@@ -374,23 +345,10 @@ class fortran_cleaner:
                     if char == "!" and self.state[-2] == "TOPLEVEL":
                         self.dir_check(inbuffer)
                         break
-                    elif not char.isspace():
-                        for tmp in self.verify_continue:
-                            self.outbuf.append_nonspace(tmp)
-                        self.verify_continue = []
-                        self.state.pop()
-                        inbuffer.putback(char)
-                    elif char.isspace():
-                        self.verify_continue.append(char)
                 else:
                     raise RuntimeError("Unknown parser state")
         except StopIteration:
             pass
-        if self.state[-1] == "CONTINUING_TO_EOL":
-            self.state[-1] = "CONTINUING_FROM_SOL"
-        elif self.state[-1] == "VERIFY_CONTINUE":
-            self.verify_continue = []
-            self.state[-1] = "CONTINUING_FROM_SOL"
 
 
 class line_info:
