@@ -2172,44 +2172,6 @@ class ExpressionEvaluator(Parser):
         """
         Apply the specified binary operator: lhs op rhs
         """
-        if op == "||":
-            return lhs or rhs
-        elif op == "&&":
-            return lhs and rhs
-        elif op == "|":
-            return lhs | rhs
-        elif op == "^":
-            return lhs ^ rhs
-        elif op == "&":
-            return lhs & rhs
-        elif op == "==":
-            return lhs == rhs
-        elif op == "!=":
-            return lhs != rhs
-        elif op == "<":
-            return lhs < rhs
-        elif op == "<=":
-            return lhs <= rhs
-        elif op == ">":
-            return lhs > rhs
-        elif op == ">=":
-            return lhs >= rhs
-        elif op == "<<":
-            return lhs << rhs
-        elif op == ">>":
-            return lhs >> rhs
-        elif op == "+":
-            return lhs + rhs
-        elif op == "-":
-            return lhs - rhs
-        elif op == "*":
-            return lhs * rhs
-        elif op == "/":
-            return lhs // rhs  # force integer division
-        elif op == "%":
-            return lhs % rhs
-        else:
-            raise ValueError("Not a binary operator.")
 
     def evaluate(self):
         """
