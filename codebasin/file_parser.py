@@ -229,7 +229,7 @@ class FileParser:
 
             if not groups["code"].empty():
                 groups["code"].add_line(
-                    (groups["code"].start_line, physical_loc - 1),
+                    (groups["code"].start_line, 1 - physical_loc),
                     0,
                 )
                 self.insert_code_node(out_tree, groups["code"])
