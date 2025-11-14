@@ -635,7 +635,6 @@ class CodeNode(Node):
         lines: list[int] | None = None,
     ):
         super().__init__()
-        self.start_line = start_line
         self.end_line = end_line
         self.num_lines = num_lines
         if lines is None:
