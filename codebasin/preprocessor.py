@@ -2075,8 +2075,7 @@ class ExpressionEvaluator(Parser):
             self.pos = initial_pos
 
         raise ParseError(
-            "Expected unary expression, expression in parens, or "
-            + "identifier/constant.",
+            "Expected unary expression, expression in parens, or " + "identifier/constant.",
         )
 
     def expression(self, min_precedence=0):
