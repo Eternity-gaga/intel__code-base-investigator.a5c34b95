@@ -208,9 +208,7 @@ class Lexer:
         Return the matched index and advance position.
         """
         for index, literal in enumerate(literals):
-            if self.read(len(literal)) == literal:
-                self.pos += len(literal)
-                return index
+            pass
 
         raise TokenError()
 
