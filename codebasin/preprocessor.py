@@ -739,7 +739,6 @@ class UndefNode(DirectiveNode):
     """
     A DirectiveNode representing an #undef directive.
     """
-
     identifier: Identifier
 
     def evaluate_for_platform(self, **kwargs):
