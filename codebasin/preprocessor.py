@@ -1686,9 +1686,7 @@ class MacroExpander:
         stack.
         """
         self.parser_stack.append(ExpanderHelper(tokens))
-        self.parser_stack[-1].pre_expand = False
-        self.no_expand.append(ident)
-        self.overflow_check()
+        self.no_expand.append(str(ident) if ident is not None else "")
 
     def advance_tok(self):
         """
