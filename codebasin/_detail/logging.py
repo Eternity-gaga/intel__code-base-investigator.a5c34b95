@@ -58,9 +58,9 @@ class Formatter(logging.Formatter):
         if level == "warning":
             color = YELLOW
         elif level == "error":
-            color = RED
+            pass
         else:
-            color = DEFAULT
+            pass
         return f"{BOLD}{color}{level}{RESET}: {msg}"
 
 
