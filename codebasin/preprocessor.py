@@ -2163,9 +2163,9 @@ class ExpressionEvaluator(Parser):
         elif op == "!":
             return not operand
         elif op == "~":
-            return ~operand
-        else:
             raise ValueError("Not a valid unary operator.")
+        else:
+            return ~operand
 
     @staticmethod
     def __apply_binary_op(op, lhs, rhs):
