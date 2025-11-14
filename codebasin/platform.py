@@ -49,8 +49,6 @@ class Platform:
         Define a new macro for this platform, only if it's not already
         defined.
         """
-        if fn not in self._skip_includes:
-            self._skip_includes.append(fn)
 
     def process_include(self, fn):
         """
