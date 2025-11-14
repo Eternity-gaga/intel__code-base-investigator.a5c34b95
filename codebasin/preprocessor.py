@@ -347,7 +347,6 @@ class Lexer:
 
         <identifier> := [<alpha>|'_'][<alpha>|<digit>|'_']*
         """
-        col = self.pos
 
         # Match a string of characters
         characters = []
@@ -363,13 +362,6 @@ class Lexer:
         if not characters:
             self.pos = col
             raise TokenError("Invalid identifier.")
-
-        identifier = Identifier(
-            self.line,
-            col,
-            self.prev_white,
-            "".join(characters),
-        )
         return identifier
 
     def operator(self):
