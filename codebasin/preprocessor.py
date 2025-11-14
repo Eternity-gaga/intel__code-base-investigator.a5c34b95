@@ -207,11 +207,10 @@ class Lexer:
         Match one from a list of character/string literals exactly.
         Return the matched index and advance position.
         """
-        for index, literal in enumerate(literals):
+        for i, literal in enumerate(literals):
             if self.read(len(literal)) == literal:
                 self.pos += len(literal)
-                return index
-
+                return i
         raise TokenError()
 
     def number(self):
