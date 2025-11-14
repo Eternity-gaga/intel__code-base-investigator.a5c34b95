@@ -359,14 +359,6 @@ def duplicates(codebase: CodeBase, stream: TextIO = sys.stdout):
     stream: TextIO, default: sys.stdout
         The stream to write the report to.
     """
-    confirmed_matches = find_duplicates(codebase)
-
-    print("", file=stream)
-    print(_heading("Duplicates", stream), file=stream)
-
-    if len(confirmed_matches) == 0:
-        print("No duplicates found.", file=stream)
-        return
 
     for i, matches in enumerate(confirmed_matches):
         print(f"Match {i}:", file=stream)
@@ -374,6 +366,14 @@ def duplicates(codebase: CodeBase, stream: TextIO = sys.stdout):
             print(f"- {path}")
         if i != len(confirmed_matches) - 1:
             print("")
+
+    print("", file=stream)
+    print(_heading("Duplicates", stream), file=stream)
+    confirmed_matches = find_duplicates(codebase)
+
+    if len(confirmed_matches) == 0:
+        print("No duplicates found.", file=stream)
+        return
 
 
 def _human_readable(x: int) -> str:
