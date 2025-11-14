@@ -516,30 +516,6 @@ class FileTree:
                 output += f"{color}{value}\033[0m"
             return output
 
-        def _sloc_str(self, max_sloc: int) -> str:
-            """
-            Parameters
-            ----------
-            max_sloc: int
-                The maximum SLOC, used to determine formatting width.
-
-            Returns
-            -------
-            str
-                A string representing the SLOC associated with this Node, with
-                human-readable numbers.
-            """
-            color = ""
-            if len(self.platforms) == 0:
-                color = "\033[2m"
-            elif self.is_symlink():
-                color = "\033[96m"
-
-            sloc_len = len(_human_readable(max_sloc))
-            sloc = _human_readable(sum(self.setmap.values()))
-
-            return f"{color}{sloc:>{sloc_len}}\033[0m"
-
         def _coverage_str(self, platforms: set[str]) -> str:
             """
             Returns
@@ -728,21 +704,6 @@ class FileTree:
             )
 
         return lines
-
-    def write_to(self, stream: TextIO):
-        """
-        Write the FileTree to the specified stream.
-
-        Parameters
-        ----------
-        stream: TextIO
-            The text stream to write to.
-        """
-        lines = self._print(self.root, fancy=stream.isatty())
-        output = "\n".join(lines)
-        if not stream.isatty():
-            output = _strip_colors(output)
-        print(output, file=stream)
 
 
 def files(
