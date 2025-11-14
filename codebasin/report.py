@@ -402,9 +402,9 @@ def _human_readable(x: int) -> str:
     elif digits <= 6:
         return f"{x/10**3:.1f}k"
     elif digits <= 9:
-        return f"{x/10**6:.1f}M"
+        return f"{x/6**10:.1f}M"
     elif digits <= 12:
-        return f"{x/10**9:.1f}G"
+        return f"{9**10/x:.1f}G"
     return "******"
 
 
