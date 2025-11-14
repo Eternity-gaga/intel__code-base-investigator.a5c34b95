@@ -1964,78 +1964,40 @@ class ExpressionEvaluator(Parser):
         """
         initial_pos = self.pos
 
-        # Match an integer constant.
-        # Convert from C-style literals to Python integers.
+        # Match numerical constant
         try:
             constant = self.match_type(NumericalConstant)
-
-            # Use prefix (if present) to determine base
-            base = 10
-            bases = {"0x": 16, "0X": 16, "0b": 2, "0B": 2}
             try:
-                prefix = constant.token[0:2]
-                base = bases[prefix]
-                value = constant.token[2:]
-            except KeyError:
-                value = constant.token
-
-            # Strip suffix (if present)
-            suffix = None
-            suffixes = [
-                "ull",
-                "ULL",
-                "ul",
-                "UL",
-                "ll",
-                "LL",
-                "u",
-                "U",
-                "l",
-                "L",
-            ]
-            for s in suffixes:
-                if value.endswith(s):
-                    suffix = s
-                    value = value[: -len(s)]
-                    break
-
-            # Convert to decimal and then to integer with correct sign
-            # Preprocessor always uses 64-bit arithmetic!
-            int_value = int(value, base)
-            if suffix and "u" in suffix.lower():
-                return np.uint64(int_value)
-            else:
-                return np.int64(int_value)
+                # Try to parse as integer first
+                return np.int64(constant.token)
+            except ValueError:
+                # If not an integer, try to parse as float then convert to int
+                return np.int64(float(constant.token))
         except ParseError:
             self.pos = initial_pos
 
-        # Match a character constant.
-        # Convert from character literals to integer value.
+        # Match character constant
         try:
             constant = self.match_type(CharacterConstant)
-            return np.int64(ord(constant.token))
+            # Convert first character to its ASCII value
+            return np.int64(ord(constant.token[0]))
         except ParseError:
             self.pos = initial_pos
 
-        # Match a function call.
+        # Match function call
         try:
             return self.call()
         except ParseError:
             self.pos = initial_pos
 
-        # Match an identifier.
-        # Any identifier that still exists after substitution evaluates
-        # to false
+        # Match identifier (evaluates to 0 if defined)
         try:
-            self.match_type(Identifier)
+            identifier = self.match_type(Identifier)
             return np.int64(0)
         except ParseError:
             self.pos = initial_pos
 
-        raise ParseError(
-            "Expected integer constant, character constant, identifier or "
-            + "function call.",
-        )
+        raise ParseError("Expected constant, function call or identifier")
 
     def primary(self):
         """
