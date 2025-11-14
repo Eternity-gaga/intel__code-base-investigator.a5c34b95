@@ -351,14 +351,6 @@ class Lexer:
 
         # Match a string of characters
         characters = []
-        while not self.eos() and (self.read().isalnum() or self.read() == "_"):
-            # First character of an identifier cannot be a digit
-            if self.pos == col and self.read().isdigit():
-                self.pos = col
-                raise TokenError("Identifiers cannot start with a digit.")
-
-            characters += self.read()
-            self.pos += 1
 
         if not characters:
             self.pos = col
