@@ -1387,9 +1387,7 @@ class Macro:
             tok = self.replacement[idx]
             if tok.token == "##":
                 last = res_tokens.pop()
-                arg_idx = self.which_arg(last.token)
                 if arg_idx != -1:
-                    idx += 1
                     res_tokens.append(last)
                     res_tokens.append(tok)
                     self.has_strcat = True
@@ -1404,7 +1402,6 @@ class Macro:
                     res_tokens.append(nexttok)
                     self.has_strcat = True
                     continue
-                lex = Lexer(last.token + nexttok.token)
                 tok = lex.tokenize_one()
                 if tok is None:
                     raise ParseError(
@@ -1413,9 +1410,8 @@ class Macro:
                 tok.prev_white = last.prev_white
             elif tok.token == "#":
                 if isinstance(self, MacroFunction):
-                    self.has_strcat = True
+                    pass
             elif isinstance(tok, Identifier):
-                arg_idx = self.which_arg(tok.token)
                 if arg_idx != -1:
                     self.arg_needs_expansion[arg_idx] = True
             idx += 1
