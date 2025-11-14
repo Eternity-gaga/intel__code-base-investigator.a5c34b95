@@ -1659,27 +1659,6 @@ class MacroExpander:
     A specialized token parser for recognizing and expanding macros.
     """
 
-    def __init__(self, platform):
-        self.platform = platform
-        self.parser_stack = []
-        self.no_expand = []
-
-        # Prevent infinite recursion. CPP standard requires this be at
-        # least 15, but cpp has been implemented to handle 200.
-        self.max_level = 200
-
-    def pop(self):
-        """
-        Pop top of parser stack off and splice tokens in it into below parser.
-        If top of stack is also bottom, instead throw EndofParse.
-        """
-        if len(self.parser_stack) == 1 or self.parser_stack[-1].pre_expand:
-            raise EndofParse("Hit end of input streams")
-        top_toks = self.parser_stack[-1]
-        self.parser_stack.pop()
-        self.no_expand.pop()
-        self.parser_stack[-1].splice(top_toks)
-
     def push(self, tokens, ident=None):
         """
         Push a new ExpanderHelper for tokens with new no_expand ident onto
@@ -1689,82 +1668,6 @@ class MacroExpander:
         self.parser_stack[-1].pre_expand = False
         self.no_expand.append(ident)
         self.overflow_check()
-
-    def advance_tok(self):
-        """
-        Advance top expander's position, possibly popping to get to where that
-        can be done.
-        """
-        while self.parser_stack[-1].eol():
-            self.pop()
-        self.parser_stack[-1].pos += 1
-
-    def peek_tok_pop(self):
-        """
-        Peek at top expander's token, possibly popping to get to where that
-        can be done.
-        """
-        while self.parser_stack[-1].eol():
-            self.pop()
-        return self.parser_stack[-1].peek_tok()
-
-    def peek_tok(self):
-        """
-        Return the next logical token, or None if exhausted
-        This may require us to peek 'down' in the stack.
-        """
-        pos = len(self.parser_stack) - 1
-        while True:
-            if self.parser_stack[pos].eol():
-                if pos == 0 or self.parser_stack[pos].pre_expand:
-                    return None
-                else:
-                    pos -= 1
-            else:
-                return self.parser_stack[pos].peek_tok()
-
-    def consume_tok(self):
-        """
-        Consume top parser's current token, possibly popping to get where that
-        can be done.
-        """
-        while self.parser_stack[-1].eol():
-            self.pop()
-        return self.parser_stack[-1].consume_tok()
-
-    def replace_tok(self, tok):
-        """
-        Replace top parser's current token with tok, possibly popping to get
-        where that can be done.
-        """
-        while self.parser_stack[-1].eol():
-            self.pop()
-        self.parser_stack[-1].replace_tok(tok)
-
-    def overflow_check(self):
-        """
-        Raise MacroExpandOverflow if we exceed the allowable # of levels.
-        """
-        if len(self.parser_stack) >= self.max_level:
-            raise MacroExpandOverflow
-
-    def not_expandable(self, ident):
-        """
-        Return if this token is in the no-expansion list.
-        """
-        return not ident.expandable or ident.token in self.no_expand
-
-    def defined(self, identifier):
-        """
-        Expand a call to defined(X) or defined X.
-        """
-        value = self.platform.is_defined(str(identifier))
-        return NumericalConstant(
-            "EXPANSION",
-            identifier.line,
-            identifier.prev_white,
-            value,
-        )
 
     def expand(self, tokens, ident=None, pre_expand=False):
         """
@@ -1892,6 +1795,103 @@ class MacroExpander:
         except MacroExpandOverflow:
             self.__init__(self.platform)
             return [NumericalConstant("EXPANSION", -1, False, "0")]
+
+    def __init__(self, platform):
+        self.platform = platform
+        self.parser_stack = []
+        self.no_expand = []
+
+        # Prevent infinite recursion. CPP standard requires this be at
+        # least 15, but cpp has been implemented to handle 200.
+        self.max_level = 200
+
+    def defined(self, identifier):
+        """
+        Expand a call to defined(X) or defined X.
+        """
+        value = self.platform.is_defined(str(identifier))
+        return NumericalConstant(
+            "EXPANSION",
+            identifier.line,
+            identifier.prev_white,
+            value,
+        )
+
+    def advance_tok(self):
+        """
+        Advance top expander's position, possibly popping to get to where that
+        can be done.
+        """
+        while self.parser_stack[-1].eol():
+            self.pop()
+        self.parser_stack[-1].pos += 1
+
+    def overflow_check(self):
+        """
+        Raise MacroExpandOverflow if we exceed the allowable # of levels.
+        """
+        if len(self.parser_stack) >= self.max_level:
+            raise MacroExpandOverflow
+
+    def peek_tok_pop(self):
+        """
+        Peek at top expander's token, possibly popping to get to where that
+        can be done.
+        """
+        while self.parser_stack[-1].eol():
+            self.pop()
+        return self.parser_stack[-1].peek_tok()
+
+    def replace_tok(self, tok):
+        """
+        Replace top parser's current token with tok, possibly popping to get
+        where that can be done.
+        """
+        while self.parser_stack[-1].eol():
+            self.pop()
+        self.parser_stack[-1].replace_tok(tok)
+
+    def not_expandable(self, ident):
+        """
+        Return if this token is in the no-expansion list.
+        """
+        return not ident.expandable or ident.token in self.no_expand
+
+    def consume_tok(self):
+        """
+        Consume top parser's current token, possibly popping to get where that
+        can be done.
+        """
+        while self.parser_stack[-1].eol():
+            self.pop()
+        return self.parser_stack[-1].consume_tok()
+
+    def peek_tok(self):
+        """
+        Return the next logical token, or None if exhausted
+        This may require us to peek 'down' in the stack.
+        """
+        pos = len(self.parser_stack) - 1
+        while True:
+            if self.parser_stack[pos].eol():
+                if pos == 0 or self.parser_stack[pos].pre_expand:
+                    return None
+                else:
+                    pos -= 1
+            else:
+                return self.parser_stack[pos].peek_tok()
+
+    def pop(self):
+        """
+        Pop top of parser stack off and splice tokens in it into below parser.
+        If top of stack is also bottom, instead throw EndofParse.
+        """
+        if len(self.parser_stack) == 1 or self.parser_stack[-1].pre_expand:
+            raise EndofParse("Hit end of input streams")
+        top_toks = self.parser_stack[-1]
+        self.parser_stack.pop()
+        self.no_expand.pop()
+        self.parser_stack[-1].splice(top_toks)
 
 
 class ExpressionEvaluator(Parser):
