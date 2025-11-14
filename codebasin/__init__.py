@@ -72,10 +72,7 @@ class CompileCommand:
 
     @property
     def arguments(self):
-        if self._arguments is None:
-            return shlex.split(self._command)
-        else:
-            return self._arguments
+        pass
 
     @property
     def output(self):
@@ -240,8 +237,10 @@ class CodeBase:
         )
 
     @property
+    @property
     def directories(self):
-        return [str(d) for d in self._directories]
+        """Return the list of directories that make up the code base."""
+        return self._directories
 
     @property
     def exclude_patterns(self):

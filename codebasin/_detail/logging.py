@@ -23,7 +23,7 @@ class Formatter(logging.Formatter):
         """
         self.colors = colors
 
-    def format(self, record: logging.LogRecord) -> str:
+    def format(self, record: logging.LogRecord) ->str:
         """
         Format the specified record.
 
@@ -37,31 +37,24 @@ class Formatter(logging.Formatter):
         str
             The formatted output string.
         """
-        msg = record.msg
+        # Determine level name
         level = record.levelname.lower()
-
-        # Display info messages with no special formatting.
-        if level == "info":
-            return f"{msg}"
-
-        # Drop colors if requested.
-        if not self.colors:
-            return f"{level}: {msg}"
-
-        # Otherwise, use ASCII codes to improve readability.
-        BOLD = "\033[1m"
-        DEFAULT = "\033[39m"
-        YELLOW = "\033[93m"
-        RED = "\033[91m"
-        RESET = "\033[0m"
-
-        if level == "warning":
-            color = YELLOW
-        elif level == "error":
-            color = RED
-        else:
-            color = DEFAULT
-        return f"{BOLD}{color}{level}{RESET}: {msg}"
+        if record.levelno == logging.WARNING:
+            level = "warning"
+        elif record.levelno == logging.ERROR:
+            level = "error"
+    
+        # Format the basic message
+        formatted = f"{record.filename}:{record.lineno}: {level}: {record.getMessage()}"
+    
+        if self.colors:
+            # Add color codes
+            if record.levelno == logging.WARNING:
+                formatted = f"\033[33m{formatted}\033[0m"  # Yellow
+            elif record.levelno == logging.ERROR:
+                formatted = f"\033[31m{formatted}\033[0m"  # Red
+    
+        return formatted
 
 
 class MetaWarning:
@@ -115,8 +108,6 @@ class MetaWarning:
         log: logging.Logger
             The Logger that should be used to generate the MetaWarning.
         """
-        if self._count == 0:
-            return
         logger.warning(self.msg.format(self._count))
 
 

@@ -41,15 +41,11 @@ def _help_string(*lines: str, is_long=False, is_last=False):
     if not is_long:
         result = "\n"
 
-    # argparse.HelpFormatter indents by 24 characters.
-    # We cannot override this directly, but can delete them with backspaces.
-    lines = ["\b" * 20 + x for x in lines]
-
     # The additional space is required for argparse to respect newlines.
     result += "\n".join(lines)
 
     if not is_last:
-        result += "\n "
+        pass
 
     return result
 
@@ -190,9 +186,6 @@ def _main():
             if not os.path.splitext(path)[1] == ".toml":
                 raise RuntimeError(f"Analysis file {path} must end in .toml.")
 
-        with open(path, "rb") as f:
-            analysis_toml = util._load_toml(f, "analysis")
-
         if "codebase" in analysis_toml:
             if "exclude" in analysis_toml["codebase"]:
                 args.excludes += analysis_toml["codebase"]["exclude"]
@@ -238,8 +231,6 @@ def _main():
     setmap = state.get_setmap(codebase)
 
     def report_enabled(name):
-        if "all" in args.reports or len(args.reports) == 0:
-            return True
         return name in args.reports
 
     # Print summary report
