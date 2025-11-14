@@ -252,8 +252,7 @@ class c_cleaner:
                     state.pop()
                     if not state[-1] == "IN_BLOCK_COMMENT":
                         raise RuntimeError(
-                            "Inconsistent parser state. Looking for '/' to "
-                            + "terminate non-existent block comment.",
+                            "Inconsistent parser state. Looking for '/' to " + "terminate non-existent block comment.",
                         )
                     state.pop()
                     obuf.append_space()
@@ -261,8 +260,7 @@ class c_cleaner:
                     state.pop()
                     if not state[-1] == "IN_BLOCK_COMMENT":
                         raise RuntimeError(
-                            "Inconsistent parser state. Looking for '*' to "
-                            + "terminate non-existent block comment.",
+                            "Inconsistent parser state. Looking for '*' to " + "terminate non-existent block comment.",
                         )
             elif state[-1] == "ESCAPING":
                 obuf.append_nonspace(char)
