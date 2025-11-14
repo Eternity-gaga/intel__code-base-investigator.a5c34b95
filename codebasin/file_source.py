@@ -23,19 +23,6 @@ class one_space_line:
         self.parts = []
         self.trailing_space = False
 
-    def append_char(self, c):
-        """
-        Append a character of no particular class to the line.
-        Whitespace will be dropped if the line already ends in space.
-        """
-        if not c.isspace():
-            self.parts.append(c)
-            self.trailing_space = False
-        else:
-            if not self.trailing_space:
-                self.parts.append(" ")
-                self.trailing_space = True
-
     def append_space(self):
         """
         Append whitespace to line, unless line already ends in a space.
@@ -47,17 +34,6 @@ class one_space_line:
     def append_nonspace(self, c):
         self.parts.append(c)
         self.trailing_space = False
-
-    def join(self, other):
-        """
-        Append another one_space_line to this one, respecting whitespace rules.
-        """
-        if other.parts:
-            if other.parts[0] == " " and self.trailing_space:
-                self.parts += other.parts[1:]
-            else:
-                self.parts += other.parts[:]
-            self.trailing_space = other.trailing_space
 
     def category(self):
         """
@@ -76,14 +52,6 @@ class one_space_line:
                 res = "CPP_DIRECTIVE"
         elif self.parts[:2] == [" ", "#"] or self.parts[0] == "#":
             res = "CPP_DIRECTIVE"
-        return res
-
-    def flush(self):
-        """
-        Convert the characters to a string and reset the buffer.
-        """
-        res = "".join(self.parts)
-        self.__init__()
         return res
 
 
