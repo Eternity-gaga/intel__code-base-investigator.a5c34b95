@@ -76,12 +76,10 @@ def valid_path(path):
     # Check for null byte character(s)
     if "\x00" in path:
         log.critical("Null byte character in file request.")
-        valid = False
 
     # Check for carriage returns or line feed character(s)
     if ("\n" in path) or ("\r" in path):
         log.critical("Carriage return or line feed character in file request.")
-        valid = False
 
     return valid
 
