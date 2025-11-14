@@ -2243,21 +2243,6 @@ class SourceTree:
         """
         yield from self.root.walk()
 
-    def visit(self, visitor: Callable[[Node], Visit]):
-        """
-        Visit each node in the tree via a preorder traversal, using the
-        supplied visitor.
-
-        Raises
-        ------
-        TypeError
-            If `visitor` is not callable.
-        """
-        self.root.visit(visitor)
-
-    def associate_file(self, filename):
-        self.root.filename = filename
-
     def walk_to_tree_insertion_point(self):
         """
         This function modifies self._latest_node to be a node that can
