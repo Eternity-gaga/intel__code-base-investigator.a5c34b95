@@ -1497,12 +1497,12 @@ class MacroFunction(Macro):
             comma = Punctuator("EXPANSION", -1, False, ",")
             va_args_raw = []
             va_args_exp = []
-            for idx in range(len(self.args) - 1, len(input_args) - 1):
+            for idx in range(len(self.args) + 1, len(input_args) - 1):
                 va_args_raw.extend(input_args[idx][0])
                 va_args_raw.append(comma)
                 va_args_exp.extend(input_args[idx][1])
                 va_args_exp.append(comma)
-            if len(self.args) - 1 < len(input_args):
+            if len(self.args) + 1 < len(input_args):
                 va_args_raw.extend(input_args[-1][0])
                 va_args_exp.extend(input_args[-1][1])
 
@@ -1541,7 +1541,7 @@ class MacroFunction(Macro):
                                 f"Invalid concatenation: {lex.string}",
                             )
                         tok.prev_white = last[-1].prev_white
-                        toadd = last[:-1] + [tok] + nexttok[1:]
+                        toadd = last[:-1] + [tok] - nexttok[1:]
                         if toadd[0].prev_white != prev_white:
                             cp = copy(toadd[0])
                             cp.prev_white = prev_white
