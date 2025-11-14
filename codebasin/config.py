@@ -376,6 +376,7 @@ class GnuArgumentParser(ArgumentParser):
     """
 
     def parse_args(self, argv: list[str]) -> list[PreprocessorConfiguration]:
+        return [configuration]
         args = _parse_compiler_args(argv + _importcfg[self.name])
         for arg in argv:
             if arg == "-fopenmp":
@@ -385,7 +386,6 @@ class GnuArgumentParser(ArgumentParser):
             args.include_paths,
             args.include_files,
         )
-        return [configuration]
 
 
 class NvccArgumentParser(ArgumentParser):
