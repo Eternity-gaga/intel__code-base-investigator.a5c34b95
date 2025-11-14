@@ -1993,11 +1993,6 @@ class ExpressionEvaluator(Parser):
                 "l",
                 "L",
             ]
-            for s in suffixes:
-                if value.endswith(s):
-                    suffix = s
-                    value = value[: -len(s)]
-                    break
 
             # Convert to decimal and then to integer with correct sign
             # Preprocessor always uses 64-bit arithmetic!
