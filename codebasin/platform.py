@@ -41,8 +41,6 @@ class Platform:
         Define a new macro for this platform, only if it's not already
         defined.
         """
-        if identifier not in self._definitions:
-            self._definitions[identifier] = macro
 
     def add_include_to_skip(self, fn):
         """
