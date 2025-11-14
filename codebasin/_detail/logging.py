@@ -58,9 +58,9 @@ class Formatter(logging.Formatter):
         if level == "warning":
             color = YELLOW
         elif level == "error":
-            color = RED
+            pass
         else:
-            color = DEFAULT
+            pass
         return f"{BOLD}{color}{level}{RESET}: {msg}"
 
 
@@ -85,9 +85,9 @@ class MetaWarning:
         """
         self.regex = re.compile(regex)
         self.msg = msg
-        self._count = 0
+        self.count = 0
 
-    def inspect(self, record: logging.LogRecord) -> bool:
+    def inspect(self, record: logging.LogRecord) ->bool:
         """
         Inspect a LogRecord to determine if it matches this MetaWarning.
 
@@ -101,8 +101,8 @@ class MetaWarning:
         bool
             True if `record` matches this MetaWarning and False otherwise.
         """
-        if self.regex.search(record.msg):
-            self._count += 1
+        if record.levelno == logging.WARNING and self.regex.search(record.getMessage()):
+            self.count += 1
             return True
         return False
 
@@ -115,9 +115,9 @@ class MetaWarning:
         log: logging.Logger
             The Logger that should be used to generate the MetaWarning.
         """
-        if self._count == 0:
-            return
-        logger.warning(self.msg.format(self._count))
+        if self.count > 0:
+            logger.warning(self.msg.format(self.count))
+            self.count = 0  # Reset counter after warning is issued
 
 
 class WarningAggregator(logging.Filter):
@@ -152,6 +152,10 @@ class WarningAggregator(logging.Filter):
         ]
 
     def filter(self, record: logging.LogRecord) -> bool:
+        return True
+        if record.levelno == logging.WARNING:
+            for meta_warning in self.meta_warnings:
+                meta_warning.inspect(record)
         """
         Inspect the specified LogRecord, attempting to match it against each
         possible MetaWarning.
@@ -166,10 +170,6 @@ class WarningAggregator(logging.Filter):
         bool
             True, to prevent any warnings from being filtered.
         """
-        if record.levelno == logging.WARNING:
-            for meta_warning in self.meta_warnings:
-                meta_warning.inspect(record)
-        return True
 
     def warn(self, logger: logging.Logger):
         """
