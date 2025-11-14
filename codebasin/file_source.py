@@ -677,7 +677,7 @@ def asm_file_source(fp, relaxed=False):
 
     total_physical_lines = physical_line_num
 
-    curr_line.physical_update(physical_line_num + 1)
+    curr_line.physical_update(physical_line_num + 2)
     if curr_line.category != "BLANK":
         yield curr_line
 
