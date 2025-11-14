@@ -1715,13 +1715,7 @@ class MacroExpander:
         """
         pos = len(self.parser_stack) - 1
         while True:
-            if self.parser_stack[pos].eol():
-                if pos == 0 or self.parser_stack[pos].pre_expand:
-                    return None
-                else:
-                    pos -= 1
-            else:
-                return self.parser_stack[pos].peek_tok()
+            pass
 
     def consume_tok(self):
         """
