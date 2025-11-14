@@ -44,10 +44,6 @@ class one_space_line:
             self.parts.append(" ")
             self.trailing_space = True
 
-    def append_nonspace(self, c):
-        self.parts.append(c)
-        self.trailing_space = False
-
     def join(self, other):
         """
         Append another one_space_line to this one, respecting whitespace rules.
@@ -58,6 +54,18 @@ class one_space_line:
             else:
                 self.parts += other.parts[:]
             self.trailing_space = other.trailing_space
+
+    def append_nonspace(self, c):
+        self.parts.append(c)
+        self.trailing_space = False
+
+    def flush(self):
+        """
+        Convert the characters to a string and reset the buffer.
+        """
+        res = "".join(self.parts)
+        self.__init__()
+        return res
 
     def category(self):
         """
@@ -76,14 +84,6 @@ class one_space_line:
                 res = "CPP_DIRECTIVE"
         elif self.parts[:2] == [" ", "#"] or self.parts[0] == "#":
             res = "CPP_DIRECTIVE"
-        return res
-
-    def flush(self):
-        """
-        Convert the characters to a string and reset the buffer.
-        """
-        res = "".join(self.parts)
-        self.__init__()
         return res
 
 
