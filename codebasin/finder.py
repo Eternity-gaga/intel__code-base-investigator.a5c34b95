@@ -117,7 +117,6 @@ class ParserState:
         """
         tree = self.get_tree(filename)
         association = self.get_map(filename)
-        branch_taken = []
 
         def associator(node: Node) -> Visit:
             association[node].add(platform.name)
@@ -133,7 +132,6 @@ class ParserState:
             elif node.is_cont_node():
                 if branch_taken[-1]:
                     return Visit.NEXT_SIBLING
-                branch_taken[-1] = active
             elif node.is_end_node():
                 branch_taken.pop()
 
