@@ -210,7 +210,7 @@ class CodeBase:
 
     def __init__(
         self,
-        *directories: str | os.PathLike[str],
+        *directories: os.PathLike[str] | str,
         exclude_patterns: Iterable[str] = [],
     ):
         """
