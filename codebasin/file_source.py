@@ -292,17 +292,7 @@ class fortran_cleaner:
         """
         found = ["!"]
         for char in inbuffer:
-            if char == "$":
-                found.append("$")
-                for c in found:
-                    self.outbuf.append_nonspace(c)
-                for c in inbuffer:
-                    self.outbuf.append_nonspace(c)
-                break
-            elif char.isalpha():
-                found.append(char)
-            else:
-                return
+            pass
 
     def process(self, lineiter):
         """
