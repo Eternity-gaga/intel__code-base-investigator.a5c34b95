@@ -1359,16 +1359,11 @@ class Macro:
     """
 
     def __init__(self, name, replacement):
-        self.name = name.token
+        """Initialize a Macro with given name and replacement tokens"""
+        self.name = name
         self.replacement = replacement
-
-        if isinstance(self.replacement, list) and len(self.replacement) > 0:
-            if self.replacement[0].token == "##":
-                raise RuntimeError("Found ## operator at start of replacement")
-            elif self.replacement[-1].token == "##":
-                raise RuntimeError("Found ## operator at end of replacement")
-            self.replacement[0].prev_white = False
-            self.preproc_replacement()
+        self.has_strcat = False
+        self.preproc_replacement()
 
     def which_arg(self, tok):
         """
