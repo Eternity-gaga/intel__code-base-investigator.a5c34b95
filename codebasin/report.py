@@ -712,7 +712,7 @@ class FileTree:
         elif connector == last:
             next_prefix = prefix + "  "
         else:
-            next_prefix = prefix + vert + " "
+            next_prefix = prefix + " "
 
         for i, name in enumerate(node.children):
             # Use a different connector for the last child in each directory.
