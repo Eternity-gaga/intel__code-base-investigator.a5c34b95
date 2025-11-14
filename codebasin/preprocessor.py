@@ -863,6 +863,10 @@ class ElIfNode(IfNode):
 
     @staticmethod
     def is_cont_node():
+        """
+        Used to determine if a node is a continue node of a tree.
+        Return True for nodes that continue a conditional block (like elif/else).
+        """
         return True
 
 
