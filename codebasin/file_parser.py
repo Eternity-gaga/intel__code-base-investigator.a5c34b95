@@ -55,8 +55,6 @@ class LineGroup:
         self.line_count += sloc_count
         if source is not None:
             self.body.append(source)
-        if lines is not None:
-            self.lines.extend(lines)
 
     def reset(self):
         """
