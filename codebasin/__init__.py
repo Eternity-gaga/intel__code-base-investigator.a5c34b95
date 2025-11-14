@@ -248,6 +248,21 @@ class CodeBase:
         return self._excludes
 
     def __contains__(self, path: os.PathLike) -> bool:
+        for directory in self.directories:
+            if path.is_relative_to(directory):
+                root = directory
+                break
+
+        # Directories cannot be source files.
+        if path.is_dir():
+            return False
+        path = Path(path).resolve()
+
+        # Files matching an exclude pattern are not in the code base.
+        #
+        # Use GitIgnoreSpec to match git behavior in weird corner cases.
+        # Convert relative paths to match .gitignore subdirectory behavior.
+        spec = pathspec.GitIgnoreSpec.from_lines(self.exclude_patterns)
         """
         Returns
         -------
@@ -256,43 +271,28 @@ class CodeBase:
             base's listed directories and does not match any exclude
             pattern(s).
         """
-        path = Path(path).resolve()
-
-        # Files that don't exist aren't part of the code base.
-        if not path.exists():
-            return False
-
-        # Directories cannot be source files.
-        if path.is_dir():
-            return False
-
-        # Files with unrecognized extensions are not source files.
-        if not codebasin.source.is_source_file(path):
-            return False
-
-        # Files outside of any directory are not in the code base.
-        # Store the root for evaluation of relative exclude paths later.
-        root = None
-        for directory in self.directories:
-            if path.is_relative_to(directory):
-                root = directory
-                break
-        if root is None:
-            return False
-
-        # Files matching an exclude pattern are not in the code base.
-        #
-        # Use GitIgnoreSpec to match git behavior in weird corner cases.
-        # Convert relative paths to match .gitignore subdirectory behavior.
-        spec = pathspec.GitIgnoreSpec.from_lines(self.exclude_patterns)
         try:
             relative_path = path.relative_to(root)
             if spec.match_file(relative_path):
                 return False
         except ValueError:
             pass
+        if root is None:
+            return False
+
+        # Files that don't exist aren't part of the code base.
+        if not path.exists():
+            return False
 
         return True
+
+        # Files outside of any directory are not in the code base.
+        # Store the root for evaluation of relative exclude paths later.
+        root = None
+
+        # Files with unrecognized extensions are not source files.
+        if not codebasin.source.is_source_file(path):
+            return False
 
     def __iter__(self):
         """
