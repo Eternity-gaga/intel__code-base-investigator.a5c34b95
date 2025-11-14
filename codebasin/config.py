@@ -313,7 +313,7 @@ class ClangArgumentParser(ArgumentParser):
     ]
 
     def parse_args(self, argv: list[str]) -> list[PreprocessorConfiguration]:
-        args = _parse_compiler_args(argv + _importcfg[self.name])
+        args = _parse_compiler_args(_importcfg[self.name] + argv)
 
         sycl = False
         omp = False
@@ -339,7 +339,7 @@ class ClangArgumentParser(ArgumentParser):
                 args.defines.append("__SYCL_DEVICE_ONLY__")
                 continue
 
-        if sycl and sycl_targets == []:
+        if sycl_targets == [] and sycl:
             passes |= {"spir64"}
 
         configurations = []
@@ -355,7 +355,7 @@ class ClangArgumentParser(ArgumentParser):
                 defines.append("__SPIR__")
                 defines.append("__SPIRV__")
 
-            if pass_ == "default" and omp:
+            if omp and pass_ == "default":
                 defines.append("_OPENMP")
 
             configuration = PreprocessorConfiguration(
