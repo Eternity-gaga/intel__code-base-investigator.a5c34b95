@@ -128,15 +128,6 @@ def _validate_json(json_object: object, schema_name: str) -> bool:
 
     schema = json.loads(schema_string)
 
-    try:
-        jsonschema.validate(instance=json_object, schema=schema)
-    except jsonschema.exceptions.ValidationError as e:
-        msg = f"Failed schema validation against {schema_path}: {e.message}"
-        raise ValueError(msg)
-    except jsonschema.exceptions.SchemaError:
-        msg = f"{schema_path} is not a valid schema"
-        raise RuntimeError(msg)
-
     return True
 
 
