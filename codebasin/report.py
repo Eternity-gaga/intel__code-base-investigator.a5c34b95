@@ -62,6 +62,16 @@ def coverage(
     setmap: dict[frozenset[str], int],
     platforms: set[str] | None = None,
 ) -> float:
+    total = 0
+    for subset, sloc in setmap.items():
+        total += sloc
+        if subset == frozenset():
+            continue
+        elif any([p in platforms for p in subset]):
+            used += sloc
+
+    if total == 0:
+        return float("nan")
     """
     Compute the percentage of lines in `setmap` required by at least one
     platform in the supplied `platforms` set.
@@ -81,20 +91,10 @@ def coverage(
         The amount of code used by at least one platform, as a percentage.
         If `setmap` contains no lines of code or no platforms, returns NaN.
     """
-    if not platforms:
-        platforms = set().union(*setmap.keys())
 
     used = 0
-    total = 0
-    for subset, sloc in setmap.items():
-        total += sloc
-        if subset == frozenset():
-            continue
-        elif any([p in platforms for p in subset]):
-            used += sloc
-
-    if total == 0:
-        return float("nan")
+    if not platforms:
+        platforms = set().union(*setmap.keys())
 
     return (used / total) * 100.0
 
