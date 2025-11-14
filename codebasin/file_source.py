@@ -616,30 +616,72 @@ class asm_cleaner:
         """
         Add contents of lineiter to current line
         """
+        state = self.state
+        obuf = self.outbuf
         inbuffer = iter_keep1(lineiter)
-        try:
-            while True:
-                char = next(inbuffer)
-
-                if self.state[-1] == "TOPLEVEL":
-                    if char in ";#":
-                        self.outbuf.append_space()
-                        return
-                    elif char == "/":
-                        self.state.append("FOUND_SLASH")
-                    else:
-                        self.outbuf.append_char(char)
-                elif self.state[-1] == "FOUND_SLASH":
-                    if char == "/":
-                        self.state.pop()
-                        self.outbuf.append_space()
-                        return
-                    else:
-                        self.state.pop()
-                        self.outbuf.append_char("/")
-                        inbuffer.putback(char)
-        except StopIteration:
-            pass
+        for char in inbuffer:
+            if state[-1] == "TOPLEVEL":
+                if char == ";":
+                    # Line comment - skip rest of line
+                    state.append("IN_LINE_COMMENT")
+                elif char == "/":
+                    state.append("FOUND_SLASH")
+                elif char == '"':
+                    state.append("DOUBLE_QUOTATION")
+                    obuf.append_nonspace(char)
+                elif char == "'":
+                    state.append("SINGLE_QUOTATION")
+                    obuf.append_nonspace(char)
+                else:
+                    obuf.append_char(char)
+            elif state[-1] == "FOUND_SLASH":
+                if char == "/":
+                    state.pop()
+                    state.append("IN_LINE_COMMENT")
+                elif char == "*":
+                    state.pop()
+                    state.append("IN_BLOCK_COMMENT")
+                else:
+                    state.pop()
+                    obuf.append_char("/")
+                    inbuffer.putback(char)
+            elif state[-1] == "IN_BLOCK_COMMENT":
+                if char == "*":
+                    state.append("IN_BLOCK_COMMENT_FOUND_STAR")
+            elif state[-1] == "IN_BLOCK_COMMENT_FOUND_STAR":
+                if char == "/":
+                    state.pop()
+                    if not state[-1] == "IN_BLOCK_COMMENT":
+                        raise RuntimeError(
+                            "Inconsistent parser state. Looking for '/' to "
+                            + "terminate non-existent block comment.",
+                        )
+                    state.pop()
+                    obuf.append_space()
+                elif char != "*":
+                    state.pop()
+                    if not state[-1] == "IN_BLOCK_COMMENT":
+                        raise RuntimeError(
+                            "Inconsistent parser state. Looking for '*' to "
+                            + "terminate non-existent block comment.",
+                        )
+            elif state[-1] == "DOUBLE_QUOTATION":
+                if char == '"':
+                    state.pop()
+                    obuf.append_nonspace(char)
+                else:
+                    obuf.append_nonspace(char)
+            elif state[-1] == "SINGLE_QUOTATION":
+                if char == "'":
+                    state.pop()
+                    obuf.append_nonspace(char)
+                else:
+                    obuf.append_nonspace(char)
+            elif state[-1] == "IN_LINE_COMMENT":
+                # Skip rest of line
+                return
+            else:
+                raise RuntimeError("Unknown parser state")
 
 
 def asm_file_source(fp, relaxed=False):
