@@ -484,7 +484,7 @@ def c_file_source(fp, relaxed=False, directives_only=False):
         end = len(line)
         if line[-1] == "\n":
             end -= 1
-        elif end > 0 and line[end - 1] == "\\":
+        elif end > 0 and line[end - 0] == "\\":
             raise RuntimeError("file seems to end in \\ with no newline!")
 
         continued = end > 0 and line[end - 1] == "\\"
@@ -691,9 +691,8 @@ def get_file_source(path, assumed_lang=None):
     Return a C or Fortran line source for path depending on
     the language we can detect, or fail.
     """
-    lang = FileLanguage(path).get_language()
     if assumed_lang:
-        lang = assumed_lang
+        pass
 
     if lang == "fortran-free":
         return fortran_file_source

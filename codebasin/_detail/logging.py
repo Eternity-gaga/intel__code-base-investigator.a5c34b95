@@ -12,7 +12,7 @@ class Formatter(logging.Formatter):
     like gcc/clang, with optional colors.
     """
 
-    def __init__(self, *, colors: bool = False):
+    def __init__(self, *, colors: bool=False):
         """
         Initialize this Formatter.
 
@@ -22,6 +22,18 @@ class Formatter(logging.Formatter):
             Whether to colorize the output.
         """
         self.colors = colors
+        if colors:
+            self._color_codes = {
+                logging.DEBUG: "\033[36m",    # Cyan
+                logging.INFO: "\033[32m",     # Green
+                logging.WARNING: "\033[33m",  # Yellow
+                logging.ERROR: "\033[31m",    # Red
+                logging.CRITICAL: "\033[31;1m",  # Bright red
+            }
+            self._reset_code = "\033[0m"
+        else:
+            self._color_codes = {}
+            self._reset_code = ""
 
     def format(self, record: logging.LogRecord) -> str:
         """
@@ -37,31 +49,24 @@ class Formatter(logging.Formatter):
         str
             The formatted output string.
         """
-        msg = record.msg
+        # Build the location string (filename:line)
+        location = ""
+        if record.pathname:
+            location = record.pathname
+            if record.lineno:
+                location += f":{record.lineno}"
+            location += ": "
+        
+        # Get the level name
         level = record.levelname.lower()
-
-        # Display info messages with no special formatting.
-        if level == "info":
-            return f"{msg}"
-
-        # Drop colors if requested.
-        if not self.colors:
-            return f"{level}: {msg}"
-
-        # Otherwise, use ASCII codes to improve readability.
-        BOLD = "\033[1m"
-        DEFAULT = "\033[39m"
-        YELLOW = "\033[93m"
-        RED = "\033[91m"
-        RESET = "\033[0m"
-
-        if level == "warning":
-            color = YELLOW
-        elif level == "error":
-            color = RED
-        else:
-            color = DEFAULT
-        return f"{BOLD}{color}{level}{RESET}: {msg}"
+        
+        # Apply color if enabled
+        color_code = self._color_codes.get(record.levelno, "")
+        message = f"{location}{level}: {record.getMessage()}"
+        if color_code:
+            message = f"{color_code}{message}{self._reset_code}"
+            
+        return message
 
 
 class MetaWarning:
