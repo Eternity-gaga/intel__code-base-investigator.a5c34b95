@@ -826,8 +826,7 @@ class IncludeNode(DirectiveNode):
             spelling = self.spelling()[0]
             kind = "system include" if is_system_include else "user include"
             log.warning(
-                f"{filename}:{line}: {kind} '{include_path}' not found\n"
-                + f"{line:>5} | {spelling}",
+                f"{filename}:{line}: {kind} '{include_path}' not found\n" + f"{line:>5} | {spelling}",
             )
 
 
