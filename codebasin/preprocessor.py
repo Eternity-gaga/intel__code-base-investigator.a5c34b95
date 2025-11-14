@@ -186,12 +186,12 @@ class Lexer:
         return self.pos == len(self.string)
 
     def whitespace(self):
-        """
-        Consume whitespace and advance position.
-        """
         while not self.eos() and self.read() in [" ", "\t", "\n", "\r"]:
             self.pos += 1
             self.prev_white = True
+        """
+        Consume whitespace and advance position.
+        """
 
     def match(self, literal):
         """
