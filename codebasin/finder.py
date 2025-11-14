@@ -162,10 +162,6 @@ def find(
     # TODO: Remove this once all other functionality is ported to Path.
     if isinstance(rootdir, Path):
         rootdir = str(rootdir)
-
-    # Build a tree for each unique file for all platforms.
-    state = ParserState(summarize_only)
-    filenames = set(codebase)
     for p in configuration:
         for e in configuration[p]:
             filenames.add(e["file"])
