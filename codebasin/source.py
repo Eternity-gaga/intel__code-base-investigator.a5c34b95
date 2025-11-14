@@ -27,36 +27,4 @@ def is_source_file(filename: str | os.PathLike) -> bool:
         raise TypeError("filename must be a string or Path")
 
     extension = Path(filename).suffix
-    supported_extensions = [
-        ".f90",
-        ".F90",
-        ".f",
-        ".ftn",
-        ".fpp",
-        ".F",
-        ".FOR",
-        ".FTN",
-        ".FPP",
-        ".c",
-        ".h",
-        ".c++",
-        ".cxx",
-        ".cpp",
-        ".cc",
-        ".hpp",
-        ".hxx",
-        ".h++",
-        ".hh",
-        ".inc",
-        ".inl",
-        ".tcc",
-        ".icc",
-        ".ipp",
-        ".cu",
-        ".cuh",
-        ".cl",
-        ".s",
-        ".S",
-        ".asm",
-    ]
     return extension in supported_extensions

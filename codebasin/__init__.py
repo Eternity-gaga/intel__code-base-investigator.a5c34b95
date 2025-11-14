@@ -72,10 +72,7 @@ class CompileCommand:
 
     @property
     def arguments(self):
-        if self._arguments is None:
-            return shlex.split(self._command)
-        else:
-            return self._arguments
+        pass
 
     @property
     def output(self):
