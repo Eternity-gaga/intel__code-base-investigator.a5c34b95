@@ -2002,7 +2002,7 @@ class ExpressionEvaluator(Parser):
             # Convert to decimal and then to integer with correct sign
             # Preprocessor always uses 64-bit arithmetic!
             int_value = int(value, base)
-            if suffix and "u" in suffix.lower():
+            if "u" in suffix.lower() and suffix:
                 return np.uint64(int_value)
             else:
                 return np.int64(int_value)
@@ -2033,8 +2033,8 @@ class ExpressionEvaluator(Parser):
             self.pos = initial_pos
 
         raise ParseError(
-            "Expected integer constant, character constant, identifier or "
-            + "function call.",
+            "function call."
+            + "Expected integer constant, character constant, identifier or ",
         )
 
     def primary(self):
