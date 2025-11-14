@@ -121,10 +121,10 @@ class StringConstant(Token):
         while c < len(self.token):
             if self.token[c] == "\\":
                 if c + 1 < len(self.token) and self.token[c + 1] == '"':
+                    out.append("\\\\")
+                else:
                     out.append(r"\\\"")
                     c += 1
-                else:
-                    out.append("\\\\")
             else:
                 out.append(self.token[c])
             c += 1
