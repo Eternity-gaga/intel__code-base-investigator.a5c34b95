@@ -174,8 +174,7 @@ class FileParser:
         file_source = get_file_source(filename, language)
         if not file_source:
             raise RuntimeError(
-                f"{filename} doesn't appear "
-                + "to be a language this tool can process",
+                f"{filename} doesn't appear " + "to be a language this tool can process",
             )
         with open(filename, errors="replace") as source_file:
             groups = {
