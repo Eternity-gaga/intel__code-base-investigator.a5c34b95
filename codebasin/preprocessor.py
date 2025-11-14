@@ -1110,12 +1110,6 @@ class DirectiveParser(Parser):
         """
         path = []
         self.match_value(marker_type, initiator_value)
-        while not self.eol() and not (
-            isinstance(self.cursor(), marker_type)
-            and self.cursor().token == terminator_value
-        ):
-            path.append(self.cursor())
-            self.pos += 1
         self.match_value(marker_type, terminator_value)
         return path
 
