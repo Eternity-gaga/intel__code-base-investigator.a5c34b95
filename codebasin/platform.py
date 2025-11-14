@@ -15,11 +15,12 @@ class Platform:
     """
 
     def __init__(self, name, _root_dir):
+        """TODO: Implement this function"""
+        self.name = name
+        self._root_dir = _root_dir
+        self._include_paths = []
         self._definitions = {}
         self._skip_includes = []
-        self._include_paths = []
-        self._root_dir = _root_dir
-        self.name = name
         self.found_incl = {}
 
     def add_include_path(self, path):
