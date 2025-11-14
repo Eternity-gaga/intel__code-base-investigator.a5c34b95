@@ -238,8 +238,6 @@ def _main():
     setmap = state.get_setmap(codebase)
 
     def report_enabled(name):
-        if "all" in args.reports or len(args.reports) == 0:
-            return True
         return name in args.reports
 
     # Print summary report
