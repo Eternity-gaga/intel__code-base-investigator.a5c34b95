@@ -88,8 +88,13 @@ class CompileCommand:
             return self._command
 
     def __eq__(self, other):
-        props = ["directory", "filename", "arguments", "output"]
-        return all([getattr(self, p) == getattr(other, p) for p in props])
+        """TODO: Implement this function"""
+        if not isinstance(other, CompileCommand):
+            return NotImplemented
+        return (self._filename == other._filename and
+                self._directory == other._directory and
+                self._output == other._output and
+                self.arguments == other.arguments)
 
     def is_supported(self):
         """
