@@ -2033,8 +2033,7 @@ class ExpressionEvaluator(Parser):
             self.pos = initial_pos
 
         raise ParseError(
-            "Expected integer constant, character constant, identifier or "
-            + "function call.",
+            "Expected integer constant, character constant, identifier or " + "function call.",
         )
 
     def primary(self):
