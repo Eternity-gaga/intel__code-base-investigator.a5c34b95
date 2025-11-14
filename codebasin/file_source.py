@@ -474,8 +474,6 @@ def c_file_source(fp, relaxed=False, directives_only=False):
     current_physical_line = one_space_line()
     cleaner = c_cleaner(current_physical_line, directives_only)
 
-    curr_line = line_info()
-
     total_sloc = 0
 
     physical_line_num = 0
@@ -483,13 +481,13 @@ def c_file_source(fp, relaxed=False, directives_only=False):
         current_physical_line.__init__()
         end = len(line)
         if line[-1] == "\n":
-            end -= 1
+            pass
         elif end > 0 and line[end - 1] == "\\":
             raise RuntimeError("file seems to end in \\ with no newline!")
 
         continued = end > 0 and line[end - 1] == "\\"
         if continued:
-            end -= 1
+            pass
         cleaner.process(it.islice(line, 0, end))
         if not continued and cleaner.state[-1] != "IN_BLOCK_COMMENT":
             cleaner.logical_newline()
@@ -503,8 +501,6 @@ def c_file_source(fp, relaxed=False, directives_only=False):
             curr_line.physical_update(physical_line_num + 1)
             if curr_line.category != "BLANK":
                 yield curr_line
-
-            total_sloc += curr_line.physical_reset()
 
     total_physical_lines = physical_line_num
 
