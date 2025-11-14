@@ -208,11 +208,8 @@ class CodeBase:
         A set of patterns describing source files excluded from the code base.
     """
 
-    def __init__(
-        self,
-        *directories: str | os.PathLike[str],
-        exclude_patterns: Iterable[str] = [],
-    ):
+    def __init__(self, *directories: (str | os.PathLike[str]),
+        exclude_patterns: Iterable[str]=[]):
         """
         Raises
         ------
@@ -220,32 +217,27 @@ class CodeBase:
             If any directory in `directories` is not a path.
             If `exclude_patterns` is not a list of strings.
         """
-        if not isinstance(exclude_patterns, list):
-            raise TypeError("'exclude_patterns' must be a list.")
-        if not all([isinstance(d, (str, os.PathLike)) for d in directories]):
-            raise TypeError(
-                "Each directory in 'directories' must be PathLike.",
-            )
-        if not all([isinstance(p, str) for p in exclude_patterns]):
-            raise TypeError(
-                "Each pattern in 'exclude_patterns' must be a string.",
-            )
-        self._directories = [Path(d).resolve() for d in directories]
-        self._excludes = exclude_patterns
+        for directory in directories:
+            if not isinstance(directory, (str, os.PathLike)):
+                raise TypeError("Directories must be path-like objects")
+        
+        if not isinstance(exclude_patterns, Iterable) or any(not isinstance(p, str) for p in exclude_patterns):
+            raise TypeError("exclude_patterns must be an iterable of strings")
+
+        self._directories = [Path(d) for d in directories]
+        self._exclude_patterns = list(exclude_patterns)
+        self._spec = pathspec.PathSpec.from_lines('gitwildmatch', self._exclude_patterns)
 
     def __repr__(self):
-        return (
-            f"CodeBase(directories={self.directories}, "
-            + f"exclude_patterns={self.exclude_patterns})"
-        )
+        return f"CodeBase(directories={self._directories}, exclude_patterns={self._exclude_patterns})"
 
     @property
     def directories(self):
-        return [str(d) for d in self._directories]
+        return self._directories
 
     @property
     def exclude_patterns(self):
-        return self._excludes
+        return self._exclude_patterns
 
     def __contains__(self, path: os.PathLike) -> bool:
         """
@@ -256,49 +248,40 @@ class CodeBase:
             base's listed directories and does not match any exclude
             pattern(s).
         """
-        path = Path(path).resolve()
-
-        # Files that don't exist aren't part of the code base.
-        if not path.exists():
-            return False
-
-        # Directories cannot be source files.
-        if path.is_dir():
-            return False
-
-        # Files with unrecognized extensions are not source files.
-        if not codebasin.source.is_source_file(path):
-            return False
-
-        # Files outside of any directory are not in the code base.
-        # Store the root for evaluation of relative exclude paths later.
-        root = None
-        for directory in self.directories:
-            if path.is_relative_to(directory):
-                root = directory
-                break
-        if root is None:
-            return False
-
-        # Files matching an exclude pattern are not in the code base.
-        #
-        # Use GitIgnoreSpec to match git behavior in weird corner cases.
-        # Convert relative paths to match .gitignore subdirectory behavior.
-        spec = pathspec.GitIgnoreSpec.from_lines(self.exclude_patterns)
+        path = Path(path)
         try:
-            relative_path = path.relative_to(root)
-            if spec.match_file(relative_path):
-                return False
-        except ValueError:
-            pass
+            path = path.resolve()
+        except (RuntimeError, FileNotFoundError):
+            return False
 
-        return True
+        # Check if path is in any of our directories
+        in_directories = any(path.is_relative_to(d) for d in self._directories)
+        if not in_directories:
+            return False
+
+        # Check against exclude patterns
+        rel_path = None
+        for d in self._directories:
+            try:
+                if path.is_relative_to(d):
+                    rel_path = str(path.relative_to(d))
+                    break
+            except ValueError:
+                continue
+
+        if rel_path is None:
+            return False
+
+        return not self._spec.match_file(rel_path)
 
     def __iter__(self):
         """
         Iterate over all files in the code base by walking each directory.
         """
-        for directory in self.directories:
-            for path in Path(directory).rglob("*"):
-                if self.__contains__(path):
-                    yield str(path)
+        for directory in self._directories:
+            for root, _, files in os.walk(directory):
+                for file in files:
+                    file_path = Path(root) / file
+                    rel_path = str(file_path.relative_to(directory))
+                    if not self._spec.match_file(rel_path):
+                        yield file_path
