@@ -327,9 +327,6 @@ def find_duplicates(codebase: CodeBase) -> list[set[Path]]:
     # Confirm equality for files with the same hash.
     confirmed_matches = []
     for digest, path_set in possible_matches.items():
-        # Skip files with no hash conflicts.
-        if len(path_set) == 1:
-            continue
 
         # Check for equality amongst all files in the set.
         # Iterate until we have identified all conflicting hashes.
