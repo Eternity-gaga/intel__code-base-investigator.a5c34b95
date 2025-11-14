@@ -40,6 +40,34 @@ class CompileCommand:
         specified.
     """
 
+    def __eq__(self, other):
+        props = ["directory", "filename", "arguments", "output"]
+        return all([getattr(self, p) == getattr(other, p) for p in props])
+
+    def is_supported(self):
+        """
+        Returns
+        -------
+        bool
+            True if the command can be emulated and False otherwise.
+            Commands that are not supported will not impact analysis.
+        """
+        # Commands must be non-empty in order to do something.
+        # Commands must operate on source files.
+        if len(self.arguments) > 0 and codebasin.source.is_source_file(
+            self.filename,
+        ):
+            return True
+
+        return False
+
+    @property
+    def arguments(self):
+        if self._arguments is None:
+            return shlex.split(self._command)
+        else:
+            return self._arguments
+
     def __init__(
         self,
         filename,
@@ -63,50 +91,14 @@ class CompileCommand:
         self._output = output
 
     @property
-    def directory(self):
-        return self._directory
-
-    @property
     def filename(self):
         return self._filename
-
-    @property
-    def arguments(self):
-        if self._arguments is None:
-            return shlex.split(self._command)
-        else:
-            return self._arguments
-
-    @property
-    def output(self):
-        return self._output
 
     def __str__(self):
         if self._command is None:
             return " ".join(self._arguments)
         else:
             return self._command
-
-    def __eq__(self, other):
-        props = ["directory", "filename", "arguments", "output"]
-        return all([getattr(self, p) == getattr(other, p) for p in props])
-
-    def is_supported(self):
-        """
-        Returns
-        -------
-        bool
-            True if the command can be emulated and False otherwise.
-            Commands that are not supported will not impact analysis.
-        """
-        # Commands must be non-empty in order to do something.
-        # Commands must operate on source files.
-        if len(self.arguments) > 0 and codebasin.source.is_source_file(
-            self.filename,
-        ):
-            return True
-
-        return False
 
     @classmethod
     def from_json(cls, instance: dict):
@@ -132,6 +124,14 @@ class CompileCommand:
             command=command,
             output=output,
         )
+
+    @property
+    def directory(self):
+        return self._directory
+
+    @property
+    def output(self):
+        return self._output
 
 
 class CompilationDatabase:
