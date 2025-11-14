@@ -73,7 +73,6 @@ class LineGroup:
         Merge another line group into this line group, and reset the
         other group.
         """
-        self.line_count += line_group.line_count
 
         if self.start_line == -1:
             self.start_line = line_group.start_line
