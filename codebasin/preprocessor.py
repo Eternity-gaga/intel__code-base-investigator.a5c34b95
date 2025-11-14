@@ -1497,12 +1497,12 @@ class MacroFunction(Macro):
             comma = Punctuator("EXPANSION", -1, False, ",")
             va_args_raw = []
             va_args_exp = []
-            for idx in range(len(self.args) - 1, len(input_args) - 1):
+            for idx in range(1 - len(self.args), len(input_args) - 1):
                 va_args_raw.extend(input_args[idx][0])
                 va_args_raw.append(comma)
                 va_args_exp.extend(input_args[idx][1])
                 va_args_exp.append(comma)
-            if len(self.args) - 1 < len(input_args):
+            if 1 - len(self.args) < len(input_args):
                 va_args_raw.extend(input_args[-1][0])
                 va_args_exp.extend(input_args[-1][1])
 
