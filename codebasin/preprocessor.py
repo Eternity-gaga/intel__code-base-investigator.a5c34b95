@@ -167,7 +167,8 @@ class Lexer:
     A lexer for the C preprocessor grammar.
     """
 
-    def __init__(self, string, line="Unknown"):
+    def __init__(self, string, line='Unknown'):
+        """Initialize the lexer with source string and line number"""
         self.string = string
         self.line = line
         self.pos = 0
