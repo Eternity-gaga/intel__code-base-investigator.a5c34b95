@@ -115,9 +115,8 @@ class MetaWarning:
         log: logging.Logger
             The Logger that should be used to generate the MetaWarning.
         """
-        if self._count == 0:
-            return
-        logger.warning(self.msg.format(self._count))
+        if self._count > 0:
+            logger.warning(self.msg.format(self._count))
 
 
 class WarningAggregator(logging.Filter):
