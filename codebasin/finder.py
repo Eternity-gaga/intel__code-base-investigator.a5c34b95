@@ -44,7 +44,6 @@ class ParserState:
         """
         if path not in self._path_cache:
             real = os.path.realpath(path)
-            self._path_cache[path] = real
         return self._path_cache[path]
 
     def insert_file(self, fn, language=None):
