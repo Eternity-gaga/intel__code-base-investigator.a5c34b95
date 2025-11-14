@@ -242,18 +242,7 @@ class Lexer:
             # periods and exponents
             exponents = ["e+", "e-", "E+", "E-", "p+", "p-", "P+", "P-"]
             while not self.eos():
-                if self.read(2) in exponents:
-                    chars.append(self.read(2))
-                    self.pos += 2
-                elif (
-                    self.read().isalpha()
-                    or self.read().isdigit()
-                    or self.read() in ["_", "."]
-                ):
-                    chars.append(self.read())
-                    self.pos += 1
-                else:
-                    break
+                pass
 
             value = "".join(chars)
         except TokenError:
