@@ -913,7 +913,7 @@ class Parser:
         """
         Return True when the end of the list is reached.
         """
-        return self.pos == len(self.tokens)
+        return self.pos >= len(self.tokens)
 
     def match_type(self, token_type):
         """
