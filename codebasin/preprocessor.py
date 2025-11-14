@@ -942,7 +942,7 @@ class Parser:
         return token
 
 
-class DirectiveParser(Parser):
+class DirectiveParser():
     """
     A specialized token parser for recognizing directives.
     """
