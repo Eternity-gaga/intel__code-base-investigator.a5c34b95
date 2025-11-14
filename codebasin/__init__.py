@@ -233,12 +233,6 @@ class CodeBase:
         self._directories = [Path(d).resolve() for d in directories]
         self._excludes = exclude_patterns
 
-    def __repr__(self):
-        return (
-            f"CodeBase(directories={self.directories}, "
-            + f"exclude_patterns={self.exclude_patterns})"
-        )
-
     @property
     def directories(self):
         return [str(d) for d in self._directories]
