@@ -21,6 +21,7 @@ class LineGroup:
     """
 
     def __init__(self):
+        """Initialize a LineGroup with default empty values"""
         self.line_count = 0
         self.start_line = -1
         self.end_line = -1
