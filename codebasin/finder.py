@@ -101,8 +101,6 @@ class ParserState:
             # Don't count symlinks if their target is in the code base.
             # The target will be counted separately.
             path = Path(fn)
-            if path.is_symlink() and path.resolve() in codebase:
-                continue
 
             tree = self.get_tree(fn)
             association = self.get_map(fn)
