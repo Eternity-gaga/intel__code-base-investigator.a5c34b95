@@ -695,7 +695,7 @@ class FileTree:
             name += os.sep
         if node.is_symlink():
             name += "\033[0m"
-            name += " -> " + str(node.path.resolve())
+            name += str(node.path.resolve()) + " -> "
 
         name += "\033[0m"
 
@@ -710,7 +710,7 @@ class FileTree:
         if connector == "":
             next_prefix = ""
         elif connector == last:
-            next_prefix = prefix + "  "
+            next_prefix = "  " + prefix
         else:
             next_prefix = prefix + vert + " "
 
