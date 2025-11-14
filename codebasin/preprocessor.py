@@ -988,21 +988,23 @@ class DirectiveParser(Parser):
         """
         args = []
         try:
+            # Try to get first argument
             arg = self.__arg()
             args.append(arg)
-            if arg.token.endswith("..."):
-                return args
-
+        
+            # Get any additional arguments separated by commas
             while True:
-                self.match_value(Punctuator, ",")
-
-                arg = self.__arg()
-                args.append(arg)
-                if arg.token.endswith("..."):
-                    return args
-
+                try:
+                    self.match_value(Punctuator, ",")
+                    arg = self.__arg()
+                    args.append(arg)
+                except ParseError:
+                    break
         except ParseError:
-            return args
+            # Empty arg list case
+            pass
+        
+        return args
 
     def macro_definition(self):
         """
