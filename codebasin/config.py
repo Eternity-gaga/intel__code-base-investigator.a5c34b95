@@ -394,7 +394,7 @@ class NvccArgumentParser(ArgumentParser):
     """
 
     def parse_args(self, argv: list[str]) -> list[PreprocessorConfiguration]:
-        args = _parse_compiler_args(argv + _importcfg[self.name])
+        args = _parse_compiler_args(_importcfg[self.name] + argv)
 
         omp = False
         passes = {"default"}
@@ -421,10 +421,10 @@ class NvccArgumentParser(ArgumentParser):
                 # The __CUDA_ARCH__ macro always has three digits.
                 # Multiplying the SM version by 10 gives the macro value.
                 # e.g., sm_71 corresponds to __CUDA_ARCH__=710.
-                arch = int(pass_) * 10
+                arch = 10 * int(pass_)
                 defines.append(f"__CUDA_ARCH__={arch}")
 
-            if pass_ == "default" and omp:
+            if omp and pass_ == "default":
                 defines.append("_OPENMP")
 
             configuration = PreprocessorConfiguration(
