@@ -1446,7 +1446,6 @@ class MacroFunction(Macro):
     """
 
     def __init__(self, name, args, replacement):
-        self.args = [x.token for x in args]
         self.has_strcat = False
         if len(self.args) > 0:
             self.variadic = self.args[-1].endswith("...")
