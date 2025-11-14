@@ -168,73 +168,44 @@ class FileParser:
         Parse the file that this parser points at, build a SourceTree
         representing this file, and return it.
         """
+        source = get_file_source(self._filename)
+        if source is None:
+            return None
 
-        filename = self._filename
-        out_tree = preprocessor.SourceTree(filename)
-        file_source = get_file_source(filename, language)
-        if not file_source:
-            raise RuntimeError(
-                f"{filename} doesn't appear "
-                + "to be a language this tool can process",
-            )
-        with open(filename, errors="replace") as source_file:
-            groups = {
-                "code": LineGroup(),
-                "directive": LineGroup(),
-                "file": LineGroup(),
-            }
+        out_tree = preprocessor.SourceTree(self._filename)
+        groups = {
+            "file": LineGroup(),
+            "code": LineGroup(),
+            "directive": LineGroup(),
+        }
 
-            groups["file"].start_line = 1
+        lexer = preprocessor.Lexer(source)
+        tokens = lexer.tokenize()
 
-            source = file_source(source_file)
-            try:
-                while True:
-                    logical_line = next(source)
-                    phys_int = logical_line.phys_interval()
-                    # Only follow continuation for directives
-                    if logical_line.category == "CPP_DIRECTIVE":
-                        # Add this into the directive lines, even if it
-                        # might not be a directive we count
-
-                        groups["directive"].add_line(
-                            phys_int,
-                            logical_line.local_sloc,
-                            logical_line.flushed_line,
-                            lines=logical_line.lines,
-                        )
-
-                        FileParser.handle_directive(
-                            out_tree,
-                            groups,
-                            logical_line.flushed_line,
-                        )
-
-                        # FallBack is that this line is a simple code line.
-                    else:
-                        if summarize_only:
-                            groups["code"].add_line(
-                                phys_int,
-                                logical_line.local_sloc,
-                                lines=logical_line.lines,
-                            )
-                        else:
-                            groups["code"].add_line(
-                                phys_int,
-                                logical_line.local_sloc,
-                                logical_line.flushed_line,
-                                lines=logical_line.lines,
-                            )
-            except StopIteration as it:
-                _, physical_loc = it.value
-
-            if not groups["code"].empty():
+        for token in tokens:
+            if isinstance(token, preprocessor.LogicalLine):
+                if token.is_directive:
+                    self.handle_directive(out_tree, groups, token)
+                else:
+                    # Countable line of code
+                    groups["code"].add_line(
+                        token.phys,
+                        token.sloc_count,
+                        source=token.source,
+                        lines=token.lines,
+                    )
+            else:
+                # Physical line (comment or whitespace)
                 groups["code"].add_line(
-                    (groups["code"].start_line, physical_loc - 1),
+                    token.phys,
                     0,
+                    source=token.source,
+                    lines=token.lines,
                 )
-                self.insert_code_node(out_tree, groups["code"])
-                groups["file"].merge(groups["code"])
 
-            out_tree.root.num_lines = groups["file"].end_line
-            out_tree.root.total_sloc = groups["file"].line_count
-            return out_tree
+        # Insert any remaining code after last directive
+        if not groups["code"].empty():
+            self.insert_code_node(out_tree, groups["code"])
+            groups["file"].merge(groups["code"])
+
+        return out_tree
