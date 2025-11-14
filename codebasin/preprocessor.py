@@ -874,9 +874,11 @@ class ElseNode(DirectiveNode):
 
     @staticmethod
     def is_cont_node():
+        """Return True since this is a continuation node in a conditional block"""
         return True
 
     def evaluate_for_platform(self, **kwargs):
+        """Return True since the else block should be active when previous conditions were false"""
         return True
 
 
