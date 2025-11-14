@@ -687,10 +687,6 @@ class DirectiveNode(CodeNode):
         """
         out = []
         for token in self.tokens:
-            if not token:
-                continue
-            if token.prev_white:
-                out.append(" ")
             out.append(str(token))
         return ["".join(out)]
 
