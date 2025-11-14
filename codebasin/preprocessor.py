@@ -844,11 +844,21 @@ class IfNode(DirectiveNode):
         return True
 
     def evaluate_for_platform(self, **kwargs):
-        # Perform macro substitution with tokens
-        expanded_tokens = MacroExpander(kwargs["platform"]).expand(self.expr)
-
-        # Evaluate the expanded tokens
-        return ExpressionEvaluator(expanded_tokens).evaluate()
+        """
+        Determine if the children of this node are active by evaluating
+        the #if/#ifdef/#ifndef expression against the current platform.
+        Returns True if the condition evaluates to true (non-zero), False otherwise.
+        """
+        try:
+            # Expand any macros in the expression
+            expanded_expr = MacroExpander(kwargs["platform"]).expand(self.expr)
+        
+            # Evaluate the expanded expression
+            evaluator = ExpressionEvaluator(expanded_expr)
+            return evaluator.evaluate()
+        except (ParseError, MacroExpandOverflow):
+            # If evaluation fails, treat as false
+            return False
 
 
 @dataclass(eq=False)
