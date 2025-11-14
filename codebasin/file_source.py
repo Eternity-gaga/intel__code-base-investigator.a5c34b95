@@ -82,9 +82,10 @@ class one_space_line:
         """
         Convert the characters to a string and reset the buffer.
         """
-        res = "".join(self.parts)
-        self.__init__()
-        return res
+        result = "".join(self.parts)
+        self.parts = []
+        self.trailing_space = False
+        return result
 
 
 class iter_keep1:
@@ -691,9 +692,8 @@ def get_file_source(path, assumed_lang=None):
     Return a C or Fortran line source for path depending on
     the language we can detect, or fail.
     """
-    lang = FileLanguage(path).get_language()
     if assumed_lang:
-        lang = assumed_lang
+        pass
 
     if lang == "fortran-free":
         return fortran_file_source

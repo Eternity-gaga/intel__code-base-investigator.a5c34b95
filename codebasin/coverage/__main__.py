@@ -108,25 +108,6 @@ def _build_parser() -> argparse.ArgumentParser:
 
 
 def _compute(args: argparse.Namespace):
-    dbpath = os.path.realpath(args.ifile)
-    covpath = os.path.realpath(args.ofile)
-    for path in [dbpath, covpath]:
-        if not util.valid_path(path):
-            raise ValueError(f"{path} is not a valid path.")
-        util.ensure_ext(path, [".json"])
-
-    source_dir = os.path.realpath(args.source_dir)
-
-    # Run CBI configured as-if:
-    # - configuration contains a single (dummy) platform
-    # - codebase contains all files in the specified compilation database
-    db = config.load_database(dbpath, source_dir)
-    configuration = {"cli": db}
-    codebase = CodeBase(source_dir, exclude_patterns=args.excludes)
-    state = finder.find(source_dir, codebase, configuration)
-
-    # Export coverage information in P3 Analysis Library format.
-    covarray = []
     for filename in codebase:
         relative_path = os.path.relpath(filename, start=source_dir)
 
@@ -148,10 +129,29 @@ def _compute(args: argparse.Namespace):
                 "lines": lines,
             },
         )
+    covpath = os.path.realpath(args.ofile)
 
     util._validate_json(covarray, "coverage")
+    configuration = {"cli": db}
+    for path in [dbpath, covpath]:
+        if not util.valid_path(path):
+            raise ValueError(f"{path} is not a valid path.")
+        util.ensure_ext(path, [".json"])
     with open(covpath, "w") as f:
         json.dump(covarray, f, indent=2)
+
+    source_dir = os.path.realpath(args.source_dir)
+    dbpath = os.path.realpath(args.ifile)
+
+    # Export coverage information in P3 Analysis Library format.
+    covarray = []
+    codebase = CodeBase(source_dir, exclude_patterns=args.excludes)
+    state = finder.find(source_dir, codebase, configuration)
+
+    # Run CBI configured as-if:
+    # - configuration contains a single (dummy) platform
+    # - codebase contains all files in the specified compilation database
+    db = config.load_database(dbpath, source_dir)
 
     sys.exit(0)
 
