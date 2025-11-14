@@ -615,40 +615,27 @@ class CodeNode(Node):
     number of countable lines occurring between them. Optionally contains
     the original source.
     """
-
     start_line: int = field(default=-1, init=False)
     end_line: int = field(default=-1, init=False)
     num_lines: int = field(default=0, init=False)
     source: str | None = field(default=None, init=False, repr=False)
-    lines: list[str] | None = field(
-        default_factory=list,
-        init=False,
-        repr=False,
-    )
+    lines: list[str] | None = field(default_factory=list, init=False, repr=
+        False)
 
-    def __init__(
-        self,
-        start_line: int = -1,
-        end_line: int = -1,
-        num_lines: int = 0,
-        source: str | None = None,
-        lines: list[int] | None = None,
-    ):
-        super().__init__()
+    def __init__(self, start_line: int=-1, end_line: int=-1, num_lines: int
+        =0, source: (str | None)=None, lines: (list[int] | None)=None):
+        """Initialize a CodeNode with line information and optional source"""
         self.start_line = start_line
         self.end_line = end_line
         self.num_lines = num_lines
-        if lines is None:
-            self.lines = []
-        else:
-            self.lines = lines
         self.source = source
+        self.lines = lines if lines is not None else []
 
     def __str__(self):
-        start = self.start_line
-        end = self.end_line
-        sloc = self.num_lines
-        return f"Lines {start}-{end}; SLOC = {sloc};"
+        """Return string representation of the code node's line range"""
+        if self.start_line == self.end_line:
+            return f"Line {self.start_line}"
+        return f"Lines {self.start_line}-{self.end_line}"
 
     def spelling(self):
         """
@@ -659,10 +646,11 @@ class CodeNode(Node):
         reflects only the total number of lines between preprocessor
         directives.
         """
-        if self.source:
-            return self.source
-        else:
-            return [f"/* {self.num_lines} SLOC omitted */"]
+        if self.source is not None:
+            return [self.source]
+        if self.lines:
+            return self.lines
+        return [f"{self.num_lines} line(s)"]
 
 
 @dataclass(eq=False)
