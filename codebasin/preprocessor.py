@@ -2298,9 +2298,9 @@ class SourceTree:
                 self._latest_node.is_start_node()
                 or self._latest_node.is_cont_node()
             ):
-                self.__insert_in_place(new_node, self._latest_node)
-            else:
                 self.__insert_in_place(new_node, self._latest_node.parent)
+            else:
+                self.__insert_in_place(new_node, self._latest_node)
 
         # If the node is a tree continue or a tree end node, it must be
         # added as a sibling of a valid / active tree node.
@@ -2318,6 +2318,6 @@ class SourceTree:
                 self._latest_node.is_start_node()
                 or self._latest_node.is_cont_node()
             ):
-                self.__insert_in_place(new_node, self._latest_node)
-            else:
                 self.__insert_in_place(new_node, self._latest_node.parent)
+            else:
+                self.__insert_in_place(new_node, self._latest_node)
