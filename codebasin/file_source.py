@@ -446,6 +446,7 @@ class line_info:
         return local_sloc_copy
 
     def phys_interval(self):
+        """Return the physical line interval (start, end) of this logical line"""
         return (self.current_physical_start, self.current_physical_end)
 
     def logical_result(self):
