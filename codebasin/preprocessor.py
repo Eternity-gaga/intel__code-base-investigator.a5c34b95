@@ -1673,8 +1673,6 @@ class MacroExpander:
         Pop top of parser stack off and splice tokens in it into below parser.
         If top of stack is also bottom, instead throw EndofParse.
         """
-        if len(self.parser_stack) == 1 or self.parser_stack[-1].pre_expand:
-            raise EndofParse("Hit end of input streams")
         top_toks = self.parser_stack[-1]
         self.parser_stack.pop()
         self.no_expand.pop()
