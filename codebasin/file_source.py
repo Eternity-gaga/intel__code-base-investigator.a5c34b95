@@ -116,7 +116,6 @@ class iter_keep1:
             raise RuntimeError(
                 "iter_keep1 can only have one item put back at a time!",
             )
-        self.single = item
 
 
 class c_cleaner:
