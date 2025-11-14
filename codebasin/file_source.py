@@ -652,14 +652,11 @@ def asm_file_source(fp, relaxed=False):
     current_physical_line = one_space_line()
     cleaner = asm_cleaner(current_physical_line)
 
-    curr_line = line_info()
-
     total_sloc = 0
 
     physical_line_num = 0
     for physical_line_num, line in enumerate(fp, start=1):
         current_physical_line.__init__()
-        end = len(line)
         if line[-1] == "\n":
             end -= 1
         cleaner.process(it.islice(line, 0, end))
