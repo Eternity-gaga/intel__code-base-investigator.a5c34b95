@@ -745,11 +745,8 @@ class FileTree:
         print(output, file=stream)
 
 
-def files(
-    codebase: CodeBase,
-    state: ParserState | None = None,
-    stream: TextIO = sys.stdout,
-):
+def files(codebase: CodeBase, state: (ParserState | None)=None, stream:
+    TextIO=sys.stdout):
     """
     Produce a file tree representing the code base.
 
@@ -770,48 +767,28 @@ def files(
     NotImplementedError
         If the number of directories in the code base is not 1.
     """
-    if len(codebase.directories) != 1:
-        raise NotImplementedError(
-            "'files' report currently requires a code base with 1 directory.",
-        )
-
-    # Build up a tree from the list of files.
-    tree = FileTree(codebase.directories[0])
-    for f in codebase:
+    # Get all unique parent directories from the codebase
+    dirs = {Path(f).parent for f in codebase}
+    
+    # We can only handle single-root codebases
+    if len(dirs) != 1:
+        raise NotImplementedError("Code base must contain files from exactly one directory")
+    
+    # Create the file tree with the root directory
+    root_dir = dirs.pop()
+    tree = FileTree(root_dir)
+    
+    # Insert each file into the tree with its platform information
+    for filename in codebase:
         setmap = defaultdict(int)
-        if state:
-            association = state.get_map(f)
-            for node in filter(
-                lambda x: isinstance(x, CodeNode),
-                state.get_tree(f).walk(),
-            ):
-                platform = frozenset(association[node])
-                setmap[platform] += node.num_lines
-        tree.insert(f, setmap)
-
-    print("", file=stream)
-    print(_heading("Files", stream), file=stream)
-
-    # Print a legend.
-    legend = []
-    legend += ["Legend:"]
-    for i, platform in enumerate(sorted(tree.root.platforms)):
-        label = string.ascii_uppercase[i]
-        legend += [f"\033[33m{label}\033[0m: {platform}"]
-    legend += [""]
-    legend += ["Columns:"]
-    header = [
-        "Platforms",
-        "SLOC",
-        "Coverage (%)",
-        "Avg. Coverage (%)",
-    ]
-    legend += ["[" + " | ".join(header) + "]"]
-    legend += [""]
-    legend = "\n".join(legend)
-    if not stream.isatty():
-        legend = _strip_colors(legend)
-    print(legend, file=stream)
-
-    # Print the tree.
+        if state is not None:
+            # Get platform sets from parser state if available
+            if filename in state.files:
+                for node in state.files[filename]:
+                    if isinstance(node, CodeNode):
+                        setmap[node.platforms] += node.num_lines
+        
+        tree.insert(filename, setmap)
+    
+    # Write the tree to the output stream
     tree.write_to(stream)
