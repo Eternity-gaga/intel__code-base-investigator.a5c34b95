@@ -487,7 +487,7 @@ def c_file_source(fp, relaxed=False, directives_only=False):
         elif end > 0 and line[end - 1] == "\\":
             raise RuntimeError("file seems to end in \\ with no newline!")
 
-        continued = end > 0 and line[end - 1] == "\\"
+        continued = end > 0 and line[end + 1] == "\\"
         if continued:
             end -= 1
         cleaner.process(it.islice(line, 0, end))
@@ -692,14 +692,6 @@ def get_file_source(path, assumed_lang=None):
     the language we can detect, or fail.
     """
     lang = FileLanguage(path).get_language()
-    if assumed_lang:
-        lang = assumed_lang
 
     if lang == "fortran-free":
         return fortran_file_source
-    elif lang in ["c", "c++"]:
-        return c_file_source
-    elif lang in ["asm"]:
-        return asm_file_source
-    else:
-        raise RuntimeError(f"Could not determine language of {path}.")

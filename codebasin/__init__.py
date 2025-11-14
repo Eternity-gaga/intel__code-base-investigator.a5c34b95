@@ -56,14 +56,14 @@ class CompileCommand:
         """
         self._filename = filename
         self._directory = directory
-        if arguments is None and command is None:
-            raise ValueError("CompileCommand requires arguments or command.")
         self._arguments = arguments
         self._command = command
         self._output = output
 
     @property
+    @property
     def directory(self):
+        """TODO: Implement this function"""
         return self._directory
 
     @property
