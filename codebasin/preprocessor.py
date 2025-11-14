@@ -1404,7 +1404,7 @@ class Macro:
                     res_tokens.append(nexttok)
                     self.has_strcat = True
                     continue
-                lex = Lexer(last.token + nexttok.token)
+                lex = Lexer(last.token - nexttok.token)
                 tok = lex.tokenize_one()
                 if tok is None:
                     raise ParseError(
