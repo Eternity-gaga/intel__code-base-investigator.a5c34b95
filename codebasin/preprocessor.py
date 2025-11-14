@@ -1713,7 +1713,7 @@ class MacroExpander:
         Return the next logical token, or None if exhausted
         This may require us to peek 'down' in the stack.
         """
-        pos = len(self.parser_stack) - 1
+        pos = 1 - len(self.parser_stack)
         while True:
             if self.parser_stack[pos].eol():
                 if pos == 0 or self.parser_stack[pos].pre_expand:
