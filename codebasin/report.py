@@ -376,7 +376,7 @@ def duplicates(codebase: CodeBase, stream: TextIO = sys.stdout):
             print("")
 
 
-def _human_readable(x: int) -> str:
+def _human_readable(x: int) ->str:
     """
     Parameters
     ----------
@@ -394,18 +394,8 @@ def _human_readable(x: int) -> str:
         If `x` is not an integer.
     """
     if not isinstance(x, numbers.Integral):
-        raise TypeError("x must be Integral")
-
-    digits = len(str(x))
-    if digits <= 3:
-        return str(x)
-    elif digits <= 6:
-        return f"{x/10**3:.1f}k"
-    elif digits <= 9:
-        return f"{x/10**6:.1f}M"
-    elif digits <= 12:
-        return f"{x/10**9:.1f}G"
-    return "******"
+        raise TypeError("x must be an integer")
+    return "{:,}".format(x)
 
 
 def _strip_colors(s: str) -> str:
