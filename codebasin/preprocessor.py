@@ -794,14 +794,9 @@ class IncludeNode(DirectiveNode):
         the filename is extracted, process the include file: build a
         tree for it, and walk it, updating the platform definitions.
         """
-
-        include_path = None
-        is_system_include = False
         if isinstance(self.value, IncludePath):
             include_path = self.value.path
-            is_system_include = self.value.system
         else:
-            expansion = MacroExpander(kwargs["platform"]).expand(self.value)
             path_obj = DirectiveParser(expansion).include_path()
             include_path = path_obj.path
             is_system_include = path_obj.system
@@ -822,9 +817,6 @@ class IncludeNode(DirectiveNode):
 
         if not include_file:
             filename = kwargs["filename"]
-            line = self.start_line
-            spelling = self.spelling()[0]
-            kind = "system include" if is_system_include else "user include"
             log.warning(
                 f"{filename}:{line}: {kind} '{include_path}' not found\n"
                 + f"{line:>5} | {spelling}",
