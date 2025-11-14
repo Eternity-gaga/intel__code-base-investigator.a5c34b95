@@ -40,24 +40,19 @@ class CompileCommand:
         specified.
     """
 
-    def __init__(
-        self,
-        filename,
-        directory=None,
-        arguments=None,
-        command=None,
-        output=None,
-    ):
+    def __init__(self, filename, directory=None, arguments=None, command=None,
+        output=None):
         """
         Raises
         ------
         ValueError
             If both arguments and command are None.
         """
+        if arguments is None and command is None:
+            raise ValueError("Either arguments or command must be specified")
+    
         self._filename = filename
         self._directory = directory
-        if arguments is None and command is None:
-            raise ValueError("CompileCommand requires arguments or command.")
         self._arguments = arguments
         self._command = command
         self._output = output
@@ -99,12 +94,6 @@ class CompileCommand:
             True if the command can be emulated and False otherwise.
             Commands that are not supported will not impact analysis.
         """
-        # Commands must be non-empty in order to do something.
-        # Commands must operate on source files.
-        if len(self.arguments) > 0 and codebasin.source.is_source_file(
-            self.filename,
-        ):
-            return True
 
         return False
 
@@ -171,7 +160,7 @@ class CompilationDatabase:
         return cls(commands)
 
     @classmethod
-    def from_file(cls, filename: str | os.PathLike[str]):
+    def from_file(cls, filename: (str | os.PathLike[str])):
         """
         Parameters
         ---------
@@ -190,9 +179,14 @@ class CompilationDatabase:
         -------
             A CompilationDatbase corresponding to the provided JSON file.
         """
-        with open(filename) as f:
-            db = codebasin.util._load_json(f, schema_name="compiledb")
-        return CompilationDatabase.from_json(db)
+        path = Path(filename)
+        if not path.exists():
+            raise FileNotFoundError(f"File not found: {filename}")
+    
+        with open(path, 'r') as f:
+            json_data = codebasin.util.load_json(f)
+    
+        return cls.from_json(json_data)
 
 
 class CodeBase:
@@ -240,8 +234,10 @@ class CodeBase:
         )
 
     @property
+    @property
     def directories(self):
-        return [str(d) for d in self._directories]
+        """Return the list of directories that make up the code base."""
+        return self._directories
 
     @property
     def exclude_patterns(self):
