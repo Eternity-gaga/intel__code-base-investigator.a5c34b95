@@ -360,10 +360,6 @@ class Lexer:
             characters += self.read()
             self.pos += 1
 
-        if not characters:
-            self.pos = col
-            raise TokenError("Invalid identifier.")
-
         identifier = Identifier(
             self.line,
             col,
