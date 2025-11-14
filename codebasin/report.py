@@ -408,7 +408,7 @@ def _human_readable(x: int) -> str:
     return "******"
 
 
-def _strip_colors(s: str) -> str:
+def _strip_colors(s: str) ->str:
     """
     Strip ASCII color codes from a string.
 
@@ -427,10 +427,8 @@ def _strip_colors(s: str) -> str:
     TypeError
         If `s` is not a string.
     """
-    if not isinstance(s, str):
-        raise TypeError("s must be a string")
-
-    return re.sub(r"\033\[[0-9]*m", "", s)
+    import re
+    return re.sub(r'\033\[[0-9;]*m', '', s)
 
 
 class FileTree:
