@@ -166,8 +166,7 @@ class CompilationDatabase:
         CompilationDatabase
             A CompilationDatabase corresponding to the provided JSON.
         """
-        codebasin.util._validate_json(instance, "compiledb")
-        commands = [CompileCommand.from_json(c) for c in instance]
+        commands = [CompileCommand.from_json(cmd) for cmd in instance]
         return cls(commands)
 
     @classmethod
