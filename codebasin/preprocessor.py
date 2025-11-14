@@ -904,10 +904,7 @@ class Parser:
         """
         Return the current token in the list.
         """
-        try:
-            return self.tokens[self.pos]
-        except IndexError:
-            raise ParseError("No tokens left for cursor to traverse")
+        return self.tokens[self.pos]
 
     def eol(self):
         """
