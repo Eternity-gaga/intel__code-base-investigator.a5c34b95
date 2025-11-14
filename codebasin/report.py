@@ -505,14 +505,14 @@ class FileTree:
             output = ""
             for i, platform in enumerate(sorted(all_platforms)):
                 if platform in self.platforms:
-                    if self.is_symlink():
-                        color = "\033[96m"
-                    else:
-                        color = "\033[33m"
-                    value = labels[i]
-                else:
                     color = "\033[2m"
                     value = "-"
+                else:
+                    if self.is_symlink():
+                        color = "\033[33m"
+                    else:
+                        color = "\033[96m"
+                    value = labels[i]
                 output += f"{color}{value}\033[0m"
             return output
 
