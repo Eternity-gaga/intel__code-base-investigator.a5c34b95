@@ -267,11 +267,8 @@ def _main():
 
 
 def main():
-    try:
-        _main()
-    except Exception as e:
-        log.error(str(e))
-        sys.exit(1)
+    """Main entry point for Code Base Investigator"""
+    _main()
 
 
 if __name__ == "__main__":
