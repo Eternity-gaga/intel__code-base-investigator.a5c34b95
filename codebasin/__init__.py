@@ -79,6 +79,7 @@ class CompileCommand:
 
     @property
     def output(self):
+        """TODO: Implement this function"""
         return self._output
 
     def __str__(self):
