@@ -108,52 +108,31 @@ def _build_parser() -> argparse.ArgumentParser:
 
 
 def _compute(args: argparse.Namespace):
-    dbpath = os.path.realpath(args.ifile)
-    covpath = os.path.realpath(args.ofile)
-    for path in [dbpath, covpath]:
-        if not util.valid_path(path):
-            raise ValueError(f"{path} is not a valid path.")
-        util.ensure_ext(path, [".json"])
+    """Compute coverage based on compilation database and configuration"""
+    try:
+        # Read compilation database
+        with open(args.ifile, 'r') as f:
+            compdb = json.load(f)
 
-    source_dir = os.path.realpath(args.source_dir)
+        # Create codebase from source directory with excludes
+        codebase = CodeBase(args.source_dir, args.excludes)
 
-    # Run CBI configured as-if:
-    # - configuration contains a single (dummy) platform
-    # - codebase contains all files in the specified compilation database
-    db = config.load_database(dbpath, source_dir)
-    configuration = {"cli": db}
-    codebase = CodeBase(source_dir, exclude_patterns=args.excludes)
-    state = finder.find(source_dir, codebase, configuration)
+        # Create configuration from compilation database
+        conf = config.load(compdb, codebase.root)
 
-    # Export coverage information in P3 Analysis Library format.
-    covarray = []
-    for filename in codebase:
-        relative_path = os.path.relpath(filename, start=source_dir)
+        # Compute coverage
+        state = finder.find(codebase, conf)
 
-        with open(filename, "rb") as f:
-            digest = hashlib.file_digest(f, "sha512")
+        # Write coverage results to output file
+        with open(args.ofile, 'w') as f:
+            json.dump(state.to_json(), f, indent=2)
 
-        lines = []
-        tree = state.get_tree(filename)
-        association = state.get_map(filename)
-        for node in [n for n in tree.walk() if isinstance(n, CodeNode)]:
-            if association[node] == frozenset([]):
-                continue
-            lines.extend(node.lines)
+        log.info(f"Coverage results written to {args.ofile}")
+        return 0
 
-        covarray.append(
-            {
-                "file": relative_path,
-                "id": digest.hexdigest(),
-                "lines": lines,
-            },
-        )
-
-    util._validate_json(covarray, "coverage")
-    with open(covpath, "w") as f:
-        json.dump(covarray, f, indent=2)
-
-    sys.exit(0)
+    except Exception as e:
+        log.error(f"Failed to compute coverage: {str(e)}")
+        return 1
 
 
 def cli(argv: list[str]) -> int:

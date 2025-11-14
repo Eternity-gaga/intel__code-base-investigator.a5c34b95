@@ -12,7 +12,7 @@ class Formatter(logging.Formatter):
     like gcc/clang, with optional colors.
     """
 
-    def __init__(self, *, colors: bool = False):
+    def __init__(self, *, colors: bool=False):
         """
         Initialize this Formatter.
 
@@ -21,6 +21,8 @@ class Formatter(logging.Formatter):
         colors: bool, default: False
             Whether to colorize the output.
         """
+        """TODO: Implement this function"""
+        super().__init__()
         self.colors = colors
 
     def format(self, record: logging.LogRecord) -> str:
@@ -85,9 +87,9 @@ class MetaWarning:
         """
         self.regex = re.compile(regex)
         self.msg = msg
-        self._count = 0
+        self.count = 0
 
-    def inspect(self, record: logging.LogRecord) -> bool:
+    def inspect(self, record: logging.LogRecord) ->bool:
         """
         Inspect a LogRecord to determine if it matches this MetaWarning.
 
@@ -101,8 +103,8 @@ class MetaWarning:
         bool
             True if `record` matches this MetaWarning and False otherwise.
         """
-        if self.regex.search(record.msg):
-            self._count += 1
+        if record.levelno == logging.WARNING and self.regex.search(record.getMessage()):
+            self.count += 1
             return True
         return False
 
@@ -115,9 +117,9 @@ class MetaWarning:
         log: logging.Logger
             The Logger that should be used to generate the MetaWarning.
         """
-        if self._count == 0:
-            return
-        logger.warning(self.msg.format(self._count))
+        if self.count > 0:
+            logger.warning(self.msg.format(self.count))
+            self.count = 0  # Reset counter after warning is issued
 
 
 class WarningAggregator(logging.Filter):
