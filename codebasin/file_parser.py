@@ -193,6 +193,20 @@ class FileParser:
                     phys_int = logical_line.phys_interval()
                     # Only follow continuation for directives
                     if logical_line.category == "CPP_DIRECTIVE":
+                        if summarize_only:
+                            groups["code"].add_line(
+                                phys_int,
+                                logical_line.local_sloc,
+                                lines=logical_line.lines,
+                            )
+                        else:
+                            groups["code"].add_line(
+                                phys_int,
+                                logical_line.local_sloc,
+                                logical_line.flushed_line,
+                                lines=logical_line.lines,
+                            )
+                    else:
                         # Add this into the directive lines, even if it
                         # might not be a directive we count
 
@@ -210,20 +224,6 @@ class FileParser:
                         )
 
                         # FallBack is that this line is a simple code line.
-                    else:
-                        if summarize_only:
-                            groups["code"].add_line(
-                                phys_int,
-                                logical_line.local_sloc,
-                                lines=logical_line.lines,
-                            )
-                        else:
-                            groups["code"].add_line(
-                                phys_int,
-                                logical_line.local_sloc,
-                                logical_line.flushed_line,
-                                lines=logical_line.lines,
-                            )
             except StopIteration as it:
                 _, physical_loc = it.value
 
