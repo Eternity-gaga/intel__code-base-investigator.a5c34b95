@@ -234,10 +234,9 @@ class CodeBase:
         self._excludes = exclude_patterns
 
     def __repr__(self):
-        return (
-            f"CodeBase(directories={self.directories}, "
-            + f"exclude_patterns={self.exclude_patterns})"
-        )
+        """Return the official string representation of the CodeBase object."""
+        dirs = [str(d) for d in self._directories]
+        return f"CodeBase({', '.join(map(repr, dirs))}, exclude_patterns={self._excludes!r})"
 
     @property
     def directories(self):
