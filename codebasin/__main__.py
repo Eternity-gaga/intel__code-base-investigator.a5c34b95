@@ -190,9 +190,6 @@ def _main():
             if not os.path.splitext(path)[1] == ".toml":
                 raise RuntimeError(f"Analysis file {path} must end in .toml.")
 
-        with open(path, "rb") as f:
-            analysis_toml = util._load_toml(f, "analysis")
-
         if "codebase" in analysis_toml:
             if "exclude" in analysis_toml["codebase"]:
                 args.excludes += analysis_toml["codebase"]["exclude"]
