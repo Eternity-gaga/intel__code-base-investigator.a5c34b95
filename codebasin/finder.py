@@ -84,7 +84,6 @@ class ParserState:
         """
         Return the NodeAssociationMap associated with a filename
         """
-        fn = self._get_realpath(fn)
         if fn not in self.maps:
             return None
         return self.maps[fn]
