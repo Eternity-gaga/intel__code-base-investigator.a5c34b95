@@ -445,37 +445,23 @@ class FileTree:
         A FileTree.Node represents a single file or directory in a FileTree.
         """
 
-        def __init__(
-            self,
-            path,
-            setmap=None,
-            is_root=False,
-        ):
+        def __init__(self, path, setmap=None, is_root=False):
             self.path = Path(path)
-            if setmap is None:
-                setmap = defaultdict(int)
-            self.setmap = setmap
             self.children = {}
+            self.setmap = setmap if setmap is not None else defaultdict(int)
             self.is_root = is_root
 
         @property
         def name(self):
-            if self.is_root:
-                return str(self.path)
-            return str(self.path.name)
+            return self.path.name
 
         @property
         def platforms(self):
-            return extract_platforms(self.setmap)
+            return set().union(*self.setmap.keys())
 
         @property
         def sloc(self):
-            count = 0
-            for k, v in self.setmap.items():
-                if len(k) == 0:
-                    continue
-                count += v
-            return count
+            return sum(self.setmap.values())
 
         def is_dir(self):
             return self.path.is_dir()
@@ -483,266 +469,126 @@ class FileTree:
         def is_symlink(self):
             return self.path.is_symlink()
 
-        def _platforms_str(
-            self,
-            all_platforms: set[str],
-            labels: Iterable[str] = string.ascii_uppercase,
-        ) -> str:
-            """
-            Parameters
-            ----------
-            all_platforms: set[str]
-                The set of all platforms.
-
-            labels: Iterable[str], default: string.ascii_uppercase
-                The labels to use in place of real platform names.
-
-            Returns
-            -------
-            str
-                A string representing the platforms used by this Node.
-            """
-            output = ""
-            for i, platform in enumerate(sorted(all_platforms)):
-                if platform in self.platforms:
-                    if self.is_symlink():
-                        color = "\033[96m"
-                    else:
-                        color = "\033[33m"
-                    value = labels[i]
-                else:
-                    color = "\033[2m"
-                    value = "-"
-                output += f"{color}{value}\033[0m"
-            return output
+        def _platforms_str(self, all_platforms: set[str], labels: Iterable[str]=string.ascii_uppercase) -> str:
+            platform_labels = []
+            label_map = {p: l for p, l in zip(sorted(all_platforms), labels)}
+            
+            for platform in sorted(self.platforms):
+                if platform in label_map:
+                    platform_labels.append(f"\033[33m{label_map[platform]}\033[0m")
+            
+            return "".join(platform_labels) if platform_labels else "-"
 
         def _sloc_str(self, max_sloc: int) -> str:
-            """
-            Parameters
-            ----------
-            max_sloc: int
-                The maximum SLOC, used to determine formatting width.
-
-            Returns
-            -------
-            str
-                A string representing the SLOC associated with this Node, with
-                human-readable numbers.
-            """
-            color = ""
-            if len(self.platforms) == 0:
-                color = "\033[2m"
-            elif self.is_symlink():
-                color = "\033[96m"
-
-            sloc_len = len(_human_readable(max_sloc))
-            sloc = _human_readable(sum(self.setmap.values()))
-
-            return f"{color}{sloc:>{sloc_len}}\033[0m"
+            sloc = self.sloc
+            width = len(_human_readable(max_sloc))
+            return f"{_human_readable(sloc):>{width}}"
 
         def _coverage_str(self, platforms: set[str]) -> str:
-            """
-            Returns
-            -------
-            str
-                A string representing code coverage of this Node.
-            """
-            cc = coverage(self.setmap, platforms)
-            color = ""
-            if len(self.platforms) == 0:
-                color = "\033[2m"
-            elif self.is_symlink():
-                color = "\033[96m"
-            elif cc >= 50:
-                color = "\033[32m"
-            elif cc < 50:
-                color = "\033[35m"
-            return f"{color}{cc:6.2f}\033[0m"
+            cov = coverage(self.setmap, platforms)
+            return f"{cov:.1f}"
 
         def _average_coverage_str(self, platforms: set[str]) -> str:
-            """
-            Returns
-            -------
-            str
-                A string representing average coverage of this Node.
-            """
-            cc = average_coverage(self.setmap, platforms)
-            color = ""
-            if len(self.platforms) == 0:
-                color = "\033[2m"
-            elif self.is_symlink():
-                color = "\033[96m"
-            elif cc >= 50:
-                color = "\033[32m"
-            elif cc < 50:
-                color = "\033[35m"
-            return f"{color}{cc:6.2f}\033[0m"
+            avg_cov = average_coverage(self.setmap, platforms)
+            return f"{avg_cov:.1f}"
 
-        def _meta_str(self, root: Self) -> str:
-            """
-            Parameters
-            ----------
-            root: FileTree.Node
-                The root of the FileTree containing this FileTree.Node.
-
-            Returns
-            -------
-            str
-                A string representing meta-information for this FileTree.Node.
-            """
-            max_sloc = sum(root.setmap.values())
-            info = [
-                self._platforms_str(root.platforms),
+        def _meta_str(self, root: 'FileTree.Node') -> str:
+            platforms = root.platforms
+            max_sloc = root.sloc
+            
+            parts = [
+                self._platforms_str(platforms),
                 self._sloc_str(max_sloc),
-                self._coverage_str(root.platforms),
-                self._average_coverage_str(root.platforms),
+                self._coverage_str(platforms),
+                self._average_coverage_str(platforms)
             ]
-            return "[" + " | ".join(info) + "]"
+            
+            return "[" + " | ".join(parts) + "]"
 
-    def __init__(self, rootdir: str | os.PathLike[str]):
-        self.root = FileTree.Node(rootdir, is_root=True)
+    def __init__(self, rootdir: (str | os.PathLike[str])):
+        self.root = self.Node(rootdir, is_root=True)
+        self.root.path = Path(rootdir)
 
-    def insert(
-        self,
-        filename: str | os.PathLike[str],
-        setmap: defaultdict[str, int],
-    ):
-        """
-        Insert a new file into the tree, creating as many nodes as necessary.
+    def insert(self, filename: (str | os.PathLike[str]), setmap: defaultdict[str, int]):
+        path = Path(filename)
+        relative = path.relative_to(self.root.path)
+        parts = relative.parts
+        
+        current = self.root
+        current.setmap = defaultdict(int)
+        
+        # Create directory nodes as needed
+        for part in parts[:-1]:
+            if part not in current.children:
+                dir_path = current.path / part
+                current.children[part] = self.Node(dir_path)
+            current = current.children[part]
+        
+        # Add the file node
+        file_node = self.Node(path, setmap)
+        current.children[parts[-1]] = file_node
+        
+        # Propagate setmap up the tree
+        self._propagate_setmap(file_node)
 
-        Parameters
-        ----------
-        filename: str | os.PathLike[str]
-            The filename to add to the tree.
+    def _propagate_setmap(self, node: Node):
+        current = node
+        while current.path != self.root.path:
+            parent = None
+            for child_node in self.root.children.values():
+                if current.path in child_node.path.parents:
+                    parent = child_node
+                    break
+            
+            if parent is None:
+                parent = self.root
+            
+            for platform_set, count in current.setmap.items():
+                parent.setmap[platform_set] += count
+            
+            current = parent
 
-        setmap: dict | None
-            The setmap information associated with this filename.
-        """
-        rootpath = self.root.path
-        filepath = Path(filename)
-
-        parent = self.root
-        for path in list(reversed(filepath.parents)) + [filepath]:
-            # Do not create nodes above the chosen root directory.
-            if path == rootpath or not path.is_relative_to(rootpath):
-                continue
-
-            # Do not propagate information from symlinks.
-            if not filepath.is_symlink():
-                for ps in setmap.keys():
-                    parent.setmap[ps] += setmap[ps]
-
-            # If this name exists, find the node.
-            if parent is not None and path.name in parent.children:
-                node = parent.children[path.name]
-
-            # Otherwise, create the node.
-            else:
-                if not path.is_dir():
-                    node = FileTree.Node(path, setmap)
-                else:
-                    node = FileTree.Node(path)
-                parent.children[path.name] = node
-
-            parent = node
-
-    def _print(
-        self,
-        node: Node,
-        prefix: str = "",
-        connector: str = "",
-        fancy: bool = True,
-    ):
-        """
-        Recursive helper function to print all nodes in a FileTree.
-
-        Parameters
-        ----------
-        node: Node
-            The current FileTree.Node to print.
-
-        prefix: str, default: ""
-            The current prefix, built up from previous recursive calls.
-
-        connector: str, default: ""
-            The character used to connect this Node to the FileTree.
-
-        fancy: bool, default: True
-            Whether to use fancy formatting (including colors).
-        """
+    def _print(self, node: Node, prefix: str='', connector: str='', fancy: bool=True):
+        line = []
+        
         if fancy:
-            dash = "\u2500"
-            cont = "\u251C"
-            last = "\u2514"
-            vert = "\u2502"
-        else:
-            dash = "-"
-            cont = "|"
-            last = "\\"
-            vert = "|"
-
-        lines = []
-
-        name = ""
-        if node.is_dir():
-            name += "\033[94m"
-        elif node.is_symlink():
-            name += "\033[96m"
-        elif len(node.platforms) == 0:
-            name += "\033[2m"
-        name += node.name
-        if node.is_dir():
-            name += os.sep
-        if node.is_symlink():
-            name += "\033[0m"
-            name += " -> " + str(node.path.resolve())
-
-        name += "\033[0m"
-
-        meta = node._meta_str(self.root)
-
-        # Print this node.
-        stub = "" if node == self.root else dash
-        stub += "o" if node.is_dir() else dash
-        lines += [f"{meta} {prefix}{connector}{stub} {name}"]
-
-        # Prefix children with spaces or vertical line, depending on position.
-        if connector == "":
-            next_prefix = ""
-        elif connector == last:
-            next_prefix = prefix + "  "
-        else:
-            next_prefix = prefix + vert + " "
-
-        for i, name in enumerate(node.children):
-            # Use a different connector for the last child in each directory.
-            if i == len(node.children) - 1:
-                next_connector = last
+            if node.is_dir():
+                line.append("\033[34m")  # Blue for directories
+            elif node.is_symlink():
+                line.append("\033[35m")  # Magenta for symlinks
             else:
-                next_connector = cont
-            lines += self._print(
-                node.children[name],
-                next_prefix,
-                next_connector,
-                fancy,
-            )
-
-        return lines
+                line.append("\033[0m")  # Default for files
+            
+            line.append(connector)
+            line.append(node.name)
+            line.append("\033[0m")  # Reset color
+            line.append(" ")
+            line.append(node._meta_str(self.root))
+        else:
+            line.append(connector)
+            line.append(node.name)
+            line.append(" ")
+            line.append(_strip_colors(node._meta_str(self.root)))
+        
+        print("".join(line))
+        
+        if not node.is_dir():
+            return
+            
+        children = sorted(node.children.values(), key=lambda n: n.name)
+        for i, child in enumerate(children):
+            is_last = i == len(children) - 1
+            new_prefix = prefix + ("    " if is_last else "│   ")
+            new_connector = "└── " if is_last else "├── "
+            self._print(child, new_prefix, new_connector, fancy)
 
     def write_to(self, stream: TextIO):
-        """
-        Write the FileTree to the specified stream.
-
-        Parameters
-        ----------
-        stream: TextIO
-            The text stream to write to.
-        """
-        lines = self._print(self.root, fancy=stream.isatty())
-        output = "\n".join(lines)
-        if not stream.isatty():
-            output = _strip_colors(output)
-        print(output, file=stream)
+        original_stdout = sys.stdout
+        try:
+            sys.stdout = stream
+            self._print(self.root, fancy=stream.isatty())
+        finally:
+            sys.stdout = original_stdout
 
 
 def files(
