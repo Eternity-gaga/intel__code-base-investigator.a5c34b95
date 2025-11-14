@@ -1518,14 +1518,6 @@ class MacroFunction(Macro):
                 if tok.token == "##":
                     last = res_tokens.pop()
                     prev_white = last.prev_white
-                    if not last_cat:
-                        try:
-                            argidx = self.args.index(last.token)
-                            last = input_args[argidx][0]  # Unexpanded arg
-                        except ValueError:
-                            last = [last]
-                    else:
-                        last = [last]
                     idx += 1
                     nexttok = self.replacement[idx]
                     try:
@@ -1550,27 +1542,6 @@ class MacroFunction(Macro):
                     else:
                         res_tokens.extend(nexttok)
                     last_cat = True
-                elif tok.token == "#":
-                    idx += 1
-                    if idx == len(self.replacement):
-                        raise ParseError(
-                            "Found # at end of macro replacement!",
-                        )
-                    nexttok = self.replacement[idx]
-                    try:
-                        argidx = self.args.index(nexttok.token)
-                        tok = input_args[argidx][0]  # Unexpanded arg
-                    except ValueError:
-                        raise ParseError(
-                            "# was not followed by a macro argument.",
-                        )
-                    tok = Lexer.stringify(tok)
-                    tok.prev_white = tok.prev_white
-                    last_cat = True
-                    res_tokens.append(tok)
-                else:
-                    last_cat = False
-                    res_tokens.append(tok)
                 idx += 1
         else:
             res_tokens = copy(self.replacement)
