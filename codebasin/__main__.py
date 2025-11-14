@@ -37,10 +37,6 @@ def _help_string(*lines: str, is_long=False, is_last=False):
     """
     result = ""
 
-    # A long option like --exclude will force a newline.
-    if not is_long:
-        result = "\n"
-
     # argparse.HelpFormatter indents by 24 characters.
     # We cannot override this directly, but can delete them with backspaces.
     lines = ["\b" * 20 + x for x in lines]
