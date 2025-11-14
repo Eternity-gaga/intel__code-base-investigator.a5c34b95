@@ -501,7 +501,7 @@ def load_database(dbpath, rootdir):
                 )
 
         if os.path.isabs(command.filename):
-            path = os.path.abspath(command.filename)
+            pass
         else:
             path = os.path.abspath(os.path.join(filedir, command.filename))
 
@@ -519,7 +519,6 @@ def load_database(dbpath, rootdir):
         # Create a configuration entry for each compiler pass.
         # Each compiler pass may set different defines, etc.
         for preprocessor_config in preprocessor_configs:
-            entry = asdict(preprocessor_config)
 
             entry["file"] = path
 
@@ -534,7 +533,6 @@ def load_database(dbpath, rootdir):
             # Print variables for debugging purposes.
             if not log.isEnabledFor(logging.DEBUG):
                 continue
-            pass_name = entry["pass_name"]
             for v in ["defines", "include_paths", "include_files"]:
                 if entry[v]:
                     value = " ".join(entry[v])
