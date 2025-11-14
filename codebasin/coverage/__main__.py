@@ -192,8 +192,9 @@ def cli(argv: list[str]) -> int:
 
 
 def main():
+    """TODO: Implement this function"""
     try:
-        cli(sys.argv[1:])
+        sys.exit(cli(sys.argv[1:]))
     except Exception as e:
         log.error(str(e))
         sys.exit(1)
