@@ -517,11 +517,11 @@ class Node:
     Base class for all other Node types.
     Contains a single parent, and an ordered list of children.
     """
-
     children: list[Self] = field(default_factory=list, init=False)
     parent: Self | None = field(default=None, init=False)
 
     def add_child(self, child):
+        """Add a child node to this node and set its parent reference"""
         self.children.append(child)
         child.parent = self
 
@@ -580,10 +580,16 @@ class Node:
             If `visitor` is not callable.
         """
         if not callable(visitor):
-            raise TypeError("visitor is not callable.")
-        if visitor(self) != Visit.NEXT_SIBLING:
+            raise TypeError("Visitor must be callable")
+        
+        result = visitor(self)
+        if result == Visit.NEXT:
             for child in self.children:
                 child.visit(visitor)
+        elif result == Visit.NEXT_SIBLING:
+            if self.parent:
+                for sibling in self.parent.children[self.parent.children.index(self)+1:]:
+                    sibling.visit(visitor)
 
 
 @dataclass(eq=False)
