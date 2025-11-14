@@ -580,10 +580,14 @@ class Node:
             If `visitor` is not callable.
         """
         if not callable(visitor):
-            raise TypeError("visitor is not callable.")
-        if visitor(self) != Visit.NEXT_SIBLING:
-            for child in self.children:
-                child.visit(visitor)
+            raise TypeError("visitor must be callable")
+    
+        result = visitor(self)
+        if result == Visit.NEXT_SIBLING:
+            return
+        
+        for child in self.children:
+            child.visit(visitor)
 
 
 @dataclass(eq=False)
