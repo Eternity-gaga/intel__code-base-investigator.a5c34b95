@@ -1462,15 +1462,6 @@ class MacroFunction(Macro):
         self.arg_needs_expansion = [False for x in self.args]
         super().__init__(name, replacement)
 
-    def which_arg(self, tok):
-        """
-        Returns index token occupies in this Macro's list. -1 if not found.
-        """
-        try:
-            return self.args.index(tok)
-        except ValueError:
-            return -1
-
     def __repr__(self):
         return _representation_string(
             self,
