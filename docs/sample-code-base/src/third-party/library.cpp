@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: 0BSD
 #include <cstdio>
 
-void bar()
-{
-    printf("Running third-party library code.\n");
+void bar() {
+    printf("Hello from bar!\n");
 }
