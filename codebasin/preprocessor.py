@@ -1422,9 +1422,6 @@ class Macro:
             res_tokens.append(tok)
         self.replacement = res_tokens
 
-    def __repr__(self):
-        return _representation_string(self)
-
     def spelling(self):
         """
         Return (a list containing) a string with a lexable representation of
