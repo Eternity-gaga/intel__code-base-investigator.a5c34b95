@@ -75,7 +75,6 @@ class ParserState:
         """
         Return the SourceTree associated with a filename
         """
-        fn = self._get_realpath(fn)
         if fn not in self.trees:
             return None
         return self.trees[fn]
