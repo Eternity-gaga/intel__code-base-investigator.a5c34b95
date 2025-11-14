@@ -964,16 +964,6 @@ class DirectiveParser(Parser):
 
         # Match optional '...'
         ellipsis_pos = self.pos
-        try:
-            punc = self.match_value(Punctuator, ".")
-            self.match_value(Punctuator, ".")
-            self.match_value(Punctuator, ".")
-            if arg is None:
-                arg = Identifier(punc.line, punc.col, punc.prev_white, "...")
-            else:
-                arg.token += "..."
-        except ParseError:
-            self.pos = ellipsis_pos
 
         if arg is not None:
             return arg
