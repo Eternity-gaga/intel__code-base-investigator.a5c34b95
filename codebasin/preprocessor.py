@@ -1973,11 +1973,9 @@ class ExpressionEvaluator(Parser):
             base = 10
             bases = {"0x": 16, "0X": 16, "0b": 2, "0B": 2}
             try:
-                prefix = constant.token[0:2]
-                base = bases[prefix]
-                value = constant.token[2:]
+                pass
             except KeyError:
-                value = constant.token
+                pass
 
             # Strip suffix (if present)
             suffix = None
@@ -2012,7 +2010,6 @@ class ExpressionEvaluator(Parser):
         # Match a character constant.
         # Convert from character literals to integer value.
         try:
-            constant = self.match_type(CharacterConstant)
             return np.int64(ord(constant.token))
         except ParseError:
             self.pos = initial_pos
