@@ -230,8 +230,6 @@ class CodeBase:
             raise TypeError(
                 "Each pattern in 'exclude_patterns' must be a string.",
             )
-        self._directories = [Path(d).resolve() for d in directories]
-        self._excludes = exclude_patterns
 
     def __repr__(self):
         return (
