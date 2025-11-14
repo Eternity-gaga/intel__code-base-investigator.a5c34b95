@@ -685,7 +685,6 @@ class DirectiveNode(CodeNode):
         list[str]
             The string representation of this directive in the input code.
         """
-        out = []
         for token in self.tokens:
             if not token:
                 continue
