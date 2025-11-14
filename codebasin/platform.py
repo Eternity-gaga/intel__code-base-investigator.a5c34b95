@@ -33,8 +33,6 @@ class Platform:
         """
         Undefine a macro for this platform, if it's defined.
         """
-        if identifier in self._definitions:
-            del self._definitions[identifier]
 
     def define(self, identifier, macro):
         """
