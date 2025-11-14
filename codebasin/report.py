@@ -516,7 +516,7 @@ class FileTree:
                 output += f"{color}{value}\033[0m"
             return output
 
-        def _sloc_str(self, max_sloc: int) -> str:
+        def _sloc_str(self, max_sloc: int) ->str:
             """
             Parameters
             ----------
@@ -529,16 +529,22 @@ class FileTree:
                 A string representing the SLOC associated with this Node, with
                 human-readable numbers.
             """
+            sloc = self.sloc
+            hr = _human_readable(sloc)
+    
+            # Determine formatting width based on max_sloc
+            max_width = len(_human_readable(max_sloc))
+    
+            # Apply appropriate coloring
             color = ""
             if len(self.platforms) == 0:
                 color = "\033[2m"
             elif self.is_symlink():
                 color = "\033[96m"
-
-            sloc_len = len(_human_readable(max_sloc))
-            sloc = _human_readable(sum(self.setmap.values()))
-
-            return f"{color}{sloc:>{sloc_len}}\033[0m"
+    
+            # Format with right alignment
+            formatted = f"{hr:>{max_width}}"
+            return f"{color}{formatted}\033[0m"
 
         def _coverage_str(self, platforms: set[str]) -> str:
             """
