@@ -166,7 +166,7 @@ def divergence(setmap):
     return d / float(npairs)
 
 
-def summary(setmap: defaultdict[str, int], stream: TextIO = sys.stdout):
+def summary(setmap: defaultdict[str, int], stream: TextIO=sys.stdout):
     """
     Produce a summary report for the platform set, including
     a breakdown of SLOC per platform subset, code divergence, etc.
@@ -180,35 +180,38 @@ def summary(setmap: defaultdict[str, int], stream: TextIO = sys.stdout):
         The stream to write the report to.
     """
     lines = ["", _heading("Summary", stream)]
-
-    total = sum(setmap.values())
-    data = []
-    total_count = 0
-    for pset in sorted(setmap.keys(), key=len):
-        name = "{" + ", ".join(sorted(pset)) + "}"
-        count = setmap[pset]
-        percent = (float(setmap[pset]) / float(total)) * 100
-        data += [[name, str(count), f"{percent:.2f}"]]
-        total_count += setmap[pset]
-
-    lines += [
-        tabulate(
-            data,
-            headers=["Platform Set", "LOC", "% LOC"],
-            tablefmt="simple_grid",
-            floatfmt=".2f",
-            stralign="right",
-        ),
-    ]
-
-    cd = divergence(setmap)
-    cc = coverage(setmap)
-    ac = average_coverage(setmap)
-    lines += [f"Code Divergence: {cd:.2f}"]
-    lines += [f"Coverage (%): {cc:.2f}"]
-    lines += [f"Avg. Coverage (%): {ac:.2f}"]
-    lines += [f"Total SLOC: {total_count}"]
-
+    
+    # Calculate total SLOC
+    total_sloc = sum(setmap.values())
+    lines.append(f"Total SLOC: {total_sloc}")
+    
+    # Get all platforms
+    platforms = extract_platforms(setmap)
+    if platforms:
+        lines.append(f"Platforms: {', '.join(sorted(platforms))}")
+    
+    # Calculate and show coverage metrics
+    cov = coverage(setmap)
+    avg_cov = average_coverage(setmap)
+    lines.append(f"Code Coverage: {cov:.2f}%")
+    lines.append(f"Average Platform Coverage: {avg_cov:.2f}%")
+    
+    # Calculate and show divergence
+    div = divergence(setmap)
+    lines.append(f"Code Divergence: {div:.2f}")
+    
+    # Show SLOC breakdown by platform subset
+    lines.append("\nSLOC by Platform Subset:")
+    table_data = []
+    for subset, count in sorted(setmap.items(), key=lambda x: (-len(x[0]), x[0])):
+        if subset:
+            subset_str = ", ".join(sorted(subset))
+        else:
+            subset_str = "(none)"
+        table_data.append([subset_str, count])
+    
+    lines.append(tabulate(table_data, headers=["Platforms", "SLOC"], tablefmt="simple_grid"))
+    
     print("\n".join(lines), file=stream)
 
 
