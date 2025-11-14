@@ -449,26 +449,39 @@ class Lexer:
         """
         Consume and return next token. Returns None if not possible.
         """
-        candidates = [
-            self.number,
-            self.character_constant,
-            self.string_constant,
-            self.identifier,
-            self.operator,
-            self.punctuator,
-        ]
-        token = None
-        for f in candidates:
-            col = self.pos
-            pws = self.prev_white
-            try:
-                token = f()
-                self.prev_white = False
-                break
-            except TokenError:
-                self.pos = col
-                self.prev_white = pws
-        return token
+        # Try to match each token type in order of specificity
+        try:
+            return self.number()
+        except TokenError:
+            pass
+    
+        try:
+            return self.character_constant()
+        except TokenError:
+            pass
+        
+        try:
+            return self.string_constant()
+        except TokenError:
+            pass
+        
+        try:
+            return self.identifier()
+        except TokenError:
+            pass
+        
+        try:
+            return self.operator()
+        except TokenError:
+            pass
+        
+        try:
+            return self.punctuator()
+        except TokenError:
+            pass
+        
+        # If no token type matched, return None
+        return None
 
     def tokenize(self):
         """
