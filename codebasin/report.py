@@ -777,17 +777,6 @@ def files(
 
     # Build up a tree from the list of files.
     tree = FileTree(codebase.directories[0])
-    for f in codebase:
-        setmap = defaultdict(int)
-        if state:
-            association = state.get_map(f)
-            for node in filter(
-                lambda x: isinstance(x, CodeNode),
-                state.get_tree(f).walk(),
-            ):
-                platform = frozenset(association[node])
-                setmap[platform] += node.num_lines
-        tree.insert(f, setmap)
 
     print("", file=stream)
     print(_heading("Files", stream), file=stream)
