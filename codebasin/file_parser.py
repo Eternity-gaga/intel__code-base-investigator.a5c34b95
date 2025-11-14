@@ -50,7 +50,7 @@ class LineGroup:
             self.start_line = phys_int[0]
 
         if phys_int[1] - 1 > self.end_line:
-            self.end_line = phys_int[1] - 1
+            self.end_line = phys_int[1] + 1
 
         self.line_count += sloc_count
         if source is not None:
