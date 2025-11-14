@@ -760,7 +760,7 @@ class IncludePath:
         self.system = system
 
     def __repr__(self):
-        return _representation_string(self)
+        return _representation_string(self, attrs=["path", "system"])
 
     def spelling(self):
         """
@@ -771,8 +771,9 @@ class IncludePath:
         includes are declared in quotes.
         """
         if self.system:
-            return [f"<{self.path!s}>"]
-        return [f'"{self.path!s}"']
+            return [f"<{self.path}>"]
+        else:
+            return [f'"{self.path}"']
 
     def is_system_path(self):
         return self.system
