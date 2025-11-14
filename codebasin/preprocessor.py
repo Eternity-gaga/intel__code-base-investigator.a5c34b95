@@ -1380,47 +1380,48 @@ class Macro:
         """
         Preprocess macroexpansion of ## where it doesn't abut arguments.
         """
-        res_tokens = []
-        idx = 0
-
-        while idx < len(self.replacement):
-            tok = self.replacement[idx]
-            if tok.token == "##":
-                last = res_tokens.pop()
-                arg_idx = self.which_arg(last.token)
-                if arg_idx != -1:
-                    idx += 1
-                    res_tokens.append(last)
-                    res_tokens.append(tok)
-                    self.has_strcat = True
-                    continue
-                idx += 1
-                nexttok = self.replacement[idx]
-                arg_idx = self.which_arg(nexttok.token)
-                if arg_idx != -1:
-                    idx += 1
-                    res_tokens.append(last)
-                    res_tokens.append(tok)
-                    res_tokens.append(nexttok)
-                    self.has_strcat = True
-                    continue
-                lex = Lexer(last.token + nexttok.token)
-                tok = lex.tokenize_one()
-                if tok is None:
-                    raise ParseError(
-                        f"Invalid concatenation: {lex.string}",
-                    )
-                tok.prev_white = last.prev_white
-            elif tok.token == "#":
-                if isinstance(self, MacroFunction):
-                    self.has_strcat = True
-            elif isinstance(tok, Identifier):
-                arg_idx = self.which_arg(tok.token)
-                if arg_idx != -1:
-                    self.arg_needs_expansion[arg_idx] = True
-            idx += 1
-            res_tokens.append(tok)
-        self.replacement = res_tokens
+        if not hasattr(self, 'args'):
+            # This is a simple macro without arguments, so no argument checking needed
+            i = 0
+            while i < len(self.replacement) - 2:
+                left = self.replacement[i]
+                op = self.replacement[i+1]
+                right = self.replacement[i+2]
+            
+                if isinstance(op, Operator) and op.token == "##":
+                    # Concatenate the tokens
+                    new_token = left.token + right.token
+                    new_tok = Identifier(left.line, left.col, left.prev_white, new_token)
+                
+                    # Replace the three tokens with the new one
+                    self.replacement[i:i+3] = [new_tok]
+                    # Don't increment i since we want to check the new token against next one
+                else:
+                    i += 1
+        else:
+            # This is a macro function with arguments, need to check if tokens are arguments
+            i = 0
+            while i < len(self.replacement) - 2:
+                left = self.replacement[i]
+                op = self.replacement[i+1]
+                right = self.replacement[i+2]
+            
+                if isinstance(op, Operator) and op.token == "##":
+                    left_is_arg = hasattr(left, 'token') and left.token in self.args
+                    right_is_arg = hasattr(right, 'token') and right.token in self.args
+                
+                    if not left_is_arg and not right_is_arg:
+                        # Neither token is an argument, so we can concatenate
+                        new_token = left.token + right.token
+                        new_tok = Identifier(left.line, left.col, left.prev_white, new_token)
+                    
+                        # Replace the three tokens with the new one
+                        self.replacement[i:i+3] = [new_tok]
+                        # Don't increment i since we want to check the new token against next one
+                    else:
+                        i += 1
+                else:
+                    i += 1
 
     def __repr__(self):
         return _representation_string(self)
