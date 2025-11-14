@@ -281,13 +281,11 @@ class Lexer:
                 self.pos += 2
             elif self.read().isprintable():
                 value = self.read()
-                self.pos += 1
             else:
                 raise TokenError("Expected character.")
 
             self.match("'")
         except TokenError:
-            self.pos = col
             raise TokenError("Invalid character constant.")
 
         constant = CharacterConstant(self.line, col, self.prev_white, value)
