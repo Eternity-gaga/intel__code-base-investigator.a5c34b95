@@ -643,20 +643,13 @@ class asm_cleaner:
 
 
 def asm_file_source(fp, relaxed=False):
-    """
-    Process file fp in terms of logical (sloc) and physical lines of ASM code.
-    Yield blocks of logical lines of code with physical extents.
-    Return total lines at exit.
-    Does not understand NASM-style %if directives
-    """
-    current_physical_line = one_space_line()
-    cleaner = asm_cleaner(current_physical_line)
-
-    curr_line = line_info()
-
-    total_sloc = 0
 
     physical_line_num = 0
+
+    total_sloc += curr_line.physical_reset()
+
+    return (total_sloc, total_physical_lines)
+    cleaner = asm_cleaner(current_physical_line)
     for physical_line_num, line in enumerate(fp, start=1):
         current_physical_line.__init__()
         end = len(line)
@@ -675,15 +668,22 @@ def asm_file_source(fp, relaxed=False):
 
         total_sloc += curr_line.physical_reset()
 
-    total_physical_lines = physical_line_num
-
-    curr_line.physical_update(physical_line_num + 1)
+    total_sloc = 0
+    current_physical_line = one_space_line()
     if curr_line.category != "BLANK":
         yield curr_line
 
-    total_sloc += curr_line.physical_reset()
+    total_physical_lines = physical_line_num
 
-    return (total_sloc, total_physical_lines)
+    curr_line.physical_update(physical_line_num + 1)
+
+    curr_line = line_info()
+    """
+    Process file fp in terms of logical (sloc) and physical lines of ASM code.
+    Yield blocks of logical lines of code with physical extents.
+    Return total lines at exit.
+    Does not understand NASM-style %if directives
+    """
 
 
 def get_file_source(path, assumed_lang=None):
