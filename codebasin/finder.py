@@ -35,7 +35,7 @@ class ParserState:
         self.summarize_only = summarize_only
         self._path_cache = {}
 
-    def _get_realpath(self, path: str) -> str:
+    def _get_realpath(self, path: str) ->str:
         """
         Returns
         -------
@@ -43,8 +43,7 @@ class ParserState:
             Equivalent to os.path.realpath(path).
         """
         if path not in self._path_cache:
-            real = os.path.realpath(path)
-            self._path_cache[path] = real
+            self._path_cache[path] = os.path.realpath(path)
         return self._path_cache[path]
 
     def insert_file(self, fn, language=None):
