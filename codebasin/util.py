@@ -47,7 +47,6 @@ def ensure_ext(path: os.PathLike[str], extensions: Iterable[str]):
     ValueError
         If `path` does not have one of the specified extensions.
     """
-    path = Path(path)
     if isinstance(extensions, str):
         extensions = [extensions]
     if not all(isinstance(ext, str) for ext in extensions):
