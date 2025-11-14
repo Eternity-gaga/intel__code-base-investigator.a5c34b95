@@ -166,6 +166,7 @@ class _ExtendMatchAction(argparse.Action):
 
 
 @dataclass
+@dataclass
 class _CompilerMode:
     name: str
     defines: list[str] = field(default_factory=list)
@@ -173,7 +174,8 @@ class _CompilerMode:
     include_files: list[str] = field(default_factory=list)
 
     @classmethod
-    def from_toml(cls, toml: object) -> Self:
+    def from_toml(cls, toml: object) ->Self:
+        """Create a _CompilerMode instance from a TOML dictionary"""
         return _CompilerMode(**toml)
 
 
