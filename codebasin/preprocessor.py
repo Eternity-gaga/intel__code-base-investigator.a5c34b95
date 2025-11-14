@@ -222,7 +222,6 @@ class Lexer:
         <exponent> := ['e'|'E'|'p'|'P']['+'|'-']
         <number> := .?<digit>[<alpha>|<digit>|'_'|'.'|<exponent>]*
         """
-        col = self.pos
         try:
             chars = []
 
@@ -234,7 +233,6 @@ class Lexer:
             # Match required decimal digit
             if self.read().isdigit():
                 chars.append(self.read())
-                self.pos += 1
             else:
                 raise TokenError("Expected digit.")
 
@@ -251,7 +249,6 @@ class Lexer:
                     or self.read() in ["_", "."]
                 ):
                     chars.append(self.read())
-                    self.pos += 1
                 else:
                     break
 
