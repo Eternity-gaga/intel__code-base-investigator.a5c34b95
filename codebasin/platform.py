@@ -15,94 +15,52 @@ class Platform:
     """
 
     def __init__(self, name, _root_dir):
-        self._definitions = {}
-        self._skip_includes = []
-        self._include_paths = []
-        self._root_dir = _root_dir
         self.name = name
-        self.found_incl = {}
+        self._root_dir = _root_dir
+        self._include_paths = []
+        self._definitions = {}
+        self._includes_to_skip = set()
 
     def add_include_path(self, path):
-        """
-        Insert a new path into the list of include paths for this
-        platform.
-        """
-        self._include_paths.append(path)
+        if path not in self._include_paths:
+            self._include_paths.append(path)
 
     def undefine(self, identifier):
-        """
-        Undefine a macro for this platform, if it's defined.
-        """
         if identifier in self._definitions:
             del self._definitions[identifier]
 
     def define(self, identifier, macro):
-        """
-        Define a new macro for this platform, only if it's not already
-        defined.
-        """
         if identifier not in self._definitions:
             self._definitions[identifier] = macro
 
     def add_include_to_skip(self, fn):
-        """
-        Define a new macro for this platform, only if it's not already
-        defined.
-        """
-        if fn not in self._skip_includes:
-            self._skip_includes.append(fn)
+        self._includes_to_skip.add(fn)
 
     def process_include(self, fn):
-        """
-        Return a boolean stating if this include file should be
-        processed or skipped.
-        """
-        return fn not in self._skip_includes
+        return fn not in self._includes_to_skip
 
     def is_defined(self, identifier):
-        """
-        Return a boolean stating if the macro named by 'identifier' is
-        defined.
-        """
-        if identifier in self._definitions:
-            return "1"
-        return "0"
+        return identifier in self._definitions
 
     def get_macro(self, identifier):
-        """
-        Return either a macro definition (if it's defined), or None.
-        """
-        if identifier in self._definitions:
-            return self._definitions[identifier]
-        return None
+        return self._definitions.get(identifier, None)
 
     def find_include_file(self, filename, this_path, is_system_include=False):
-        """
-        Determine and return the full path to an include file, named
-        'filename' using the include paths for this platform.
-
-        System includes do not include the rootdir, while local includes
-        do.
-        """
-        try:
-            return self.found_incl[filename]
-        except KeyError:
-            pass
-
-        include_file = None
-
-        local_paths = []
-        if not is_system_include:
-            local_paths += [this_path]
-
-        # Determine the path to the include file, if it exists
-        for path in local_paths + self._include_paths:
-            test_path = os.path.abspath(os.path.join(path, filename))
-            if os.path.isfile(test_path):
-                include_file = test_path
-                self.found_incl[filename] = include_file
-                return include_file
-
-        if include_file is None:
-            self.found_incl[filename] = None
-            return None
+        # Check in the current directory first
+        if os.path.exists(os.path.join(this_path, filename)):
+            return os.path.join(this_path, filename)
+        
+        # Check system includes (without root_dir)
+        if is_system_include:
+            for path in self._include_paths:
+                full_path = os.path.join(path, filename)
+                if os.path.exists(full_path):
+                    return full_path
+        else:
+            # Check local includes (with root_dir)
+            for path in self._include_paths:
+                full_path = os.path.join(self._root_dir, path, filename)
+                if os.path.exists(full_path):
+                    return full_path
+        
+        return None
