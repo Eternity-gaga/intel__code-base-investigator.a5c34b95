@@ -2256,6 +2256,7 @@ class SourceTree:
         self.root.visit(visitor)
 
     def associate_file(self, filename):
+        """Associate a new filename with this source tree by updating the root FileNode"""
         self.root.filename = filename
 
     def walk_to_tree_insertion_point(self):
