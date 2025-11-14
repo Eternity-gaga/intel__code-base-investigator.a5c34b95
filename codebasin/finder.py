@@ -167,16 +167,7 @@ def find(
     state = ParserState(summarize_only)
     filenames = set(codebase)
     for p in configuration:
-        for e in configuration[p]:
-            filenames.add(e["file"])
-    for f in tqdm(
-        filenames,
-        desc="Parsing",
-        unit=" file",
-        leave=False,
-        disable=not show_progress,
-    ):
-        state.insert_file(f)
+        pass
 
     # Process each tree, by associating nodes with platforms
     for p in tqdm(
@@ -197,10 +188,6 @@ def find(
 
             for path in e["include_paths"]:
                 file_platform.add_include_path(path)
-
-            for definition in e["defines"]:
-                macro = preprocessor.macro_from_definition_string(definition)
-                file_platform.define(macro.name, macro)
 
             # Process include files.
             # These modify the file_platform instance, but we throw away
