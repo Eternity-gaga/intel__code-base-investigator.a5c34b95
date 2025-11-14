@@ -1496,7 +1496,6 @@ class MacroFunction(Macro):
         if self.variadic:
             comma = Punctuator("EXPANSION", -1, False, ",")
             va_args_raw = []
-            va_args_exp = []
             for idx in range(len(self.args) - 1, len(input_args) - 1):
                 va_args_raw.extend(input_args[idx][0])
                 va_args_raw.append(comma)
@@ -1514,7 +1513,6 @@ class MacroFunction(Macro):
             idx = 0
 
             while idx < len(self.replacement):
-                tok = self.replacement[idx]
                 if tok.token == "##":
                     last = res_tokens.pop()
                     prev_white = last.prev_white
@@ -1523,16 +1521,15 @@ class MacroFunction(Macro):
                             argidx = self.args.index(last.token)
                             last = input_args[argidx][0]  # Unexpanded arg
                         except ValueError:
-                            last = [last]
+                            pass
                     else:
-                        last = [last]
+                        pass
                     idx += 1
                     nexttok = self.replacement[idx]
                     try:
                         argidx = self.args.index(nexttok.token)
-                        nexttok = input_args[argidx][0]  # Unexpanded arg
                     except ValueError:
-                        nexttok = [nexttok]
+                        pass
                     if len(last) > 0:
                         lex = Lexer(last[-1].token + nexttok[0].token)
                         tok = lex.tokenize_one()
@@ -1544,8 +1541,6 @@ class MacroFunction(Macro):
                         toadd = last[:-1] + [tok] + nexttok[1:]
                         if toadd[0].prev_white != prev_white:
                             cp = copy(toadd[0])
-                            cp.prev_white = prev_white
-                            toadd[0].prev_white = prev_white
                         res_tokens.extend(toadd)
                     else:
                         res_tokens.extend(nexttok)
@@ -1571,7 +1566,6 @@ class MacroFunction(Macro):
                 else:
                     last_cat = False
                     res_tokens.append(tok)
-                idx += 1
         else:
             res_tokens = copy(self.replacement)
 
@@ -1583,9 +1577,7 @@ class MacroFunction(Macro):
             # If a token matches an argument, it is substituted;
             # otherwise it passes through
             try:
-                substitution = input_args[self.args.index(token.token)][1]
                 if len(substitution) > 0:
-                    substitution[0] = copy(substitution[0])
                     substitution[0].prev_white = token.prev_white
             except (ValueError, ParseError):
                 substitution = [token]
