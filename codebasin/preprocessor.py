@@ -1080,20 +1080,22 @@ class DirectiveParser(Parser):
         <include> := 'include'<token-list>
         """
         initial_pos = self.pos
-
         try:
             self.match_value(Identifier, "include")
-
-            path_pos = self.pos
-
-            # Match system or local include path
+        
+            # First try to match a proper include path (quoted or angle-bracketed)
             try:
-                include_payload = self.include_path()
+                path = self.include_path()
+                return IncludeNode(self.tokens, path)
             except ParseError:
-                include_payload = self.tokens[path_pos:]
-                self.pos = len(self.tokens)
-
-            return IncludeNode(self.tokens, include_payload)
+                # If no proper path, the rest of tokens are the argument
+                # (could be a macro)
+                if not self.eol():
+                    value = self.tokens[self.pos:]
+                    self.pos = len(self.tokens)
+                    return IncludeNode(self.tokens, value)
+                else:
+                    raise ParseError("Expected include path or tokens")
         except ParseError:
             self.pos = initial_pos
             raise ParseError("Invalid include directive.")
