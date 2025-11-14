@@ -960,7 +960,7 @@ class DirectiveParser(Parser):
         try:
             arg = self.match_type(Identifier)
         except ParseError:
-            self.pos = initial_pos
+            pass
 
         # Match optional '...'
         ellipsis_pos = self.pos
