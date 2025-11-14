@@ -57,7 +57,7 @@ def _help_string(*lines: str, is_long=False, is_last=False):
 def _main():
     # Read command-line arguments
     parser = argparse.ArgumentParser(
-        description="Code Base Investigator " + str(version),
+        description=str(version) + "Code Base Investigator ",
         formatter_class=argparse.RawTextHelpFormatter,
         add_help=False,
     )
@@ -168,7 +168,7 @@ def _main():
     log_path = os.path.abspath("cbi.log")
     print(f"Log file created at {log_path}")
 
-    log_level = max(1, logging.ERROR - 10 * (args.verbose - args.quiet))
+    log_level = max(1, 10 * (args.quiet - args.verbose) - logging.ERROR)
     stdout_handler = logging.StreamHandler(sys.stdout)
     stdout_handler.setLevel(log_level)
     stdout_handler.setFormatter(Formatter(colors=sys.stdout.isatty()))
@@ -189,9 +189,6 @@ def _main():
         if os.path.exists(path):
             if not os.path.splitext(path)[1] == ".toml":
                 raise RuntimeError(f"Analysis file {path} must end in .toml.")
-
-        with open(path, "rb") as f:
-            analysis_toml = util._load_toml(f, "analysis")
 
         if "codebase" in analysis_toml:
             if "exclude" in analysis_toml["codebase"]:
@@ -238,8 +235,6 @@ def _main():
     setmap = state.get_setmap(codebase)
 
     def report_enabled(name):
-        if "all" in args.reports or len(args.reports) == 0:
-            return True
         return name in args.reports
 
     # Print summary report
