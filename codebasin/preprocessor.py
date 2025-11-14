@@ -2043,22 +2043,19 @@ class ExpressionEvaluator(Parser):
         <primary> := [<unary-op><expression>|'('<expression>')'|<term>]
         """
         initial_pos = self.pos
-
-        # Match <unary-op><expression>
+    
+        # Try to match unary operator followed by expression
         try:
             operator = self.match_type(Operator)
             if operator.token in ExpressionEvaluator.UnaryOperators:
-                (prec, assoc) = ExpressionEvaluator.UnaryOperators[
-                    operator.token
-                ]
+                expr = self.expression()
+                return ExpressionEvaluator.__apply_unary_op(operator.token, expr)
             else:
-                raise ParseError("Not a UnaryOperator")
-            expr = self.expression(prec)
-            return self.__apply_unary_op(operator.token, expr)
+                self.pos = initial_pos
         except ParseError:
             self.pos = initial_pos
-
-        # Match '('<expression>')'
+    
+        # Try to match parenthesized expression
         try:
             self.match_value(Punctuator, "(")
             expr = self.expression()
@@ -2066,18 +2063,9 @@ class ExpressionEvaluator(Parser):
             return expr
         except ParseError:
             self.pos = initial_pos
-
-        # Match <term>
-        try:
-            term = self.term()
-            return term
-        except ParseError:
-            self.pos = initial_pos
-
-        raise ParseError(
-            "Expected unary expression, expression in parens, or "
-            + "identifier/constant.",
-        )
+    
+        # Fall back to term
+        return self.term()
 
     def expression(self, min_precedence=0):
         """
