@@ -1282,13 +1282,6 @@ class DirectiveParser(Parser):
             raise ParseError("Invalid endif directive.")
 
     def parse(self):
-        """
-        Parse a preprocessor directive.
-        Return a DirectiveNode.
-
-        <directive> := '#'[<define>|<undef>|<include>|<ifdef>|<ifndef>|
-                           <if>|<elif>|<else>|<endif>]
-        """
         try:
             self.match_value(Operator, "#")
 
@@ -1320,6 +1313,13 @@ class DirectiveParser(Parser):
             return UnrecognizedDirectiveNode(self.tokens)
         except ParseError:
             raise ParseError("Not a directive.")
+        """
+        Parse a preprocessor directive.
+        Return a DirectiveNode.
+
+        <directive> := '#'[<define>|<undef>|<include>|<ifdef>|<ifndef>|
+                           <if>|<elif>|<else>|<endif>]
+        """
 
 
 def macro_from_definition_string(string):
