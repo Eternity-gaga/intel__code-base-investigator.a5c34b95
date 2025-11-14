@@ -711,8 +711,7 @@ class PragmaNode(DirectiveNode):
     expr: list[Token]
 
     def evaluate_for_platform(self, **kwargs):
-        if self.expr and str(self.expr[0]) == "once":
-            kwargs["platform"].add_include_to_skip(kwargs["filename"])
+        pass
 
 
 @dataclass(eq=False)
