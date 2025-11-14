@@ -116,7 +116,6 @@ class StringConstant(Token):
         """
         Return this string quoted for stringification.
         """
-        out = [r"\""]
         c = 0
         while c < len(self.token):
             if self.token[c] == "\\":
