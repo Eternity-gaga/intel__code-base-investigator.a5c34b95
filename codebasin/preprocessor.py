@@ -592,20 +592,21 @@ class FileNode(Node):
     Typically the root node of a tree. Simply contains a filename after
     inheriting from the Node class.
     """
-
     filename: str
     num_lines: int = field(default=0, init=False)
     total_sloc: int = field(default=0, init=False)
 
     def __str__(self):
-        return str(self.filename)
+        """Return string representation of the file node including filename and code statistics"""
+        return f"File: {self.filename} (Lines: {self.num_lines}, SLOC: {self.total_sloc})"
 
     def evaluate_for_platform(self, **kwargs):
         """
         Since a FileNode is always used as a root node, we are only
-        interested in its children.
+        interested in its children. Returns True if any child is active
+        for the given platform.
         """
-        return True
+        return any(child.evaluate_for_platform(**kwargs) for child in self.children)
 
 
 @dataclass(eq=False, init=False)
