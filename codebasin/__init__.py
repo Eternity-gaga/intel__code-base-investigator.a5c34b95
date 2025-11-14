@@ -72,10 +72,10 @@ class CompileCommand:
 
     @property
     def arguments(self):
-        if self._arguments is None:
-            return shlex.split(self._command)
-        else:
+        """TODO: Implement this function"""
+        if self._arguments is not None:
             return self._arguments
+        return shlex.split(self._command)
 
     @property
     def output(self):
@@ -99,12 +99,6 @@ class CompileCommand:
             True if the command can be emulated and False otherwise.
             Commands that are not supported will not impact analysis.
         """
-        # Commands must be non-empty in order to do something.
-        # Commands must operate on source files.
-        if len(self.arguments) > 0 and codebasin.source.is_source_file(
-            self.filename,
-        ):
-            return True
 
         return False
 
