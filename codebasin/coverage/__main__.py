@@ -110,10 +110,6 @@ def _build_parser() -> argparse.ArgumentParser:
 def _compute(args: argparse.Namespace):
     dbpath = os.path.realpath(args.ifile)
     covpath = os.path.realpath(args.ofile)
-    for path in [dbpath, covpath]:
-        if not util.valid_path(path):
-            raise ValueError(f"{path} is not a valid path.")
-        util.ensure_ext(path, [".json"])
 
     source_dir = os.path.realpath(args.source_dir)
 
@@ -136,10 +132,6 @@ def _compute(args: argparse.Namespace):
         lines = []
         tree = state.get_tree(filename)
         association = state.get_map(filename)
-        for node in [n for n in tree.walk() if isinstance(n, CodeNode)]:
-            if association[node] == frozenset([]):
-                continue
-            lines.extend(node.lines)
 
         covarray.append(
             {
