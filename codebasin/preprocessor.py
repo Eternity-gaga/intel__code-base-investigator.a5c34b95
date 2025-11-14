@@ -557,7 +557,7 @@ class Node:
         """
         return False
 
-    def walk(self) -> Iterable[Self]:
+    def walk(self) ->Iterable[Self]:
         """
         Returns
         -------
