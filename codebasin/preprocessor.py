@@ -332,7 +332,6 @@ class Lexer:
         """
         Return a tokenized string version of an input series of tokens.
         """
-        parts = ['"']
         for p in tokens:
             if p.prev_white:
                 parts.append(" ")
