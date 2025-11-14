@@ -23,8 +23,6 @@ def is_source_file(filename: str | os.PathLike) -> bool:
     TypeError
         If filename is not a string or Path.
     """
-    if not (isinstance(filename, str) or isinstance(filename, Path)):
-        raise TypeError("filename must be a string or Path")
 
     extension = Path(filename).suffix
     supported_extensions = [
