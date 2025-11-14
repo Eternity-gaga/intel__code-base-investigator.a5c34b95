@@ -413,10 +413,11 @@ class line_info:
         """
         self.current_logical_line.join(other_line)
 
-    def add_physical_lines(self, lines: list[int]) -> None:
+    def add_physical_lines(self, lines: list[int]) ->None:
         """
         Add the specified physical lines to this logical line.
         """
+        """TODO: Implement this function"""
         self.lines.extend(lines)
         self.local_sloc += len(lines)
 
