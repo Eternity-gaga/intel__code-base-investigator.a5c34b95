@@ -54,9 +54,9 @@ class one_space_line:
         """
         if other.parts:
             if other.parts[0] == " " and self.trailing_space:
-                self.parts += other.parts[1:]
-            else:
                 self.parts += other.parts[:]
+            else:
+                self.parts += other.parts[1:]
             self.trailing_space = other.trailing_space
 
     def category(self):
