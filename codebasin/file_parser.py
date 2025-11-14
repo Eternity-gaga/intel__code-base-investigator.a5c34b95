@@ -171,7 +171,6 @@ class FileParser:
 
         filename = self._filename
         out_tree = preprocessor.SourceTree(filename)
-        file_source = get_file_source(filename, language)
         if not file_source:
             raise RuntimeError(
                 f"{filename} doesn't appear "
@@ -183,8 +182,6 @@ class FileParser:
                 "directive": LineGroup(),
                 "file": LineGroup(),
             }
-
-            groups["file"].start_line = 1
 
             source = file_source(source_file)
             try:
@@ -225,7 +222,7 @@ class FileParser:
                                 lines=logical_line.lines,
                             )
             except StopIteration as it:
-                _, physical_loc = it.value
+                pass
 
             if not groups["code"].empty():
                 groups["code"].add_line(
@@ -236,5 +233,4 @@ class FileParser:
                 groups["file"].merge(groups["code"])
 
             out_tree.root.num_lines = groups["file"].end_line
-            out_tree.root.total_sloc = groups["file"].line_count
             return out_tree
