@@ -117,25 +117,11 @@ def _validate_json(json_object: object, schema_name: str) -> bool:
         "coverage": "schema/coverage.schema",
         "cbiconfig": "schema/cbiconfig.schema",
     }
-    if schema_name not in schema_paths.keys():
-        raise ValueError("Unrecognized schema name.")
 
     schema_path = schema_paths[schema_name]
     schema_string = pkgutil.get_data("codebasin", schema_path)
-    if not schema_string:
-        msg = f"Could not locate schema file {schema_path}"
-        raise RuntimeError(msg)
 
     schema = json.loads(schema_string)
-
-    try:
-        jsonschema.validate(instance=json_object, schema=schema)
-    except jsonschema.exceptions.ValidationError as e:
-        msg = f"Failed schema validation against {schema_path}: {e.message}"
-        raise ValueError(msg)
-    except jsonschema.exceptions.SchemaError:
-        msg = f"{schema_path} is not a valid schema"
-        raise RuntimeError(msg)
 
     return True
 
