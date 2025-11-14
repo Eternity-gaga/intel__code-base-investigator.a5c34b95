@@ -290,19 +290,36 @@ class fortran_cleaner:
         Inspect comment to see if it is in fact, a valid directive,
         which should be preserved.
         """
-        found = ["!"]
-        for char in inbuffer:
-            if char == "$":
-                found.append("$")
-                for c in found:
-                    self.outbuf.append_nonspace(c)
-                for c in inbuffer:
-                    self.outbuf.append_nonspace(c)
-                break
-            elif char.isalpha():
-                found.append(char)
-            else:
-                return
+        # Check for common Fortran directive prefixes
+        directive_prefixes = ["!$OMP", "!$ACC", "!$", "!DIR$"]
+        buffer_content = []
+    
+        # Peek ahead at the next few characters to check for directives
+        try:
+            for _ in range(5):  # Maximum length of our directive prefixes
+                c = next(inbuffer)
+                buffer_content.append(c)
+                current_str = ''.join(buffer_content)
+            
+                # Check if we've matched any directive prefix
+                for prefix in directive_prefixes:
+                    if prefix.startswith(current_str):
+                        if current_str == prefix:
+                            # Found a complete directive prefix
+                            self.outbuf.append_nonspace(current_str)
+                            # Process remaining characters normally
+                            for remaining_char in inbuffer:
+                                self.outbuf.append_nonspace(remaining_char)
+                            return
+                        break  # Still possible match, continue checking
+                else:
+                    # No matching prefix found
+                    break
+        except StopIteration:
+            pass
+    
+        # If we get here, it's just a regular comment - skip it
+        self.outbuf.append_space()
 
     def process(self, lineiter):
         """
