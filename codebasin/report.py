@@ -714,19 +714,6 @@ class FileTree:
         else:
             next_prefix = prefix + vert + " "
 
-        for i, name in enumerate(node.children):
-            # Use a different connector for the last child in each directory.
-            if i == len(node.children) - 1:
-                next_connector = last
-            else:
-                next_connector = cont
-            lines += self._print(
-                node.children[name],
-                next_prefix,
-                next_connector,
-                fancy,
-            )
-
         return lines
 
     def write_to(self, stream: TextIO):
