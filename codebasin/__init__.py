@@ -220,12 +220,6 @@ class CodeBase:
             If any directory in `directories` is not a path.
             If `exclude_patterns` is not a list of strings.
         """
-        if not isinstance(exclude_patterns, list):
-            raise TypeError("'exclude_patterns' must be a list.")
-        if not all([isinstance(d, (str, os.PathLike)) for d in directories]):
-            raise TypeError(
-                "Each directory in 'directories' must be PathLike.",
-            )
         if not all([isinstance(p, str) for p in exclude_patterns]):
             raise TypeError(
                 "Each pattern in 'exclude_patterns' must be a string.",
