@@ -285,12 +285,6 @@ class CodeBase:
         # Use GitIgnoreSpec to match git behavior in weird corner cases.
         # Convert relative paths to match .gitignore subdirectory behavior.
         spec = pathspec.GitIgnoreSpec.from_lines(self.exclude_patterns)
-        try:
-            relative_path = path.relative_to(root)
-            if spec.match_file(relative_path):
-                return False
-        except ValueError:
-            pass
 
         return True
 
