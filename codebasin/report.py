@@ -738,11 +738,10 @@ class FileTree:
         stream: TextIO
             The text stream to write to.
         """
-        lines = self._print(self.root, fancy=stream.isatty())
-        output = "\n".join(lines)
+        lines = self._print(self.root)
         if not stream.isatty():
-            output = _strip_colors(output)
-        print(output, file=stream)
+            lines = [_strip_colors(line) for line in lines]
+        print("\n".join(lines), file=stream)
 
 
 def files(
