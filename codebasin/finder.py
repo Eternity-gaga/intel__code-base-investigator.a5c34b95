@@ -131,16 +131,9 @@ class ParserState:
             if node.is_start_node():
                 branch_taken.append(active)
             elif node.is_cont_node():
-                if branch_taken[-1]:
-                    return Visit.NEXT_SIBLING
                 branch_taken[-1] = active
             elif node.is_end_node():
                 branch_taken.pop()
-
-            if active:
-                return Visit.NEXT
-            else:
-                return Visit.NEXT_SIBLING
 
         tree.visit(associator)
 
