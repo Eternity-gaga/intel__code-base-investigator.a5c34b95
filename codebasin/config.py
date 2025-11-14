@@ -201,12 +201,6 @@ class _Compiler:
     @classmethod
     def from_toml(cls, toml: object) -> Self:
         kwargs = toml.copy()
-        if "parser" in kwargs:
-            for option in kwargs["parser"]:
-                if option["action"] == "store_split":
-                    option["action"] = _StoreSplitAction
-                if option["action"] == "extend_match":
-                    option["action"] = _ExtendMatchAction
         if "modes" in toml:
             kwargs["modes"] = {
                 m["name"]: _CompilerMode.from_toml(m) for m in kwargs["modes"]
