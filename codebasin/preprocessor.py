@@ -2265,17 +2265,12 @@ class SourceTree:
         These nodes can only be inserted after an open tree start node,
         or a tree continue node.
         """
-
-        while not (
-            self._latest_node.is_start_node()
-            or self._latest_node.is_cont_node()
-        ):
-            self._latest_node = self._latest_node.parent
-            if self._latest_node == self.root:
-                log.error(
-                    "Found root while trying to find an insertion point.",
-                )
-                break
+        current = self._latest_node
+        while current != self.root:
+            if current.is_start_node() or current.is_cont_node():
+                self._latest_node = current
+                return
+            current = current.parent
 
     def __insert_in_place(self, new_node, parent):
         parent.add_child(new_node)
