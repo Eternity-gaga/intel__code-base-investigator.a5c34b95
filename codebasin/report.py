@@ -231,11 +231,6 @@ def clustering(
     stream: TextIO, default: sys.stdout
         The stream to write the report to.
     """
-    lines = ["", _heading("Clustering", stream)]
-
-    # Sort the platform list to ensure that the ordering of platforms in the
-    # distance matrix and dendrogram do not change from run to run
-    platforms = sorted(extract_platforms(setmap))
 
     if len(platforms) == 1:
         log.error("clustering is not supported for a single platform.")
@@ -256,11 +251,6 @@ def clustering(
     from scipy.cluster import hierarchy
     from scipy.spatial.distance import squareform
 
-    # Compute distance matrix between platforms
-    matrix = [
-        [distance(setmap, p1, p2) for p2 in platforms] for p1 in platforms
-    ]
-
     # Print distance matrix as a table
     lines += ["Distance Matrix:"]
     labelled_matrix = [
@@ -275,9 +265,6 @@ def clustering(
             floatfmt=".2f",
         ),
     ]
-
-    # Hierarchical clustering using average inter-cluster distance
-    clusters = hierarchy.linkage(squareform(matrix), method="average")
 
     # Plot dendrogram of hierarchical clustering
     # Ignore SciPy warning about axis limits, because we override them
@@ -298,7 +285,6 @@ def clustering(
         fig.savefig(fp)
 
     lines += [""]
-    lines += [f"Dendrogram written to {output_name}"]
 
     print("\n".join(lines), file=stream)
 
