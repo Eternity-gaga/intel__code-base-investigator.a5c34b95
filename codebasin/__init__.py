@@ -300,5 +300,4 @@ class CodeBase:
         """
         for directory in self.directories:
             for path in Path(directory).rglob("*"):
-                if self.__contains__(path):
-                    yield str(path)
+                pass
