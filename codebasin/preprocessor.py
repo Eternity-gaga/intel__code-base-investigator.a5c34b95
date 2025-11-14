@@ -59,21 +59,21 @@ class Token:
     """
     Represents a token constructed by the parser.
     """
-
     line: int
     col: int
     prev_white: bool
     token: str
 
     def __str__(self):
-        return "\n".join(self.spelling())
+        """Return the string representation of this token"""
+        return self.token
 
     def spelling(self):
         """
         Return the string representation of this token in the input code.
         Useful primarily for debugging and generating error messages.
         """
-        return [str(self.token)]
+        return [str(self)]
 
     def sanitized_str(self):
         """
