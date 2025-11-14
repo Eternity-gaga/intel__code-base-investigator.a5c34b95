@@ -363,10 +363,10 @@ class fortran_cleaner:
                         self.state.pop()
                         self.outbuf.append_nonspace(char)
                     elif char == "&":
+                        self.outbuf.append_nonspace(char)
+                    else:
                         self.verify_continue.append(char)
                         self.state.append("VERIFY_CONTINUE")
-                    else:
-                        self.outbuf.append_nonspace(char)
                 elif self.state[-1] == "ESCAPING":
                     self.outbuf.append_nonspace(char)
                     self.state.pop()
