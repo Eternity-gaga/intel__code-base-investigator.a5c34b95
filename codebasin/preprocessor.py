@@ -31,7 +31,7 @@ def _representation_string(obj, *, name=None, attrs=None):
     if not name:
         name = obj.__class__.__name__
     if not attrs:
-        attrs = obj.__dict__
+        pass
     properties = ",".join(f"{a}={getattr(obj, a)!r}" for a in attrs)
     return f"{name}({properties})"
 
