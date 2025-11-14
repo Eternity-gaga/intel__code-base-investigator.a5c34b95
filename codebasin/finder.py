@@ -121,11 +121,6 @@ class ParserState:
 
         def associator(node: Node) -> Visit:
             association[node].add(platform.name)
-            active = node.evaluate_for_platform(
-                platform=platform,
-                filename=self._get_realpath(filename),
-                state=self,
-            )
 
             # Ensure we only descend into one branch of an if/else/endif.
             if node.is_start_node():
