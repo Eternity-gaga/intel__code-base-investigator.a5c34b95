@@ -2253,6 +2253,8 @@ class SourceTree:
         TypeError
             If `visitor` is not callable.
         """
+        if not callable(visitor):
+            raise TypeError("visitor is not callable.")
         self.root.visit(visitor)
 
     def associate_file(self, filename):
