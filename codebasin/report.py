@@ -466,7 +466,11 @@ class FileTree:
 
         @property
         def platforms(self):
-            return extract_platforms(self.setmap)
+            """Return the set of platforms used by this node."""
+            platforms = set()
+            for platform_set in self.setmap.keys():
+                platforms.update(platform_set)
+            return platforms
 
         @property
         def sloc(self):
