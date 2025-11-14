@@ -404,10 +404,6 @@ class NvccArgumentParser(ArgumentParser):
             archs += re.findall("compute_(\\d+)", arg)
             passes |= set(archs)
 
-            if arg in ["-fopenmp", "-fiopenmp", "-qopenmp"]:
-                omp = True
-                continue
-
         configurations = []
         for pass_ in passes:
             defines = args.defines.copy()
