@@ -953,31 +953,36 @@ class DirectiveParser(Parser):
 
         <arg> := <identifier>?'...'
         """
-        arg = None
-
-        # Match optional identifier
         initial_pos = self.pos
         try:
-            arg = self.match_type(Identifier)
+            # Try to match an identifier first
+            identifier = self.match_type(Identifier)
+        
+            # Check if it's followed by ...
+            if not self.eol() and self.cursor().token == "...":
+                dots = self.match_value(Operator, "...")
+                # Combine the identifier and ... into one token
+                return Identifier(
+                    identifier.line,
+                    identifier.col,
+                    identifier.prev_white,
+                    identifier.token + dots.token,
+                )
+            return identifier
         except ParseError:
             self.pos = initial_pos
-
-        # Match optional '...'
-        ellipsis_pos = self.pos
-        try:
-            punc = self.match_value(Punctuator, ".")
-            self.match_value(Punctuator, ".")
-            self.match_value(Punctuator, ".")
-            if arg is None:
-                arg = Identifier(punc.line, punc.col, punc.prev_white, "...")
-            else:
-                arg.token += "..."
-        except ParseError:
-            self.pos = ellipsis_pos
-
-        if arg is not None:
-            return arg
-        raise ParseError("Invalid argument")
+            # Try to match just ...
+            try:
+                dots = self.match_value(Operator, "...")
+                return Identifier(
+                    dots.line,
+                    dots.col,
+                    dots.prev_white,
+                    dots.token,
+                )
+            except ParseError:
+                self.pos = initial_pos
+                raise ParseError("Invalid macro argument")
 
     def __arg_list(self):
         """
