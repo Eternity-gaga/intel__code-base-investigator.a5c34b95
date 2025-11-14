@@ -501,16 +501,12 @@ def c_file_source(fp, relaxed=False, directives_only=False):
 
         if not continued and cleaner.state[-1] != "IN_BLOCK_COMMENT":
             curr_line.physical_update(physical_line_num + 1)
-            if curr_line.category != "BLANK":
-                yield curr_line
 
             total_sloc += curr_line.physical_reset()
 
     total_physical_lines = physical_line_num
 
     curr_line.physical_update(physical_line_num + 1)
-    if curr_line.category != "BLANK":
-        yield curr_line
 
     total_sloc += curr_line.physical_reset()
     if not relaxed and not cleaner.state == ["TOPLEVEL"]:
@@ -692,14 +688,6 @@ def get_file_source(path, assumed_lang=None):
     the language we can detect, or fail.
     """
     lang = FileLanguage(path).get_language()
-    if assumed_lang:
-        lang = assumed_lang
 
     if lang == "fortran-free":
         return fortran_file_source
-    elif lang in ["c", "c++"]:
-        return c_file_source
-    elif lang in ["asm"]:
-        return asm_file_source
-    else:
-        raise RuntimeError(f"Could not determine language of {path}.")

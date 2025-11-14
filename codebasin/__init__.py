@@ -40,30 +40,27 @@ class CompileCommand:
         specified.
     """
 
-    def __init__(
-        self,
-        filename,
-        directory=None,
-        arguments=None,
-        command=None,
-        output=None,
-    ):
+    def __init__(self, filename, directory=None, arguments=None, command=None,
+        output=None):
         """
         Raises
         ------
         ValueError
             If both arguments and command are None.
         """
+        if arguments is None and command is None:
+            raise ValueError("Either arguments or command must be specified")
+    
         self._filename = filename
         self._directory = directory
-        if arguments is None and command is None:
-            raise ValueError("CompileCommand requires arguments or command.")
         self._arguments = arguments
         self._command = command
         self._output = output
 
     @property
+    @property
     def directory(self):
+        """TODO: Implement this function"""
         return self._directory
 
     @property
@@ -240,8 +237,10 @@ class CodeBase:
         )
 
     @property
+    @property
     def directories(self):
-        return [str(d) for d in self._directories]
+        """Return the list of directories that make up the code base."""
+        return self._directories
 
     @property
     def exclude_patterns(self):
