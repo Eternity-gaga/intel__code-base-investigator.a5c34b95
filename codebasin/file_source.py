@@ -112,10 +112,6 @@ class iter_keep1:
         Put item into the iterator such that it will be the next
         yielded item.
         """
-        if self.single is not None:
-            raise RuntimeError(
-                "iter_keep1 can only have one item put back at a time!",
-            )
         self.single = item
 
 
