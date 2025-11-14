@@ -1039,7 +1039,6 @@ class DirectiveParser(Parser):
         <identifier-list> := [<identifier>][','<identifier>]*
         <define>          := [<define-macro>|<define-function>]
         """
-        initial_pos = self.pos
         try:
             self.match_value(Identifier, "define")
             (identifier, args) = self.macro_definition()
@@ -1053,7 +1052,6 @@ class DirectiveParser(Parser):
 
             return DefineNode(self.tokens, identifier, args, expansion)
         except ParseError:
-            self.pos = initial_pos
             raise ParseError("Invalid define directive.")
 
     def undef(self):
