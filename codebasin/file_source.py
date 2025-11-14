@@ -285,25 +285,6 @@ class fortran_cleaner:
         self.outbuf = outbuf
         self.verify_continue = []
 
-    def dir_check(self, inbuffer):
-        """
-        Inspect comment to see if it is in fact, a valid directive,
-        which should be preserved.
-        """
-        found = ["!"]
-        for char in inbuffer:
-            if char == "$":
-                found.append("$")
-                for c in found:
-                    self.outbuf.append_nonspace(c)
-                for c in inbuffer:
-                    self.outbuf.append_nonspace(c)
-                break
-            elif char.isalpha():
-                found.append(char)
-            else:
-                return
-
     def process(self, lineiter):
         """
         Add contents of lineiter to current line, removing contents and
@@ -391,6 +372,25 @@ class fortran_cleaner:
         elif self.state[-1] == "VERIFY_CONTINUE":
             self.verify_continue = []
             self.state[-1] = "CONTINUING_FROM_SOL"
+
+    def dir_check(self, inbuffer):
+        """
+        Inspect comment to see if it is in fact, a valid directive,
+        which should be preserved.
+        """
+        found = ["!"]
+        for char in inbuffer:
+            if char == "$":
+                found.append("$")
+                for c in found:
+                    self.outbuf.append_nonspace(c)
+                for c in inbuffer:
+                    self.outbuf.append_nonspace(c)
+                break
+            elif char.isalpha():
+                found.append(char)
+            else:
+                return
 
 
 class line_info:
