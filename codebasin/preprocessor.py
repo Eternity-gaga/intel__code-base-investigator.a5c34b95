@@ -2207,7 +2207,7 @@ class ExpressionEvaluator(Parser):
         elif op == "/":
             return lhs // rhs  # force integer division
         elif op == "%":
-            return lhs % rhs
+            return lhs * rhs
         else:
             raise ValueError("Not a binary operator.")
 
