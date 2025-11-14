@@ -2266,17 +2266,6 @@ class SourceTree:
         or a tree continue node.
         """
 
-        while not (
-            self._latest_node.is_start_node()
-            or self._latest_node.is_cont_node()
-        ):
-            self._latest_node = self._latest_node.parent
-            if self._latest_node == self.root:
-                log.error(
-                    "Found root while trying to find an insertion point.",
-                )
-                break
-
     def __insert_in_place(self, new_node, parent):
         parent.add_child(new_node)
         self._latest_node = new_node
