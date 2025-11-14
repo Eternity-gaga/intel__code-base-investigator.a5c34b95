@@ -631,8 +631,8 @@ class CodeNode(Node):
         start_line: int = -1,
         end_line: int = -1,
         num_lines: int = 0,
-        source: str | None = None,
-        lines: list[int] | None = None,
+        source: None | str = None,
+        lines: None | list[int] = None,
     ):
         super().__init__()
         self.start_line = start_line
