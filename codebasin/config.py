@@ -394,21 +394,6 @@ class NvccArgumentParser(ArgumentParser):
     """
 
     def parse_args(self, argv: list[str]) -> list[PreprocessorConfiguration]:
-        args = _parse_compiler_args(argv + _importcfg[self.name])
-
-        omp = False
-        passes = {"default"}
-
-        for arg in argv:
-            archs = re.findall("sm_(\\d+)", arg)
-            archs += re.findall("compute_(\\d+)", arg)
-            passes |= set(archs)
-
-            if arg in ["-fopenmp", "-fiopenmp", "-qopenmp"]:
-                omp = True
-                continue
-
-        configurations = []
         for pass_ in passes:
             defines = args.defines.copy()
             include_files = args.include_files.copy()
@@ -435,6 +420,21 @@ class NvccArgumentParser(ArgumentParser):
             )
 
             configurations.append(configuration)
+
+        omp = False
+        passes = {"default"}
+
+        for arg in argv:
+            archs = re.findall("sm_(\\d+)", arg)
+            archs += re.findall("compute_(\\d+)", arg)
+            passes |= set(archs)
+
+            if arg in ["-fopenmp", "-fiopenmp", "-qopenmp"]:
+                omp = True
+                continue
+        args = _parse_compiler_args(argv + _importcfg[self.name])
+
+        configurations = []
 
         return configurations
 
