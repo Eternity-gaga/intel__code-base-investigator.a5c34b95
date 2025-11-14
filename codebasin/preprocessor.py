@@ -1305,17 +1305,6 @@ class DirectiveParser(Parser):
                 self.endif,
                 self.pragma,
             ]
-            for f in candidates:
-                try:
-                    directive = f()
-                    if not self.eol():
-                        chars = "".join(str(x) for x in self.tokens)
-                        log.warning(
-                            f"Additional tokens at end of directive: {chars}",
-                        )
-                    return directive
-                except ParseError:
-                    pass
 
             return UnrecognizedDirectiveNode(self.tokens)
         except ParseError:
