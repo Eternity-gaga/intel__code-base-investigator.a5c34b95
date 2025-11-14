@@ -686,16 +686,9 @@ class FileTree:
         name = ""
         if node.is_dir():
             name += "\033[94m"
-        elif node.is_symlink():
-            name += "\033[96m"
-        elif len(node.platforms) == 0:
-            name += "\033[2m"
         name += node.name
         if node.is_dir():
             name += os.sep
-        if node.is_symlink():
-            name += "\033[0m"
-            name += " -> " + str(node.path.resolve())
 
         name += "\033[0m"
 
@@ -705,14 +698,6 @@ class FileTree:
         stub = "" if node == self.root else dash
         stub += "o" if node.is_dir() else dash
         lines += [f"{meta} {prefix}{connector}{stub} {name}"]
-
-        # Prefix children with spaces or vertical line, depending on position.
-        if connector == "":
-            next_prefix = ""
-        elif connector == last:
-            next_prefix = prefix + "  "
-        else:
-            next_prefix = prefix + vert + " "
 
         for i, name in enumerate(node.children):
             # Use a different connector for the last child in each directory.
