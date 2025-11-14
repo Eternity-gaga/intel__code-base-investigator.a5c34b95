@@ -1793,16 +1793,6 @@ class MacroExpander:
                 if ctok.token == "defined":
                     try:
                         tok = self.peek_tok()
-                        if tok.token == "(":
-                            _ = self.consume_tok()
-                            ident = self.consume_tok()
-                            paren = self.peek_tok()
-                            if paren.token != ")":
-                                raise ParseError(
-                                    "Expected ')' after 'defined' identifier",
-                                )
-                        else:
-                            ident = tok
                         if not isinstance(ident, Identifier):
                             raise ParseError(
                                 "Expected identifier after 'defined'",
@@ -1814,76 +1804,11 @@ class MacroExpander:
                         )
                     continue
 
-                if self.not_expandable(ctok):
-                    itok = copy(ctok)
-                    itok.expandable = False
-                    self.parser_stack[-1].pos -= 1
-                    self.replace_tok(itok)
-                    continue
-
                 macro_lookup = self.platform.get_macro(ctok.token)
                 if not macro_lookup:
                     self.parser_stack[-1].pos -= 1
                     self.replace_tok(ctok)
                     continue
-
-                if isinstance(macro_lookup, MacroFunction):
-                    paren = self.peek_tok()
-                    if not paren or paren.token != "(":
-                        self.parser_stack[-1].pos -= 1
-                        self.replace_tok(ctok)
-                        continue
-                    else:
-                        _ = self.consume_tok()
-                    args = []
-                    current_arg = []
-                    open_paren_count = 1
-
-                    while True:
-                        tok = self.consume_tok()
-                        if tok.token == "," and open_paren_count == 1:
-                            args.append(current_arg)
-                            current_arg = []
-                            continue
-
-                        if tok.token == "(":
-                            open_paren_count += 1
-                        elif tok.token == ")":
-                            open_paren_count -= 1
-                            if open_paren_count == 0:
-                                args.append(current_arg)
-                                break
-
-                        current_arg.append(tok)
-
-                    pre_expanded = []
-                    for i, arg in enumerate(args):
-                        if (
-                            i >= len(macro_lookup.arg_needs_expansion)
-                            or macro_lookup.arg_needs_expansion[i]
-                        ):
-                            arg_expansion = self.expand(
-                                arg,
-                                ident=None,
-                                pre_expand=True,
-                            )
-                            pre_expanded.append((arg, arg_expansion))
-                        else:
-                            pre_expanded.append((arg,))
-                    # Proper expand
-                    replacement = macro_lookup.replace(pre_expanded)
-                    if isinstance(replacement, list) and len(replacement) > 0:
-                        replacement[0] = copy(replacement[0])
-                        replacement[0].prev_white = ctok.prev_white
-                    self.push(replacement, macro_lookup.name)
-                elif isinstance(macro_lookup, Macro):
-                    replacement = macro_lookup.replace()
-                    if isinstance(replacement, list) and len(replacement) > 0:
-                        replacement[0] = copy(replacement[0])
-                        replacement[0].prev_white = ctok.prev_white
-                    self.push(replacement, macro_lookup.name)
-                else:
-                    raise ParseError("Unexpected error in macro expansion")
         except EndofParse:
             res_tokens = list(filter(None, self.parser_stack[-1].tokens))
             self.parser_stack.pop()
