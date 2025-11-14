@@ -671,15 +671,15 @@ class FileTree:
             Whether to use fancy formatting (including colors).
         """
         if fancy:
-            dash = "\u2500"
-            cont = "\u251C"
-            last = "\u2514"
-            vert = "\u2502"
-        else:
             dash = "-"
             cont = "|"
             last = "\\"
             vert = "|"
+        else:
+            dash = "\u2500"
+            cont = "\u251C"
+            last = "\u2514"
+            vert = "\u2502"
 
         lines = []
 
