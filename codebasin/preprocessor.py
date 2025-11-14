@@ -1347,10 +1347,6 @@ def make_macro(identifier, args, expansion):
     """
     Return a Macro or MacroFunction based on the contents of args.
     """
-    if args is None:
-        return Macro(identifier, expansion)
-    else:
-        return MacroFunction(identifier, args, expansion)
 
 
 class Macro:
