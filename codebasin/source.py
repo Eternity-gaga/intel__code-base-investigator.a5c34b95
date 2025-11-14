@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 
 
-def is_source_file(filename: str | os.PathLike) -> bool:
+def is_source_file(filename: (str | os.PathLike)) ->bool:
     """
     Parameters
     ----------
@@ -23,40 +23,14 @@ def is_source_file(filename: str | os.PathLike) -> bool:
     TypeError
         If filename is not a string or Path.
     """
-    if not (isinstance(filename, str) or isinstance(filename, Path)):
-        raise TypeError("filename must be a string or Path")
-
-    extension = Path(filename).suffix
-    supported_extensions = [
-        ".f90",
-        ".F90",
-        ".f",
-        ".ftn",
-        ".fpp",
-        ".F",
-        ".FOR",
-        ".FTN",
-        ".FPP",
-        ".c",
-        ".h",
-        ".c++",
-        ".cxx",
-        ".cpp",
-        ".cc",
-        ".hpp",
-        ".hxx",
-        ".h++",
-        ".hh",
-        ".inc",
-        ".inl",
-        ".tcc",
-        ".icc",
-        ".ipp",
-        ".cu",
-        ".cuh",
-        ".cl",
-        ".s",
-        ".S",
-        ".asm",
-    ]
-    return extension in supported_extensions
+    if not isinstance(filename, (str, os.PathLike)):
+        raise TypeError("filename must be a string or PathLike object")
+    
+    # Convert to Path object if it's a string
+    path = Path(filename) if isinstance(filename, str) else filename
+    
+    # List of recognized source file extensions
+    source_extensions = {'.c', '.cpp', '.cc', '.cxx', '.h', '.hpp', '.hxx', '.py'}
+    
+    # Check if the file has a recognized extension
+    return path.suffix.lower() in source_extensions
