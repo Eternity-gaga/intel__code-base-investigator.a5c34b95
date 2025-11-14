@@ -347,7 +347,7 @@ def find_duplicates(codebase: CodeBase) -> list[set[Path]]:
     return confirmed_matches
 
 
-def duplicates(codebase: CodeBase, stream: TextIO = sys.stdout):
+def duplicates(codebase: CodeBase, stream: TextIO=sys.stdout):
     """
     Produce a report identifying sets of duplicate files.
 
@@ -359,21 +359,23 @@ def duplicates(codebase: CodeBase, stream: TextIO = sys.stdout):
     stream: TextIO, default: sys.stdout
         The stream to write the report to.
     """
-    confirmed_matches = find_duplicates(codebase)
-
-    print("", file=stream)
-    print(_heading("Duplicates", stream), file=stream)
-
-    if len(confirmed_matches) == 0:
-        print("No duplicates found.", file=stream)
-        return
-
-    for i, matches in enumerate(confirmed_matches):
-        print(f"Match {i}:", file=stream)
-        for path in matches:
-            print(f"- {path}")
-        if i != len(confirmed_matches) - 1:
-            print("")
+    duplicate_sets = find_duplicates(codebase)
+    
+    lines = ["", _heading("Duplicate Files", stream)]
+    
+    if not duplicate_sets:
+        lines.append("No duplicate files found.")
+    else:
+        lines.append(f"Found {len(duplicate_sets)} sets of duplicate files:")
+        lines.append("")
+        
+        for i, dup_set in enumerate(duplicate_sets, 1):
+            lines.append(f"Duplicate set #{i}:")
+            for path in sorted(dup_set):
+                lines.append(f"  {path}")
+            lines.append("")
+    
+    print("\n".join(lines), file=stream)
 
 
 def _human_readable(x: int) -> str:
