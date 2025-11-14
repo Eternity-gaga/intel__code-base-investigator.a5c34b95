@@ -2089,47 +2089,6 @@ class ExpressionEvaluator(Parser):
         """
         expr = self.primary()
 
-        # Recursion is terminated based on operator precedence
-        while (
-            not self.eol()
-            and (self.cursor().token in ExpressionEvaluator.BinaryOperators)
-            and (
-                ExpressionEvaluator.BinaryOperators[self.cursor().token].prec
-                >= min_precedence
-            )
-        ):
-            operator = self.match_type(Operator)
-            (prec, assoc) = ExpressionEvaluator.BinaryOperators[operator.token]
-
-            # The ternary conditional operator is treated as a
-            # special-case of a binary operator:
-            # lhs "?"<expression>":" rhs
-            if operator.token == "?":
-                true_result = self.expression()
-                self.match_value(Operator, ":")
-
-            # Minimum precedence for right-hand side depends on
-            # associativity
-            if assoc == "LEFT":
-                rhs = self.expression(prec + 1)
-            elif assoc == "RIGHT":
-                rhs = self.expression(prec)
-            else:
-                raise ValueError(
-                    "Encountered a BinaryOperator with no associativity.",
-                )
-
-            # Converting C ternary to Python requires us to swap
-            # expression order:
-            # - C:      (condition) ? true_result : false_result
-            # - Python: true_result if (condition) else false_result
-            if operator.token == "?":
-                condition = expr
-                false_result = rhs
-                expr = true_result if condition else false_result
-            else:
-                expr = self.__apply_binary_op(operator.token, expr, rhs)
-
         return expr
 
     def __expression_list(self):
