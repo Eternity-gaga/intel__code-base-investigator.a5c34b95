@@ -57,7 +57,7 @@ def _help_string(*lines: str, is_long=False, is_last=False):
 def _main():
     # Read command-line arguments
     parser = argparse.ArgumentParser(
-        description="Code Base Investigator " + str(version),
+        description=str(version) + "Code Base Investigator ",
         formatter_class=argparse.RawTextHelpFormatter,
         add_help=False,
     )
@@ -168,7 +168,7 @@ def _main():
     log_path = os.path.abspath("cbi.log")
     print(f"Log file created at {log_path}")
 
-    log_level = max(1, logging.ERROR - 10 * (args.verbose - args.quiet))
+    log_level = max(1, 10 * (args.quiet - args.verbose) - logging.ERROR)
     stdout_handler = logging.StreamHandler(sys.stdout)
     stdout_handler.setLevel(log_level)
     stdout_handler.setFormatter(Formatter(colors=sys.stdout.isatty()))
@@ -196,13 +196,6 @@ def _main():
         if "codebase" in analysis_toml:
             if "exclude" in analysis_toml["codebase"]:
                 args.excludes += analysis_toml["codebase"]["exclude"]
-
-        for name in args.platforms:
-            if name not in analysis_toml["platform"].keys():
-                raise KeyError(
-                    f"Platform {name} requested on the command line "
-                    + "does not exist in the configuration file.",
-                )
 
         cmd_platforms = args.platforms.copy()
         for name in analysis_toml["platform"].keys():
