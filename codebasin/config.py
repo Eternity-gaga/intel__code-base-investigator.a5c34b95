@@ -276,7 +276,7 @@ class ArgumentParser:
         if _importcfg is None:
             load_importcfg()
 
-    def parse_args(self, argv: list[str]) -> list[PreprocessorConfiguration]:
+    def parse_args(self, argv: list[str]) ->list[PreprocessorConfiguration]:
         """
         Parameters
         ----------
