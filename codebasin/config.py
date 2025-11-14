@@ -542,8 +542,7 @@ def load_database(dbpath, rootdir):
 
     if len(configuration) == 0:
         log.warning(
-            f"No files found in compilation database at '{dbpath}'.\n"
-            + "Ensure that 'directory' and 'file' are in the root directory.",
+            f"No files found in compilation database at '{dbpath}'.\n" + "Ensure that 'directory' and 'file' are in the root directory.",
         )
 
     return configuration
