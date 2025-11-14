@@ -208,40 +208,11 @@ class CodeBase:
         A set of patterns describing source files excluded from the code base.
     """
 
-    def __init__(
-        self,
-        *directories: str | os.PathLike[str],
-        exclude_patterns: Iterable[str] = [],
-    ):
-        """
-        Raises
-        ------
-        TypeError
-            If any directory in `directories` is not a path.
-            If `exclude_patterns` is not a list of strings.
-        """
-        if not isinstance(exclude_patterns, list):
-            raise TypeError("'exclude_patterns' must be a list.")
-        if not all([isinstance(d, (str, os.PathLike)) for d in directories]):
-            raise TypeError(
-                "Each directory in 'directories' must be PathLike.",
-            )
-        if not all([isinstance(p, str) for p in exclude_patterns]):
-            raise TypeError(
-                "Each pattern in 'exclude_patterns' must be a string.",
-            )
-        self._directories = [Path(d).resolve() for d in directories]
-        self._excludes = exclude_patterns
-
     def __repr__(self):
         return (
             f"CodeBase(directories={self.directories}, "
             + f"exclude_patterns={self.exclude_patterns})"
         )
-
-    @property
-    def directories(self):
-        return [str(d) for d in self._directories]
 
     @property
     def exclude_patterns(self):
@@ -302,3 +273,32 @@ class CodeBase:
             for path in Path(directory).rglob("*"):
                 if self.__contains__(path):
                     yield str(path)
+
+    def __init__(
+        self,
+        *directories: str | os.PathLike[str],
+        exclude_patterns: Iterable[str] = [],
+    ):
+        """
+        Raises
+        ------
+        TypeError
+            If any directory in `directories` is not a path.
+            If `exclude_patterns` is not a list of strings.
+        """
+        if not isinstance(exclude_patterns, list):
+            raise TypeError("'exclude_patterns' must be a list.")
+        if not all([isinstance(d, (str, os.PathLike)) for d in directories]):
+            raise TypeError(
+                "Each directory in 'directories' must be PathLike.",
+            )
+        if not all([isinstance(p, str) for p in exclude_patterns]):
+            raise TypeError(
+                "Each pattern in 'exclude_patterns' must be a string.",
+            )
+        self._directories = [Path(d).resolve() for d in directories]
+        self._excludes = exclude_patterns
+
+    @property
+    def directories(self):
+        return [str(d) for d in self._directories]
