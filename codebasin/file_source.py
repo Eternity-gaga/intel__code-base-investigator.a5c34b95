@@ -540,52 +540,6 @@ def fortran_file_source(fp, relaxed=False):
     total_sloc = 0
 
     c_walker = c_file_source(fp, directives_only=True)
-    try:
-        while True:
-            src_c_line = next(c_walker)
-            # If this is a preprocessor directive:
-            # - Flush what we have so far
-            # - Emit the directive
-            # - Start over
-            if current_physical_start is None:
-                current_physical_start = curr_line.current_physical_start
-
-            if src_c_line.category == "CPP_DIRECTIVE":
-                curr_line.physical_update(src_c_line.current_physical_end)
-                if curr_line.category != "BLANK":
-                    yield curr_line
-
-                current_physical_start = None
-                total_sloc += curr_line.physical_reset()
-                yield src_c_line
-                total_sloc += src_c_line.local_sloc
-                continue
-
-            current_physical_line.__init__()
-            cleaner.process(
-                it.islice(
-                    src_c_line.flushed_line,
-                    0,
-                    len(src_c_line.flushed_line),
-                ),
-            )
-
-            if not current_physical_line.category() == "BLANK":
-                curr_line.add_physical_lines(src_c_line.lines)
-
-            curr_line.join(current_physical_line)
-
-            if cleaner.state[-1] != "CONTINUING_FROM_SOL":
-                curr_line.current_physical_start = current_physical_start
-                curr_line.physical_update(src_c_line.current_physical_end)
-                if curr_line.category != "BLANK":
-                    yield curr_line
-
-                current_physical_start = None
-                total_sloc += curr_line.physical_reset()
-
-    except StopIteration as stopit:
-        _, total_physical_lines = stopit.value
 
     curr_line.physical_update(total_physical_lines)
     if not curr_line.category == "BLANK":
