@@ -94,29 +94,27 @@ class iter_keep1:
     """
 
     def __init__(self, iterator):
-        self.iterator = iter(iterator)
-        self.single = None
+        self.iterator = iterator
+        self.putback_item = None
 
     def __iter__(self):
         return self
 
     def __next__(self):
-        if self.single is not None:
-            res, self.single = self.single, None
-            return res
-        else:
-            return next(self.iterator)
+        if self.putback_item is not None:
+            item = self.putback_item
+            self.putback_item = None
+            return item
+        return next(self.iterator)
 
     def putback(self, item):
         """
         Put item into the iterator such that it will be the next
         yielded item.
         """
-        if self.single is not None:
-            raise RuntimeError(
-                "iter_keep1 can only have one item put back at a time!",
-            )
-        self.single = item
+        if self.putback_item is not None:
+            raise RuntimeError("Can only put back one item at a time")
+        self.putback_item = item
 
 
 class c_cleaner:
