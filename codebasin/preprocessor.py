@@ -133,11 +133,11 @@ class StringConstant(Token):
 
 
 @dataclass
+@dataclass
 class Identifier(Token):
     """
     Represents a C identifier.
     """
-
     expandable: bool = field(default=True, init=True)
 
 
