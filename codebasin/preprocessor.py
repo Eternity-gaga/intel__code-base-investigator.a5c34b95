@@ -936,7 +936,6 @@ class Parser:
             and self.cursor().token == token_value
         ):
             token = self.cursor()
-            self.pos += 1
         else:
             raise ParseError(f"Expected {token_value!s}.")
         return token
