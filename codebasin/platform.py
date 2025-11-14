@@ -84,25 +84,27 @@ class Platform:
         System includes do not include the rootdir, while local includes
         do.
         """
-        try:
-            return self.found_incl[filename]
-        except KeyError:
-            pass
+        # Check cache first
+        cache_key = (filename, this_path, is_system_include)
+        if cache_key in self.found_incl:
+            return self.found_incl[cache_key]
 
-        include_file = None
+        # Check relative to current file's path first
+        if this_path:
+            full_path = os.path.join(this_path, filename)
+            if os.path.isfile(full_path):
+                self.found_incl[cache_key] = full_path
+                return full_path
 
-        local_paths = []
-        if not is_system_include:
-            local_paths += [this_path]
+        # Search through include paths
+        for path in self._include_paths:
+            if not is_system_include:
+                # For local includes, prepend root directory
+                path = os.path.join(self._root_dir, path)
+            full_path = os.path.join(path, filename)
+            if os.path.isfile(full_path):
+                self.found_incl[cache_key] = full_path
+                return full_path
 
-        # Determine the path to the include file, if it exists
-        for path in local_paths + self._include_paths:
-            test_path = os.path.abspath(os.path.join(path, filename))
-            if os.path.isfile(test_path):
-                include_file = test_path
-                self.found_incl[filename] = include_file
-                return include_file
-
-        if include_file is None:
-            self.found_incl[filename] = None
-            return None
+        # Not found
+        return None
