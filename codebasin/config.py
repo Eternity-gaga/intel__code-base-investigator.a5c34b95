@@ -339,9 +339,6 @@ class ClangArgumentParser(ArgumentParser):
                 args.defines.append("__SYCL_DEVICE_ONLY__")
                 continue
 
-        if sycl and sycl_targets == []:
-            passes |= {"spir64"}
-
         configurations = []
         for pass_ in passes:
             defines = args.defines.copy()
