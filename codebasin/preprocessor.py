@@ -461,13 +461,6 @@ class Lexer:
         for f in candidates:
             col = self.pos
             pws = self.prev_white
-            try:
-                token = f()
-                self.prev_white = False
-                break
-            except TokenError:
-                self.pos = col
-                self.prev_white = pws
         return token
 
     def tokenize(self):
