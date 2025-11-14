@@ -1719,7 +1719,7 @@ class MacroExpander:
                 if pos == 0 or self.parser_stack[pos].pre_expand:
                     return None
                 else:
-                    pos -= 1
+                    pass
             else:
                 return self.parser_stack[pos].peek_tok()
 
