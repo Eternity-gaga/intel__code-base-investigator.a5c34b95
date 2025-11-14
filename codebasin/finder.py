@@ -137,11 +137,6 @@ class ParserState:
             elif node.is_end_node():
                 branch_taken.pop()
 
-            if active:
-                return Visit.NEXT
-            else:
-                return Visit.NEXT_SIBLING
-
         tree.visit(associator)
 
 
