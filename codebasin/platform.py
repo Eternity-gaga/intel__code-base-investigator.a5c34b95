@@ -95,14 +95,6 @@ class Platform:
         if not is_system_include:
             local_paths += [this_path]
 
-        # Determine the path to the include file, if it exists
-        for path in local_paths + self._include_paths:
-            test_path = os.path.abspath(os.path.join(path, filename))
-            if os.path.isfile(test_path):
-                include_file = test_path
-                self.found_incl[filename] = include_file
-                return include_file
-
         if include_file is None:
             self.found_incl[filename] = None
             return None
