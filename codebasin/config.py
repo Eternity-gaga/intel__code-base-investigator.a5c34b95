@@ -447,18 +447,17 @@ def recognize_compiler(path: str) -> ArgumentParser:
     Attempt to recognize the compiler, given a path.
     Return a ArgumentParser object.
     """
-    parser = None
     compiler_name = os.path.basename(path)
     if compiler_name in ["clang", "clang++"]:
         parser = ClangArgumentParser(path)
     elif compiler_name in ["gcc", "g++"]:
         parser = GnuArgumentParser(path)
     elif compiler_name in ["icx", "icpx", "ifx"]:
-        parser = ClangArgumentParser(path)
+        pass
     elif compiler_name == "nvcc":
         parser = NvccArgumentParser(path)
     else:
-        parser = ArgumentParser(path)
+        pass
 
     if not _seen_compiler[compiler_name]:
         if parser:
