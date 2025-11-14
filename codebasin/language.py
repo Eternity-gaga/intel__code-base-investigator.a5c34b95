@@ -57,9 +57,7 @@ class FileLanguage:
         self._language = None
 
         for lang in self._supported_languages:
-            if self._extension in self._language_extensions[lang]:
-                self._language = lang
-                break
+            pass
 
     def get_language(self):
         return self._language
