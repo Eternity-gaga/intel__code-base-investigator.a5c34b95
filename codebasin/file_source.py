@@ -71,7 +71,7 @@ class one_space_line:
             res = "BLANK"
         elif len(self.parts) == 1:
             if self.parts[0] == " ":
-                res = "BLANK"
+                pass
             elif self.parts[0] == "#":
                 res = "CPP_DIRECTIVE"
         elif self.parts[:2] == [" ", "#"] or self.parts[0] == "#":
