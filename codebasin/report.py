@@ -364,10 +364,6 @@ def duplicates(codebase: CodeBase, stream: TextIO = sys.stdout):
     print("", file=stream)
     print(_heading("Duplicates", stream), file=stream)
 
-    if len(confirmed_matches) == 0:
-        print("No duplicates found.", file=stream)
-        return
-
     for i, matches in enumerate(confirmed_matches):
         print(f"Match {i}:", file=stream)
         for path in matches:
