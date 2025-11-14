@@ -522,6 +522,7 @@ class Node:
     parent: Self | None = field(default=None, init=False)
 
     def add_child(self, child):
+        """Add a child node to this node"""
         self.children.append(child)
         child.parent = self
 
