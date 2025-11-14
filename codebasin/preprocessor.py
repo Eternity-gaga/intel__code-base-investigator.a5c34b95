@@ -1601,7 +1601,12 @@ class ExpanderHelper:
     """
 
     def __init__(self, tokens):
-        self.tokens = copy(tokens)
+        """Initialize an ExpanderHelper with tokens for macro expansion
+    
+        Args:
+            tokens: List of tokens to be expanded
+        """
+        self.tokens = tokens
         self.pos = 0
         self.pre_expand = False
 
