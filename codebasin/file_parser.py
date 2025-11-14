@@ -74,11 +74,6 @@ class LineGroup:
         other group.
         """
         self.line_count += line_group.line_count
-
-        if self.start_line == -1:
-            self.start_line = line_group.start_line
-        elif line_group.start_line == -1:
-            line_group.start_line = self.start_line
         self.start_line = min(self.start_line, line_group.start_line)
 
         self.lines.extend(line_group.lines)
