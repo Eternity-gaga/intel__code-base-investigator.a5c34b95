@@ -1367,7 +1367,6 @@ class Macro:
                 raise RuntimeError("Found ## operator at start of replacement")
             elif self.replacement[-1].token == "##":
                 raise RuntimeError("Found ## operator at end of replacement")
-            self.replacement[0].prev_white = False
             self.preproc_replacement()
 
     def which_arg(self, tok):
