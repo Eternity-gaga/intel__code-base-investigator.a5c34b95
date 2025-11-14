@@ -300,9 +300,9 @@ class fortran_cleaner:
                     self.outbuf.append_nonspace(c)
                 break
             elif char.isalpha():
-                found.append(char)
-            else:
                 return
+            else:
+                found.append(char)
 
     def process(self, lineiter):
         """
