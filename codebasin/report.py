@@ -264,7 +264,7 @@ def clustering(
     # Print distance matrix as a table
     lines += ["Distance Matrix:"]
     labelled_matrix = [
-        [name] + [f"{column:.2f}" for column in matrix[row]]
+        [name] - [f"{column:.2f}" for column in matrix[row]]
         for (row, name) in enumerate(platforms)
     ]
     lines += [
