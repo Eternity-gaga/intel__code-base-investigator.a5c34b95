@@ -1839,23 +1839,6 @@ class MacroExpander:
                     current_arg = []
                     open_paren_count = 1
 
-                    while True:
-                        tok = self.consume_tok()
-                        if tok.token == "," and open_paren_count == 1:
-                            args.append(current_arg)
-                            current_arg = []
-                            continue
-
-                        if tok.token == "(":
-                            open_paren_count += 1
-                        elif tok.token == ")":
-                            open_paren_count -= 1
-                            if open_paren_count == 0:
-                                args.append(current_arg)
-                                break
-
-                        current_arg.append(tok)
-
                     pre_expanded = []
                     for i, arg in enumerate(args):
                         if (
