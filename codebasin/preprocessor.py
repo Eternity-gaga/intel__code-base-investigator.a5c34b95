@@ -1601,7 +1601,7 @@ class ExpanderHelper:
     """
 
     def __init__(self, tokens):
-        self.tokens = copy(tokens)
+        self.tokens = tokens
         self.pos = 0
         self.pre_expand = False
 
@@ -1609,7 +1609,6 @@ class ExpanderHelper:
         """
         Returns boolean value of the read point being past end of stream.
         """
-
         return self.pos >= len(self.tokens)
 
     def splice(self, upper_helper):
@@ -1617,41 +1616,37 @@ class ExpanderHelper:
         Insert upper_helper ExpanderHelper into this
         stream's pos, advancing pos to end of insertion.
         """
-
-        start = list(filter(None, self.tokens[: self.pos]))
-
-        self.tokens = (
-            start
-            + list(filter(None, upper_helper.tokens))
-            + list(filter(None, self.tokens[self.pos :]))
-        )
-        self.pos = len(start)
+        self.tokens[self.pos:self.pos] = upper_helper.tokens
+        self.pos += len(upper_helper.tokens)
 
     def peek_tok(self):
         """
         Return at the current token without advancing.
         """
-
-        t = self.tokens[self.pos]
-        return t
+        if not self.eol():
+            return self.tokens[self.pos]
+        return None
 
     def consume_tok(self):
         """
         Consume the current token, advance, and return it.
         """
-
-        t = self.tokens[self.pos]
-        self.tokens[self.pos] = None
-        self.pos += 1
-        return t
+        if not self.eol():
+            tok = self.tokens[self.pos]
+            self.pos += 1
+            return tok
+        return None
 
     def replace_tok(self, item):
         """
         Replace the token at the current position with item. Advance.
         """
-
-        self.tokens[self.pos] = item
-        self.pos += 1
+        if not self.eol():
+            self.tokens[self.pos] = item
+            self.pos += 1
+        else:
+            self.tokens.append(item)
+            self.pos += 1
 
 
 class MacroExpander:
