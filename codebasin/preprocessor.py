@@ -177,6 +177,8 @@ class Lexer:
         """
         Return the next n characters in the string.
         """
+        if self.eos():
+            return ""
         return self.string[self.pos : self.pos + n]
 
     def eos(self):
