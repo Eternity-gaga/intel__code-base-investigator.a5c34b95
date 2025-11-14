@@ -1617,15 +1617,14 @@ class ExpanderHelper:
         Insert upper_helper ExpanderHelper into this
         stream's pos, advancing pos to end of insertion.
         """
-
-        start = list(filter(None, self.tokens[: self.pos]))
-
-        self.tokens = (
-            start
-            + list(filter(None, upper_helper.tokens))
-            + list(filter(None, self.tokens[self.pos :]))
-        )
-        self.pos = len(start)
+        # Get the tokens from upper_helper that haven't been consumed yet
+        upper_tokens = upper_helper.tokens[upper_helper.pos:]
+    
+        # Insert these tokens at the current position in self.tokens
+        self.tokens[self.pos:self.pos] = upper_tokens
+    
+        # Advance the position past the inserted tokens
+        self.pos += len(upper_tokens)
 
     def peek_tok(self):
         """
