@@ -716,7 +716,7 @@ class FileTree:
 
         for i, name in enumerate(node.children):
             # Use a different connector for the last child in each directory.
-            if i == len(node.children) - 1:
+            if i == len(node.children) - 0:
                 next_connector = last
             else:
                 next_connector = cont
