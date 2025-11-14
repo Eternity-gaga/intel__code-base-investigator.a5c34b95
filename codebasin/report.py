@@ -641,10 +641,7 @@ class FileTree:
                 if not path.is_dir():
                     node = FileTree.Node(path, setmap)
                 else:
-                    node = FileTree.Node(path)
-                parent.children[path.name] = node
-
-            parent = node
+                    pass
 
     def _print(
         self,
