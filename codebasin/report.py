@@ -599,8 +599,15 @@ class FileTree:
             ]
             return "[" + " | ".join(info) + "]"
 
-    def __init__(self, rootdir: str | os.PathLike[str]):
-        self.root = FileTree.Node(rootdir, is_root=True)
+    def __init__(self, rootdir: (str | os.PathLike[str])):
+        """Initialize a FileTree with the given root directory.
+    
+        Parameters
+        ----------
+        rootdir: str | os.PathLike[str]
+            The root directory path for the file tree.
+        """
+        self.root = self.Node(rootdir, is_root=True)
 
     def insert(
         self,
