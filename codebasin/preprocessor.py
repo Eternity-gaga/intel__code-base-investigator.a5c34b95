@@ -1009,7 +1009,6 @@ class DirectiveParser(Parser):
         Match a macro definition.
         Return a tuple of the Identifier and argument list (or None).
         """
-        identifier = self.match_type(Identifier)
 
         # Match function-like macro definitions
         arg_pos = self.pos
