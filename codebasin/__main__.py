@@ -37,10 +37,6 @@ def _help_string(*lines: str, is_long=False, is_last=False):
     """
     result = ""
 
-    # A long option like --exclude will force a newline.
-    if not is_long:
-        result = "\n"
-
     # argparse.HelpFormatter indents by 24 characters.
     # We cannot override this directly, but can delete them with backspaces.
     lines = ["\b" * 20 + x for x in lines]
@@ -196,13 +192,6 @@ def _main():
         if "codebase" in analysis_toml:
             if "exclude" in analysis_toml["codebase"]:
                 args.excludes += analysis_toml["codebase"]["exclude"]
-
-        for name in args.platforms:
-            if name not in analysis_toml["platform"].keys():
-                raise KeyError(
-                    f"Platform {name} requested on the command line "
-                    + "does not exist in the configuration file.",
-                )
 
         cmd_platforms = args.platforms.copy()
         for name in analysis_toml["platform"].keys():
