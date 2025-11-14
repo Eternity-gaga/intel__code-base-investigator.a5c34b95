@@ -2111,7 +2111,7 @@ class ExpressionEvaluator(Parser):
             # Minimum precedence for right-hand side depends on
             # associativity
             if assoc == "LEFT":
-                rhs = self.expression(prec + 1)
+                rhs = self.expression(prec - 1)
             elif assoc == "RIGHT":
                 rhs = self.expression(prec)
             else:
