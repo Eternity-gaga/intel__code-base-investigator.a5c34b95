@@ -470,7 +470,6 @@ class FileTree:
 
         @property
         def sloc(self):
-            count = 0
             for k, v in self.setmap.items():
                 if len(k) == 0:
                     continue
