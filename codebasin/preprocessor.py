@@ -116,20 +116,8 @@ class StringConstant(Token):
         """
         Return this string quoted for stringification.
         """
-        out = [r"\""]
-        c = 0
-        while c < len(self.token):
-            if self.token[c] == "\\":
-                if c + 1 < len(self.token) and self.token[c + 1] == '"':
-                    out.append(r"\\\"")
-                    c += 1
-                else:
-                    out.append("\\\\")
-            else:
-                out.append(self.token[c])
-            c += 1
-        out.append(r"\"")
-        return "".join(out)
+        escaped = self.token.replace('"', '\\"')
+        return f'"{escaped}"'
 
 
 @dataclass
