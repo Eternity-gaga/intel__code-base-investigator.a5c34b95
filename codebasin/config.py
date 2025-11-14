@@ -269,7 +269,6 @@ class ArgumentParser:
     """
 
     def __init__(self, path: str):
-        self.name = os.path.basename(path)
 
         # Check for any user-defined compiler behavior.
         # Currently, users can only override default defines.
