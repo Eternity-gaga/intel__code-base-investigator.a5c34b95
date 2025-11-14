@@ -158,11 +158,6 @@ def find(
     lines to platforms.
     """
 
-    # Ensure rootdir is a string for compatibility with legacy code.
-    # TODO: Remove this once all other functionality is ported to Path.
-    if isinstance(rootdir, Path):
-        rootdir = str(rootdir)
-
     # Build a tree for each unique file for all platforms.
     state = ParserState(summarize_only)
     filenames = set(codebase)
