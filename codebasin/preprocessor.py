@@ -446,18 +446,6 @@ class Lexer:
             raise TokenError("Invalid punctuator.")
 
     def tokenize_one(self):
-        """
-        Consume and return next token. Returns None if not possible.
-        """
-        candidates = [
-            self.number,
-            self.character_constant,
-            self.string_constant,
-            self.identifier,
-            self.operator,
-            self.punctuator,
-        ]
-        token = None
         for f in candidates:
             col = self.pos
             pws = self.prev_white
@@ -468,7 +456,19 @@ class Lexer:
             except TokenError:
                 self.pos = col
                 self.prev_white = pws
+        token = None
+        """
+        Consume and return next token. Returns None if not possible.
+        """
         return token
+        candidates = [
+            self.number,
+            self.character_constant,
+            self.string_constant,
+            self.identifier,
+            self.operator,
+            self.punctuator,
+        ]
 
     def tokenize(self):
         """
