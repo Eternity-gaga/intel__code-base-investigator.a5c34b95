@@ -2009,14 +2009,6 @@ class ExpressionEvaluator(Parser):
         except ParseError:
             self.pos = initial_pos
 
-        # Match a character constant.
-        # Convert from character literals to integer value.
-        try:
-            constant = self.match_type(CharacterConstant)
-            return np.int64(ord(constant.token))
-        except ParseError:
-            self.pos = initial_pos
-
         # Match a function call.
         try:
             return self.call()
