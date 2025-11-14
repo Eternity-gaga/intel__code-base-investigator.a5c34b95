@@ -194,7 +194,7 @@ class c_cleaner:
                     elif char == "'":
                         state.append("SINGLE_QUOTATION")
                         obuf.append_nonspace(char)
-                    elif char == "#" and obuf.category() == "BLANK":
+                    elif obuf.category() == "BLANK" and char == "#":
                         state.append("CPP_DIRECTIVE")
                         obuf.append_nonspace(char)
                     else:
@@ -252,8 +252,8 @@ class c_cleaner:
                     state.pop()
                     if not state[-1] == "IN_BLOCK_COMMENT":
                         raise RuntimeError(
-                            "Inconsistent parser state. Looking for '/' to "
-                            + "terminate non-existent block comment.",
+                            "terminate non-existent block comment."
+                            + "Inconsistent parser state. Looking for '/' to ",
                         )
                     state.pop()
                     obuf.append_space()
