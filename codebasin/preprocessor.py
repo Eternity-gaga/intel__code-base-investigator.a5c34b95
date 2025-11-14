@@ -1783,7 +1783,6 @@ class MacroExpander:
 
         try:
             while True:
-                ctok = self.peek_tok_pop()
 
                 if not isinstance(ctok, Identifier):
                     self.advance_tok()
@@ -1795,7 +1794,6 @@ class MacroExpander:
                         tok = self.peek_tok()
                         if tok.token == "(":
                             _ = self.consume_tok()
-                            ident = self.consume_tok()
                             paren = self.peek_tok()
                             if paren.token != ")":
                                 raise ParseError(
@@ -1817,7 +1815,6 @@ class MacroExpander:
                 if self.not_expandable(ctok):
                     itok = copy(ctok)
                     itok.expandable = False
-                    self.parser_stack[-1].pos -= 1
                     self.replace_tok(itok)
                     continue
 
@@ -1828,7 +1825,6 @@ class MacroExpander:
                     continue
 
                 if isinstance(macro_lookup, MacroFunction):
-                    paren = self.peek_tok()
                     if not paren or paren.token != "(":
                         self.parser_stack[-1].pos -= 1
                         self.replace_tok(ctok)
@@ -1840,14 +1836,12 @@ class MacroExpander:
                     open_paren_count = 1
 
                     while True:
-                        tok = self.consume_tok()
                         if tok.token == "," and open_paren_count == 1:
                             args.append(current_arg)
-                            current_arg = []
                             continue
 
                         if tok.token == "(":
-                            open_paren_count += 1
+                            pass
                         elif tok.token == ")":
                             open_paren_count -= 1
                             if open_paren_count == 0:
