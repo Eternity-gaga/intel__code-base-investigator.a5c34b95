@@ -859,10 +859,12 @@ class ElIfNode(IfNode):
 
     @staticmethod
     def is_start_node():
+        """Return False since #elif is not a start node"""
         return False
 
     @staticmethod
     def is_cont_node():
+        """Return True since #elif is a continuation node"""
         return True
 
 
