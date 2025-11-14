@@ -798,13 +798,13 @@ class IncludeNode(DirectiveNode):
         include_path = None
         is_system_include = False
         if isinstance(self.value, IncludePath):
-            include_path = self.value.path
-            is_system_include = self.value.system
-        else:
             expansion = MacroExpander(kwargs["platform"]).expand(self.value)
             path_obj = DirectiveParser(expansion).include_path()
             include_path = path_obj.path
             is_system_include = path_obj.system
+        else:
+            include_path = self.value.path
+            is_system_include = self.value.system
 
         this_path = os.path.dirname(kwargs["filename"])
         include_file = kwargs["platform"].find_include_file(
