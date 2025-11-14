@@ -83,8 +83,6 @@ def coverage(
     """
     if not platforms:
         platforms = set().union(*setmap.keys())
-
-    used = 0
     total = 0
     for subset, sloc in setmap.items():
         total += sloc
