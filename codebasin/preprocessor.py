@@ -931,15 +931,11 @@ class Parser:
         Match a token of the specified type and value, and advance
         position.
         """
-        if (
-            isinstance(self.cursor(), token_type)
-            and self.cursor().token == token_value
-        ):
-            token = self.cursor()
+        token = self.cursor()
+        if isinstance(token, token_type) and token.token == token_value:
             self.pos += 1
-        else:
-            raise ParseError(f"Expected {token_value!s}.")
-        return token
+            return token
+        raise ParseError(f"Expected {token_type!s} with value {token_value!r}.")
 
 
 class DirectiveParser(Parser):
