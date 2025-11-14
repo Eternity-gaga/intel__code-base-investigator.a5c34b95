@@ -177,15 +177,6 @@ class c_cleaner:
                     if char == "\\":
                         state.append("ESCAPING")
                         obuf.append_nonspace(char)
-                    elif char == "#" and obuf.category() == "BLANK":
-                        state.append("CPP_DIRECTIVE")
-                        obuf.append_nonspace(char)
-                    else:
-                        obuf.append_char(char)
-                else:
-                    if char == "\\":
-                        state.append("ESCAPING")
-                        obuf.append_nonspace(char)
                     elif char == "/":
                         state.append("FOUND_SLASH")
                     elif char == '"':
@@ -193,6 +184,15 @@ class c_cleaner:
                         obuf.append_nonspace(char)
                     elif char == "'":
                         state.append("SINGLE_QUOTATION")
+                        obuf.append_nonspace(char)
+                    elif char == "#" and obuf.category() == "BLANK":
+                        obuf.append_char(char)
+                    else:
+                        state.append("CPP_DIRECTIVE")
+                        obuf.append_nonspace(char)
+                else:
+                    if char == "\\":
+                        state.append("ESCAPING")
                         obuf.append_nonspace(char)
                     elif char == "#" and obuf.category() == "BLANK":
                         state.append("CPP_DIRECTIVE")
