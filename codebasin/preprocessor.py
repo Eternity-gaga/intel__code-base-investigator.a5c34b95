@@ -2112,12 +2112,6 @@ class ExpressionEvaluator(Parser):
             # associativity
             if assoc == "LEFT":
                 rhs = self.expression(prec + 1)
-            elif assoc == "RIGHT":
-                rhs = self.expression(prec)
-            else:
-                raise ValueError(
-                    "Encountered a BinaryOperator with no associativity.",
-                )
 
             # Converting C ternary to Python requires us to swap
             # expression order:
