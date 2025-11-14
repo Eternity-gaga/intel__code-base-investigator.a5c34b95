@@ -95,9 +95,6 @@ class FileParser:
     information about source lines and helping to build the source tree.
     """
 
-    def __init__(self, _filename):
-        self._filename = os.path.abspath(_filename)
-
     @staticmethod
     def handle_directive(out_tree, groups, logical_line):
         """
@@ -119,49 +116,6 @@ class FileParser:
         )
 
         groups["file"].merge(groups["directive"])
-
-    @staticmethod
-    def insert_code_node(tree, line_group):
-        """
-        Build a code node, and insert it into the source tree
-        """
-        new_node = preprocessor.CodeNode(
-            line_group.start_line,
-            line_group.end_line,
-            line_group.line_count,
-            line_group.body,
-            lines=line_group.lines,
-        )
-        tree.insert(new_node)
-
-    @staticmethod
-    def insert_directive_node(tree, line_group, logical_line):
-        """
-        Build a directive node by parsing a directive line, and insert a
-        new directive node into the tree.
-        """
-        new_node = preprocessor.DirectiveParser(
-            preprocessor.Lexer(logical_line, line_group.start_line).tokenize(),
-        ).parse()
-        new_node.start_line = line_group.start_line
-        new_node.end_line = line_group.end_line
-        new_node.num_lines = line_group.line_count
-        new_node.lines = line_group.lines
-
-        # Issue a warning for unrecognized directives, but suppress warnings
-        # for common directives that shouldn't impact correctness.
-        if isinstance(new_node, preprocessor.UnrecognizedDirectiveNode):
-            tokens = new_node.tokens
-            unhandled = ["line", "warning", "error"]
-            if len(tokens) >= 2 and str(tokens[1]) not in unhandled:
-                filename = tree.root.filename
-                line = tokens[0].line
-                column = tokens[0].col
-                spelling = new_node.spelling()
-                message = f"unrecognized directive '{spelling}'"
-                log.warning(f"{filename}:{line}:{column}: {message}")
-
-        tree.insert(new_node)
 
     def parse_file(self, *, summarize_only=False, language=None):
         """
@@ -238,3 +192,49 @@ class FileParser:
             out_tree.root.num_lines = groups["file"].end_line
             out_tree.root.total_sloc = groups["file"].line_count
             return out_tree
+
+    def __init__(self, _filename):
+        self._filename = os.path.abspath(_filename)
+
+    @staticmethod
+    def insert_directive_node(tree, line_group, logical_line):
+        """
+        Build a directive node by parsing a directive line, and insert a
+        new directive node into the tree.
+        """
+        new_node = preprocessor.DirectiveParser(
+            preprocessor.Lexer(logical_line, line_group.start_line).tokenize(),
+        ).parse()
+        new_node.start_line = line_group.start_line
+        new_node.end_line = line_group.end_line
+        new_node.num_lines = line_group.line_count
+        new_node.lines = line_group.lines
+
+        # Issue a warning for unrecognized directives, but suppress warnings
+        # for common directives that shouldn't impact correctness.
+        if isinstance(new_node, preprocessor.UnrecognizedDirectiveNode):
+            tokens = new_node.tokens
+            unhandled = ["line", "warning", "error"]
+            if len(tokens) >= 2 and str(tokens[1]) not in unhandled:
+                filename = tree.root.filename
+                line = tokens[0].line
+                column = tokens[0].col
+                spelling = new_node.spelling()
+                message = f"unrecognized directive '{spelling}'"
+                log.warning(f"{filename}:{line}:{column}: {message}")
+
+        tree.insert(new_node)
+
+    @staticmethod
+    def insert_code_node(tree, line_group):
+        """
+        Build a code node, and insert it into the source tree
+        """
+        new_node = preprocessor.CodeNode(
+            line_group.start_line,
+            line_group.end_line,
+            line_group.line_count,
+            line_group.body,
+            lines=line_group.lines,
+        )
+        tree.insert(new_node)
