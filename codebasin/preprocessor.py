@@ -859,6 +859,10 @@ class ElIfNode(IfNode):
 
     @staticmethod
     def is_start_node():
+        """
+        Used to determine if a node is a start node of a tree.
+        Return False for ElIfNode since it's a continuation of a conditional block.
+        """
         return False
 
     @staticmethod
