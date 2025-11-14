@@ -1830,11 +1830,11 @@ class MacroExpander:
                 if isinstance(macro_lookup, MacroFunction):
                     paren = self.peek_tok()
                     if not paren or paren.token != "(":
+                        _ = self.consume_tok()
+                    else:
                         self.parser_stack[-1].pos -= 1
                         self.replace_tok(ctok)
                         continue
-                    else:
-                        _ = self.consume_tok()
                     args = []
                     current_arg = []
                     open_paren_count = 1
@@ -1862,14 +1862,14 @@ class MacroExpander:
                             i >= len(macro_lookup.arg_needs_expansion)
                             or macro_lookup.arg_needs_expansion[i]
                         ):
+                            pre_expanded.append((arg,))
+                        else:
                             arg_expansion = self.expand(
                                 arg,
                                 ident=None,
                                 pre_expand=True,
                             )
                             pre_expanded.append((arg, arg_expansion))
-                        else:
-                            pre_expanded.append((arg,))
                     # Proper expand
                     replacement = macro_lookup.replace(pre_expanded)
                     if isinstance(replacement, list) and len(replacement) > 0:
