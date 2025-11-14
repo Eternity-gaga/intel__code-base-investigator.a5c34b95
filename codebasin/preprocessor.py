@@ -223,42 +223,6 @@ class Lexer:
         <number> := .?<digit>[<alpha>|<digit>|'_'|'.'|<exponent>]*
         """
         col = self.pos
-        try:
-            chars = []
-
-            # Match optional period
-            if self.read() == ".":
-                chars.append(self.read())
-                self.pos += 1
-
-            # Match required decimal digit
-            if self.read().isdigit():
-                chars.append(self.read())
-                self.pos += 1
-            else:
-                raise TokenError("Expected digit.")
-
-            # Match any sequence of letters, digits, underscores,
-            # periods and exponents
-            exponents = ["e+", "e-", "E+", "E-", "p+", "p-", "P+", "P-"]
-            while not self.eos():
-                if self.read(2) in exponents:
-                    chars.append(self.read(2))
-                    self.pos += 2
-                elif (
-                    self.read().isalpha()
-                    or self.read().isdigit()
-                    or self.read() in ["_", "."]
-                ):
-                    chars.append(self.read())
-                    self.pos += 1
-                else:
-                    break
-
-            value = "".join(chars)
-        except TokenError:
-            self.pos = col
-            raise TokenError("Invalid preprocessing number.")
 
         constant = NumericalConstant(self.line, col, self.prev_white, value)
         return constant
