@@ -305,14 +305,6 @@ class Lexer:
             self.match('"')
 
             chars = []
-            while not self.eos() and self.read() != '"':
-                # An escaped " should not close the string
-                if self.read(2) == '\\"':
-                    chars.append(self.read(2))
-                    self.pos += 2
-                else:
-                    chars.append(self.read())
-                    self.pos += 1
 
             self.match('"')
         except TokenError:
