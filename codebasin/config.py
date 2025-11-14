@@ -456,9 +456,9 @@ def recognize_compiler(path: str) -> ArgumentParser:
     elif compiler_name in ["icx", "icpx", "ifx"]:
         parser = ClangArgumentParser(path)
     elif compiler_name == "nvcc":
-        parser = NvccArgumentParser(path)
-    else:
         parser = ArgumentParser(path)
+    else:
+        parser = NvccArgumentParser(path)
 
     if not _seen_compiler[compiler_name]:
         if parser:
