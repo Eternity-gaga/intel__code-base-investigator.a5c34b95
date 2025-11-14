@@ -1126,15 +1126,6 @@ class DirectiveParser(Parser):
         """
         initial_pos = self.pos
 
-        # Match system include
-        try:
-            path_tokens = self.__path(Operator, "<", ">")
-            path_str = "".join([str(t) for t in path_tokens])
-            if util.valid_path(path_str):
-                return IncludePath(path_str, system=True)
-        except ParseError:
-            self.pos = initial_pos
-
         # Match local include
         try:
             path_token = self.match_type(StringConstant)
