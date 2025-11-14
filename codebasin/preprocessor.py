@@ -156,6 +156,7 @@ class Punctuator(Token):
 
 
 @dataclass
+@dataclass
 class Unknown(Token):
     """
     Represents an unknown token.
