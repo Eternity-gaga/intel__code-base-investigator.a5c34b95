@@ -1327,20 +1327,45 @@ def macro_from_definition_string(string):
     Construct a Macro or MacroFunction by parsing a string of the form
     MACRO=expansion.
     """
-    tokens = Lexer(string).tokenize()
-    parser = DirectiveParser(tokens)
+    if '=' not in string:
+        raise ParseError("Macro definition must contain '='")
 
-    (identifier, args) = parser.macro_definition()
-
-    # Any remaining tokens after an "=" are the macro expansion
-    if not parser.eol():
-        parser.match_value(Operator, "=")
-        expansion = parser.tokens[parser.pos :]
-        parser.pos = len(parser.tokens)
+    # Split into name and expansion parts
+    name_part, expansion_part = string.split('=', 1)
+    
+    # Tokenize both parts
+    lexer = Lexer(name_part)
+    name_tokens = lexer.tokenize()
+    
+    if not name_tokens or not isinstance(name_tokens[0], Identifier):
+        raise ParseError("Invalid macro name")
+    
+    identifier = name_tokens[0]
+    
+    # Check for function-like macro
+    if len(name_tokens) > 1 and name_tokens[1].token == '(':
+        # Parse as function-like macro
+        parser = DirectiveParser(name_tokens)
+        try:
+            identifier, args = parser.macro_definition()
+        except ParseError:
+            raise ParseError("Invalid function-like macro definition")
+        
+        # Tokenize expansion
+        lexer = Lexer(expansion_part)
+        expansion = lexer.tokenize()
+        
+        return MacroFunction(identifier, args, expansion)
     else:
-        expansion = [NumericalConstant("Unknown", None, False, "1")]
-
-    return make_macro(identifier, args, expansion)
+        # Simple macro
+        if len(name_tokens) > 1:
+            raise ParseError("Unexpected tokens after macro name")
+            
+        # Tokenize expansion
+        lexer = Lexer(expansion_part)
+        expansion = lexer.tokenize()
+        
+        return Macro(identifier, expansion)
 
 
 def make_macro(identifier, args, expansion):
